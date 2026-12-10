@@ -78,7 +78,7 @@ h2 { font-size: clamp(2rem, 3.5vw, 2.85rem); font-weight: 600; letter-spacing: -
 h3 { font-size: 1.06rem; font-weight: 650; letter-spacing: -0.02em; line-height: 1.4; }
 .section-intro { color: var(--muted); font-size: 0.98rem; line-height: 1.85; }
 .section-intro p + p { margin-top: 1rem; }
-.section-intro a, .capability-list dd a { color: var(--accent); }
+.section-intro a, .capability-list a { color: var(--accent); }
 .heading-with-link { display: flex; justify-content: space-between; align-items: end; gap: 2rem; }
 .capability-list { margin-top: 1.75rem; border-top: 1px solid var(--line); }
 .capability-list > div { display: grid; grid-template-columns: 0.85fr 1.5fr; gap: 3rem; padding-block: 1.25rem; border-bottom: 1px solid var(--line); }
