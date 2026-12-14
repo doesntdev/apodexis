@@ -166,8 +166,6 @@ static const char *inventory(int dir, ApxLibrary *lib, int init) {
             return corrupt;
         return commit_catalog(dir, "[]");
     }
-    if (pending && lib->exclusive && unlinkat(dir, PENDING, 0))
-        return io;
     return NULL;
 }
 void apx_library_end(int fd, ApxLibrary *lib) {
@@ -228,6 +226,16 @@ const char *apx_library_publish(int fd, const ApxLibrary *lib, const char *sourc
     char key[65];
     apx_sha256(source, bytes, key);
     struct stat st;
+    /* The exclusive lock, validated catalog and accepted new row establish
+     * that an old pending file belongs to an interrupted publication. Never
+     * consume it during discovery or while the committed state is unknown. */
+    if (!fstatat(fd, PENDING, &st, AT_SYMLINK_NOFOLLOW)) {
+        if (!regular(&st, APX_LIB_CATALOG + HEADER))
+            return corrupt;
+        if (unlinkat(fd, PENDING, 0))
+            return io;
+    } else if (errno != ENOENT)
+        return io;
     if (fstatat(fd, key, &st, AT_SYMLINK_NOFOLLOW)) {
         if (errno != ENOENT)
             return io;

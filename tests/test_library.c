@@ -67,7 +67,11 @@ static Server start(int alias, int enabled) {
     if (!pid) {
         assert(dup2(in[0], 0) >= 0 && dup2(out[1], 1) >= 0);
         assert(!setenv("APX_MCP_MAX_ARTIFACTS", "1", 1));
-        if (alias)
+        if (alias < 0) {
+            const char *fault = getenv("APX_TEST_FSYNC_DRIVER");
+            assert(fault);
+            execl(fault, fault, "mcp", "--library", root, (char *)NULL);
+        } else if (alias)
             execl(bin, bin, enabled ? "--library" : NULL, root, (char *)NULL);
         else {
             const char *p = getenv("APX_TEST_DRIVER");
@@ -476,6 +480,25 @@ static void wire_limits(void) {
     puts("library: bounded JSON work, escaped frames and recovery PASS");
 }
 
+static void uncertain_commit(void) {
+    /* Reuse a known source blob so only the catalog needs replacement. */
+    char *p = proposal("sync", "sync-1", 0, inc);
+    Server s = start(-1, 1);
+    for (int attempt = 0; attempt < 2; attempt++) {
+        V *reply = call(&s, "save", "%s", p);
+        assert(equal(reply, "error", "commit_uncertain"));
+    }
+    stop(&s);
+    s = start(1, 1);
+    V *reply = call(&s, "save", "%s", p);
+    expect_version(reply, 1);
+    free(p);
+    reply = call(&s, "inspect", "{\"name\":\"sync\"}");
+    assert(len(get(reply, "history")) == 1 && equal(reply, "source", inc));
+    stop(&s);
+    puts("library: failed directory sync, uncertain replay and durable confirmation PASS");
+}
+
 int main(void) {
     signal(SIGPIPE, SIG_IGN);
     assert(getcwd(root, sizeof root) && strlen(root) < 4000);
@@ -487,6 +510,8 @@ int main(void) {
     restrictions();
     integrity();
     wire_limits();
+    if (getenv("APX_TEST_FSYNC_DRIVER"))
+        uncertain_commit();
     apx_json_reset();
     DIR *d = opendir(root);
     assert(d);

@@ -51,6 +51,9 @@ int main(void) {
         fd = apx_library_open(dir);
         assert(fd >= 0 && !apx_library_load(fd, &lib, 0));
         assert(apx_json_length(lib.rows) == (size_t)(mode - 1));
+        /* Opening and reading must leave the interrupted stage alone. The
+         * next verified publication can reclaim the old temporary name. */
+        assert((faccessat(fd, ".apxl-pending", F_OK, 0) == 0) == (mode == 1));
         apx_library_end(fd, &lib);
     }
     char *text = apx_library_source(fd, digest);
@@ -79,7 +82,12 @@ int main(void) {
     assert(corrupt >= 0);
     assert(write(corrupt, "!", 1) == 1);
     close(corrupt);
+    int stage = openat(fd, ".apxl-pending", O_CREAT | O_EXCL | O_WRONLY, 0600);
+    assert(stage >= 0 && write(stage, "pending", 7) == 7 && !close(stage));
     assert(apx_library_open(dir) == -1);
+    struct stat st;
+    assert(!fstatat(fd, ".apxl-pending", &st, AT_SYMLINK_NOFOLLOW) && st.st_size == 7);
+    assert(!unlinkat(fd, ".apxl-pending", 0));
     assert(!unlinkat(fd, "catalog", 0));
     int orphan = openat(fd, digest, O_CREAT | O_EXCL | O_WRONLY, 0600);
     assert(orphan >= 0);

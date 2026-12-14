@@ -461,13 +461,17 @@ static const char *make_row(Buf *b, V *args, Entry *head, const char *desc, cons
 }
 /* Check replay before head comparisons, including after concurrent commits.
  * A successful replay is the ORIGINAL receipt, never an updated view. */
-static const char *admission(View *v, const char *op, V *args, const char *hash, char **answer) {
+static const char *admission(int fd, View *v, const char *op, V *args, const char *hash, char **answer) {
     for (size_t i = 0; i < v->n; i++) {
         Entry *e = &v->entries[i];
         if (strcmp(e->id, str(args, "mutation_id")))
             continue;
         if (strcmp(hash, str(e->row, "request_hash")))
             return "mutation_conflict";
+        /* A previous process may have renamed the catalog and lost its
+         * directory sync. Visibility alone is not a durable acknowledgement. */
+        if (fsync(fd))
+            return "commit_uncertain";
         *answer = receipt(op, e->tool);
         return *answer ? NULL : limit_error;
     }
@@ -488,7 +492,7 @@ static char *mutate(int fd, View *v, const char *op, V *args, V *descriptor,
     fingerprint(op, args, "", hash);
     if (!*hash)
         return apx_library_error(limit_error);
-    const char *error = admission(v, op, args, hash, &answer);
+    const char *error = admission(fd, v, op, args, hash, &answer);
     if (error || answer)
         return error ? apx_library_error(error) : answer;
     const char *source = str(args, "source"), *description = str(args, "description");
@@ -514,7 +518,7 @@ static char *mutate(int fd, View *v, const char *op, V *args, V *descriptor,
     if (!error)
         error = load(fd, v, 1);
     if (!error) {
-        error = admission(v, op, args, hash, &answer);
+        error = admission(fd, v, op, args, hash, &answer);
         if (!error && !answer) {
             answer = receipt(op, field(parsed, "tool"));
             if (!answer || !driver->admit(descriptor, answer))

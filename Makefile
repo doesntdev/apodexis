@@ -67,8 +67,11 @@ check:
 	$(CC) $(CFLAGS) -DAPX_LIBRARY_ONLY -fsyntax-only runtime/apx_runtime.c
 
 .PHONY: test-library
-test-library: all test-library-store $(BUILD)/test-library
-	$(BUILD)/test-library
+test-library: all test-library-store $(BUILD)/test-library $(BUILD)/library-fsync-driver
+	APX_TEST_FSYNC_DRIVER=$(BUILD)/library-fsync-driver $(BUILD)/test-library
+
+$(BUILD)/library-fsync-driver: tests/test_library_fsync.c compiler/apx_driver.c $(FRONTEND) $(DRIVER_HELPERS) $(HEADERS) compiler/apx_modules.h compiler/apx_host.h compiler/apx_http.h $(BUILD)/apx_json.o
+	$(CC) $(CFLAGS) -Icompiler tests/test_library_fsync.c compiler/apx_driver.c $(FRONTEND) $(DRIVER_HELPERS) $(BUILD)/apx_json.o -Wl,--wrap=fsync -o $@
 
 $(BUILD)/test-library: tests/test_library.c compiler/apx_hash.c compiler/apx_hash.h $(BUILD)/apx_json.o
 	$(CC) $(CFLAGS) tests/test_library.c compiler/apx_hash.c $(BUILD)/apx_json.o -o $@
