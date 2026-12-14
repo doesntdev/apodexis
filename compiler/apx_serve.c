@@ -254,6 +254,19 @@ static int frame(struct Server *s,const char *id,const char *result,int error){
 }
 static void tool_failure(struct Server *s,const char *id,struct Tool *t,const char *code){char *result=tool_result(t,failure(code));frame(s,id,result,0);free(result);}
 static int id_ok(ApxValue *v){int k=apx_json_kind(v);if(!v||(k!=2&&k!=4))return 0;if(k==4){const char *str=string(v);if(!str||apx_json_length(v)>ID_BYTES)return 0;}char *encoded=apx_json_encode(v);int ok=encoded&&strlen(encoded)<=ID_BYTES;free(encoded);return ok;}
+int apx_bounded_json(const char *raw, size_t n, char **id) {
+    char recovered[6 * ID_BYTES + 3];
+    if (id)
+        *id = NULL;
+    if (json_preflight(raw, n, id ? recovered : NULL) == 1)
+        return 1;
+    if (id && *recovered) {
+        ApxValue *scalar = apx_json_parse(recovered, strlen(recovered));
+        if (id_ok(scalar))
+            *id = apx_json_encode(scalar);
+    }
+    return 0;
+}
 static struct Job *active(struct Server *s,const char *id){for(size_t i=0;i<s->concurrency;i++)if(s->jobs[i].pid&&!strcmp(s->jobs[i].id,id))return &s->jobs[i];return NULL;}
 static void kill_job(struct Job *j){if(j->pid>0){kill(-j->pid,SIGKILL);if(!j->reaped)kill(j->pid,SIGKILL);}}
 static int write_all(int fd,const char *s){size_t n=strlen(s),at=0;while(at<n){ssize_t k=write(fd,s+at,n-at);if(k<0&&errno==EINTR)continue;if(k<=0)return 0;at+=(size_t)k;}return 1;}

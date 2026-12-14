@@ -9,6 +9,7 @@
 #include "apx_host.h"
 #include "apx_http.h"
 #include "apx_serve.h"
+#include "apx_library.h"
 #include "../runtime/apx_runtime.h"
 #include <errno.h>
 #include <fcntl.h>
@@ -49,6 +50,7 @@ static volatile sig_atomic_t active_process,timed_out,shutdown_requested;
 static ApxHostPolicy *host_policy;
 static int host_enabled;
 static int serving_invocation;
+static int library_execution, library_output_limit;
 static int64_t serving_deadline;
 static void die(const char *message){fprintf(stderr,"apodexis: %s\n",message);exit(70);}
 static void *memory(size_t n){void *p=calloc(1,n?n:1);if(!p)die("allocation failed");return p;}
@@ -202,6 +204,10 @@ static char *run_native_image(struct Artifact *a,const char *input,struct Limits
     char *argv[10];int n=0;argv[n++]=image_fd>=0?"apodexis-artifact":a->program;argv[n++]="--fuel";argv[n++]=fuel;if(limits.has_input){argv[n++]="--max-input-bytes";argv[n++]=maxin;}if(limits.has_output){argv[n++]="--max-output-bytes";argv[n++]=maxout;}if(tests)argv[n++]="--test";argv[n]=NULL;
     host_enabled=!tests;struct Process p=execute_image(argv,input,a->directory,1,image_fd);host_enabled=0;
     if(p.exit_code>2){process_free(&p);return generic_error("native_worker_failed","native worker exceeded its resource/deadline bounds or failed");}
+    if(library_execution && (strlen(p.out)>APX_LIB_REPLY || !apx_bounded_json(p.out,strlen(p.out),NULL))){
+        process_free(&p);library_output_limit=1;
+        return generic_error("resource_limit","saved tool result exceeds JSON work limits");
+    }
     ApxValue *response=apx_json_parse(p.out,strlen(p.out));const char *status=apx_json_string(apx_json_get(response,"status"));
     if(!status||((!strcmp(status,"ok"))!=(p.exit_code==0))){process_free(&p);return generic_error("invalid_native_response","native status does not agree with process exit");}
     size_t length=strlen(p.out);while(length&&strchr(" \t\r\n",p.out[length-1]))p.out[--length]=0;
@@ -309,7 +315,19 @@ static char *operation(const char *name,const char *source,const char *input,str
  * docs remain shared data; no missing feature is marked ready. */
 static const char *tool_names[]={"apodexis_capabilities","apodexis_format","apodexis_check","apodexis_explain","apodexis_pseudocode","apodexis_apply_repairs","apodexis_verify","apodexis_test","apodexis_run","apodexis_bundle","apodexis_compile","apodexis_invoke","apodexis_release"};
 static const char *resource_uris[]={"apodexis://spec/language","apodexis://spec/types","apodexis://spec/stdlib","apodexis://examples","apodexis://schemas","apodexis://spec/opcodes"};
-static int supported_tool(const char *name){for(size_t i=0;i<sizeof tool_names/sizeof tool_names[0];i++)if(!strcmp(name,tool_names[i]))return 1;return 0;}
+static int library_fd = -1;
+static const char *const library_names[] = {
+    "apodexis_save",   "apodexis_search", "apodexis_inspect", "apodexis_invoke_saved",
+    "apodexis_update", "apodexis_diff",   "apodexis_rollback"};
+static int library_tool(const char *name) {
+    if (library_fd < 0 || !name)
+        return 0;
+    for (size_t i = 0; i < sizeof library_names / sizeof *library_names; i++)
+        if (!strcmp(name, library_names[i]))
+            return 1;
+    return 0;
+}
+static int supported_tool(const char *name){if(library_tool(name))return 1;for(size_t i=0;i<sizeof tool_names/sizeof tool_names[0];i++)if(!strcmp(name,tool_names[i]))return 1;return 0;}
 static ApxValue *catalog(void){char file[PATH_LIMIT];path(file,root,"resources/schemas/mcp-agent-catalog.v1.json");char *data=read_path(file,FRAME_LIMIT);if(!data)return NULL;ApxValue *out=apx_json_parse(data,strlen(data));free(data);return out;}
 static char *tool_list(void){ApxValue *c=catalog(),*items=apx_json_get(c,"tools");struct Buffer b={0};text(&b,"{\"tools\":[");int first=1;
     for(size_t i=0;i<apx_json_length(items);i++){ApxValue *item=apx_json_item(items,i);const char *name=apx_json_string(apx_json_get(item,"name"));if(!name||!supported_tool(name))continue;if(!first)text(&b,",");first=0;text(&b,"{\"name\":");quote(&b,name);text(&b,",\"description\":");quote(&b,apx_json_string(apx_json_get(item,"description")));
@@ -322,8 +340,41 @@ static char *resource_content(const char *uri){
     if(!strcmp(uri,resource_uris[5]))return apx_json_encode(apx_json_get(c,"builtins"));
     return NULL;
 }
+static void library_names_json(struct Buffer *b) {
+    if (library_fd < 0)
+        return;
+    for (size_t i = 0; i < sizeof library_names / sizeof *library_names; i++) {
+        text(b, ",");
+        quote(b, library_names[i]);
+    }
+}
+static void library_limits(struct Buffer *b) {
+    if (library_fd < 0)
+        return;
+    text(b, ",\"library\":{\"scope\":\"local\",\"permissions\":\"denied\",\"max_versions\":");
+    number(b, APX_LIB_ROWS);
+    text(b, ",\"max_catalog_bytes\":");
+    number(b, APX_LIB_CATALOG);
+    text(b, ",\"max_source_bytes\":");
+    number(b, APX_LIB_SOURCE);
+    text(b, ",\"max_blob_bytes\":");
+    number(b, APX_LIB_BLOBS);
+    text(b, ",\"max_objects\":");
+    number(b, APX_LIB_OBJECTS);
+    text(b, ",\"max_page\":");
+    number(b, APX_LIB_PAGE);
+    text(b, ",\"max_reply_bytes\":");
+    number(b, APX_LIB_REPLY);
+    text(b, ",\"max_cache_bytes\":");
+    number(b, APX_LIB_CACHE);
+    text(b, ",\"max_cache_entries\":1,\"max_contract_bytes\":");
+    number(b, APX_LIB_CONTRACT);
+    text(b, ",\"max_pseudocode_bytes\":");
+    number(b, APX_LIB_PSEUDO);
+    text(b, "}");
+}
 static void compiled_capabilities(struct Buffer *);
-static char *capabilities(void){struct Buffer b={0};envelope(&b,"apodexis.native_capabilities.v1",1);text(&b,",\"backend\":\"qbe\",\"target\":\"amd64_sysv\",\"compiler\":\"C\",\"runtime\":\"C\",\"requires_rust\":false,\"requires_python\":false,\"third_party_compiler_backends\":[\"QBE 1.3\"],\"operations\":[\"format\",\"check\",\"explain\",\"contract\",\"pseudocode\",\"apply_repairs\",\"run\",\"test\",\"verify\",\"emit-qbe\",\"build\",\"bundle\",\"pqc-keygen\"],\"platform_tools\":[\"assembler\",\"linker\"],\"sandbox\":\"Linux seccomp\",\"mcp_tools\":[");for(size_t i=0;i<sizeof tool_names/sizeof tool_names[0];i++){if(i)text(&b,",");quote(&b,tool_names[i]);}text(&b,"]");compiled_capabilities(&b);char plain[PATH_LIMIT],tls[PATH_LIMIT];path(plain,root,".build/tools/apx-http");path(tls,root,".build/tools/apx-http-tls");text(&b,",\"http_client\":{\"activation\":\"cli-run-capabilities\",\"http_helper_available\":");text(&b,access(plain,X_OK)?"false":"true");text(&b,",\"tls_helper_available\":");text(&b,access(tls,X_OK)?"false":"true");text(&b,"}");char crypto[PATH_LIMIT];path(crypto,root,".build/tools/apx-pqc");text(&b,",\"post_quantum\":{\"activation\":\"cli-run-capabilities\",\"policy_schema\":\"apodexis.host_policy.v3\",\"tls_group\":\"X25519MLKEM768\",\"tls_cipher\":\"TLS_AES_256_GCM_SHA384\",\"application_profile\":\"cms-authenveloped-mlkem768-aes256gcm-v1\",\"application_helper_available\":");text(&b,access(crypto,X_OK)?"false":"true");text(&b,",\"keygen\":\"operator-cli\"}}");return finish(&b);}
+static char *capabilities(void){struct Buffer b={0};envelope(&b,"apodexis.native_capabilities.v1",1);text(&b,",\"backend\":\"qbe\",\"target\":\"amd64_sysv\",\"compiler\":\"C\",\"runtime\":\"C\",\"requires_rust\":false,\"requires_python\":false,\"third_party_compiler_backends\":[\"QBE 1.3\"],\"operations\":[\"format\",\"check\",\"explain\",\"contract\",\"pseudocode\",\"apply_repairs\",\"run\",\"test\",\"verify\",\"emit-qbe\",\"build\",\"bundle\",\"pqc-keygen\"],\"platform_tools\":[\"assembler\",\"linker\"],\"sandbox\":\"Linux seccomp\",\"mcp_tools\":[");for(size_t i=0;i<sizeof tool_names/sizeof tool_names[0];i++){if(i)text(&b,",");quote(&b,tool_names[i]);}library_names_json(&b);text(&b,"]");compiled_capabilities(&b);library_limits(&b);char plain[PATH_LIMIT],tls[PATH_LIMIT];path(plain,root,".build/tools/apx-http");path(tls,root,".build/tools/apx-http-tls");text(&b,",\"http_client\":{\"activation\":\"cli-run-capabilities\",\"http_helper_available\":");text(&b,access(plain,X_OK)?"false":"true");text(&b,",\"tls_helper_available\":");text(&b,access(tls,X_OK)?"false":"true");text(&b,"}");char crypto[PATH_LIMIT];path(crypto,root,".build/tools/apx-pqc");text(&b,",\"post_quantum\":{\"activation\":\"cli-run-capabilities\",\"policy_schema\":\"apodexis.host_policy.v3\",\"tls_group\":\"X25519MLKEM768\",\"tls_cipher\":\"TLS_AES_256_GCM_SHA384\",\"application_profile\":\"cms-authenveloped-mlkem768-aes256gcm-v1\",\"application_helper_available\":");text(&b,access(crypto,X_OK)?"false":"true");text(&b,",\"keygen\":\"operator-cli\"}}");return finish(&b);}
 static int strict_object(ApxValue *v,const char *const *keys,size_t count){if(apx_json_kind(v)!=6||apx_json_length(v)!=count)return 0;for(size_t i=0;i<count;i++)if(!apx_json_get(v,keys[i]))return 0;return 1;}
 static int limit_value(ApxValue *v,uint64_t *out){return apx_json_unsigned(v,out);}
 static int request_limits(ApxValue *v,struct Limits *out){const char *keys[]={"fuel","max_input_bytes","max_output_bytes"};if(!strict_object(v,keys,3)||!limit_value(apx_json_get(v,"fuel"),&out->fuel))return 0;
@@ -435,10 +486,137 @@ static char *validated_result(ApxValue *descriptor,char *result){
     if(!validate_schema(schema,value,schema,0)){free(result);return NULL;}
     return result;
 }
+/* A saved image never shares the caller-managed handle table. Validate the
+ * digest of the backing bytes on every lookup (in apx_library_source), and
+ * re-establish the compiler's identities before running any cold tests. */
+static struct StoredArtifact *saved_image;
+static char saved_text[80];
+static int same_field(ApxValue *value, const char *key, const char *expected) {
+    const char *s = apx_json_string(apx_json_get(value, key));
+    return s && !strcmp(s, expected);
+}
+static const char *prepare_saved(const char *source, ApxValue *saved, ApxLibraryFacts *facts,
+                                 int retain) {
+    struct Artifact a = {0};
+    char *contract = NULL, *pseudo = NULL, *diag = NULL, *verify = NULL, *build_error = NULL;
+    unsigned char *bytes = NULL;
+    size_t n = 0;
+    const char *error = saved ? "incompatible_version" : "invalid_entrypoint";
+    hash_text("apxs1:", source, facts->text_hash);
+    if (saved && (!same_field(saved, "language_version", VERSION) ||
+                  !same_field(saved, "source_text_hash", facts->text_hash)))
+        goto done;
+    if (compile_front(source, &a, 1) || apx_describe_source(source, NULL, &contract, &pseudo, &diag))
+        goto done;
+    facts->contract = apx_json_parse(contract, strlen(contract));
+    facts->pseudocode = apx_json_parse(pseudo, strlen(pseudo));
+    const char *ch = apx_json_string(apx_json_get(facts->contract, "contract_hash"));
+    if (!ch || strlen(ch) >= 80 || !same_field(facts->contract, "source_hash", a.hash) ||
+        !apx_json_string(apx_json_get(facts->pseudocode, "text"))) {
+        error = "resource_limit";
+        goto done;
+    }
+    if (saved && (!same_field(saved, "source_hash", a.hash) || !same_field(saved, "contract_hash", ch)))
+        goto done;
+    error = "verification_failed";
+    verify = operation("verify", source, "null", defaults());
+    ApxValue *verdict = apx_json_parse(verify, strlen(verify));
+    ApxValue *tests = apx_json_get(apx_json_get(verdict, "test"), "tests");
+    if (!same_field(verdict, "status", "ok") ||
+        !same_field(verdict, "source_text_hash", facts->text_hash) || apx_json_kind(tests) != 5)
+        goto done;
+    facts->tests = (unsigned)apx_json_length(tests);
+    if (!facts->tests) {
+        error = "tests_required";
+        goto done;
+    }
+    for (unsigned i = 0; i < facts->tests; i++)
+        if (!same_field(apx_json_item(tests, i), "status", "ok"))
+            goto done;
+    if (saved && facts->tests != apx_json_integer(apx_json_get(saved, "test_count")))
+        goto done;
+    error = "build_failed";
+    build_error = build_native(&a);
+    if (build_error || shutdown_requested)
+        goto done;
+    if (retain) {
+        bytes = binary_bytes(a.program, &n);
+        if (!bytes)
+            goto done;
+        if (n > APX_LIB_CACHE) {
+            error = "resource_limit";
+            goto done;
+        }
+        struct StoredArtifact *image = calloc(1, sizeof *image);
+        if (!image)
+            goto done;
+        image->fd = sealed_image(bytes, n);
+        if (image->fd < 0) {
+            free(image);
+            goto done;
+        }
+        strcpy(image->source_hash, a.hash);
+        strcpy(image->contract_hash, ch);
+        stored_free(saved_image);
+        saved_image = image;
+        strcpy(saved_text, facts->text_hash);
+    }
+    error = NULL;
+done:
+    free(contract);
+    free(pseudo);
+    free(diag);
+    free(verify);
+    free(build_error);
+    free(bytes);
+    artifact_free(&a);
+    return error;
+}
+static const char *verify_saved(const char *source, ApxValue *saved, ApxLibraryFacts *facts) {
+    return prepare_saved(source, saved, facts, 0);
+}
+static const char *invoke_saved(const char *source, ApxValue *tool, ApxValue *args, char **record,
+                                int *cached) {
+    struct Limits limits = defaults();
+    if (!request_limits(apx_json_get(args, "limits"), &limits))
+        return "invalid_limits";
+    if (!same_field(tool, "language_version", VERSION))
+        return "incompatible_version";
+    *cached = saved_image && same_field(tool, "source_text_hash", saved_text) &&
+              same_field(tool, "source_hash", saved_image->source_hash) &&
+              same_field(tool, "contract_hash", saved_image->contract_hash);
+    if (!*cached) {
+        ApxLibraryFacts facts = {0};
+        const char *error = prepare_saved(source, tool, &facts, 1);
+        if (error)
+            return error;
+    }
+    char *input = apx_json_encode(apx_json_get(args, "input"));
+    if (!input)
+        return "resource_limit";
+    library_output_limit = 0;
+    library_execution = 1;
+    *record = invoke_artifact(saved_image, input, limits);
+    library_execution = 0;
+    free(input);
+    return library_output_limit ? "resource_limit" : NULL;
+}
+static int admit_saved(ApxValue *descriptor, const char *receipt) {
+    ApxValue *schema = apx_json_get(descriptor, "output_schema"),
+             *value = apx_json_parse(receipt, strlen(receipt));
+    return !shutdown_requested && value && validate_schema(schema, value, schema, 0);
+}
+static const ApxLibraryDriver library_driver = {verify_saved, invoke_saved, admit_saved};
 static char *tool_call(const char *name,ApxValue *arguments){
     if(!supported_tool(name))return NULL;
     ApxValue *descriptor=tool_descriptor(name),*schema=apx_json_get(descriptor,"input_schema");
     if(!validate_schema(schema,arguments,schema,0))return NULL;
+    if(library_tool(name)){
+        char *result=apx_library_call(library_fd,name+sizeof("apodexis_")-1,arguments,descriptor,&library_driver);
+        if(!result)return NULL;
+        char *checked=validated_result(descriptor,result);
+        return checked?checked:apx_library_error("invalid_result");
+    }
     if(!strcmp(name,"apodexis_capabilities")){if(apx_json_kind(arguments)!=6||apx_json_length(arguments))return NULL;return validated_result(descriptor,capabilities());}
     if(!strcmp(name,"apodexis_invoke")||!strcmp(name,"apodexis_release")){
         ApxValue *id=apx_json_get(arguments,"artifact_id");if(!valid_artifact_id(id))return NULL;const char *identity=apx_json_string(id);
@@ -480,7 +658,13 @@ static int mcp_stream_frame(const char *id,const char *result,int error){
 }
 static int mcp(void){if(!store_settings())return 64;struct sigaction action={0};action.sa_handler=shutdown_signal;sigemptyset(&action.sa_mask);sigaction(SIGTERM,&action,NULL);sigaction(SIGINT,&action,NULL);signal(SIGPIPE,SIG_IGN);int initialized=0,notified=0,code=0;char *line=memory(FRAME_LIMIT+2);
     while(!shutdown_requested&&fgets(line,FRAME_LIMIT+2,stdin)){
-        size_t length=strlen(line);if(length>FRAME_LIMIT||!length||line[length-1]!='\n'){code=2;break;}apx_json_reset();ApxValue *message=apx_json_parse(line,length);
+        size_t length=strlen(line);if(length>FRAME_LIMIT||!length||line[length-1]!='\n'){code=2;break;}apx_json_reset();
+        char *recovered=NULL;
+        if(library_fd>=0 && !apx_bounded_json(line,length,&recovered)){
+            int sent=mcp_stream_frame(recovered?recovered:"null",NULL,-32000);
+            free(recovered);if(!sent){code=2;break;}continue;
+        }
+        ApxValue *message=apx_json_parse(line,length);
         ApxValue *id=apx_json_get(message,"id"),*params=apx_json_get(message,"params");char *id_json=id?apx_json_encode(id):NULL;
         const char *method=apx_json_string(apx_json_get(message,"method")),*rpc=apx_json_string(apx_json_get(message,"jsonrpc"));char *method_copy=method?duplicate(method):NULL;char *result=NULL;int error=0;
         if(!rpc||strcmp(rpc,"2.0")||apx_json_length(apx_json_get(message,"jsonrpc"))!=strlen(rpc)||!method_copy||apx_json_length(apx_json_get(message,"method"))!=strlen(method_copy))error=-32600;
@@ -493,6 +677,11 @@ static int mcp(void){if(!store_settings())return 64;struct sigaction action={0};
         else if(!strcmp(method_copy,"tools/call")){
             ApxValue *name_value=apx_json_get(params,"name");const char *name=apx_json_string(name_value);
             int new_tool=artifact_tool(name);int request_id=id&&(apx_json_kind(id)==4||apx_json_kind(id)==2||apx_json_kind(id)==3);
+            if(library_tool(name)){
+                new_tool=1;
+                request_id=request_id && id_json && strlen(id_json)<=256 &&
+                    (apx_json_kind(id)==2 || (apx_json_kind(id)==4 && strlen(apx_json_string(id))==apx_json_length(id)));
+            }
             char *answer=name&&apx_json_length(name_value)==strlen(name)&&(!new_tool||request_id)?tool_call(name,apx_json_get(params,"arguments")):NULL;
             if(!answer)error=-32602;else{result=mcp_tool_result(answer);free(answer);if(!result){discard_pending();answer=store_failure();result=mcp_tool_result(answer);free(answer);}}
         }else if(!strcmp(method_copy,"resources/read")){
@@ -539,10 +728,30 @@ static char *serve_invoke(const ApxServeImage *image,ApxHostPolicy *policy,const
     serving_invocation=1;serving_deadline=until;host_policy=policy;timed_out=shutdown_requested=0;active_process=0;
     return run_native_image(&a,input,limits,0,image->fd);
 }
-static void usage(void){fputs("Usage: apodexis {fmt|check|explain|contract|pseudocode|run|test|verify|emit-qbe|build|bundle} source.apx [--json] [--input file.json] [--fuel n] [--max-input-bytes n] [--max-output-bytes n] [--capabilities policy.json] [-o path]\n       apodexis pqc-keygen ABSOLUTE_NEW_DIRECTORY --json\n       apodexis capabilities\n       apodexis mcp\n       apodexis serve --manifest FILE\n",stderr);}
+static int launch_mcp(int argc, char **argv) {
+    /* Both the apx-mcp alias and apodexis accept the explicit mcp verb. */
+    int first = argc > 1 && !strcmp(argv[1], "mcp") ? 2 : 1;
+    if (argc == first)
+        return mcp();
+    if (argc != first + 2 || strcmp(argv[first], "--library"))
+        return 64;
+    library_fd = apx_library_open(argv[first + 1]);
+    apx_json_reset();
+    if (library_fd < 0) {
+        fputs("apodexis: invalid or unavailable private tool library\n", stderr);
+        return 64;
+    }
+    int code = mcp();
+    stored_free(saved_image);
+    saved_image = NULL;
+    close(library_fd);
+    library_fd = -1;
+    return code;
+}
+static void usage(void){fputs("Usage: apodexis {fmt|check|explain|contract|pseudocode|run|test|verify|emit-qbe|build|bundle} source.apx [--json] [--input file.json] [--fuel n] [--max-input-bytes n] [--max-output-bytes n] [--capabilities policy.json] [-o path]\n       apodexis pqc-keygen ABSOLUTE_NEW_DIRECTORY --json\n       apodexis capabilities\n       apodexis mcp [--library ABSOLUTE_PRIVATE_DIRECTORY]\n       apodexis serve --manifest FILE\n",stderr);}
 static int unsigned_argument(const char *s,uint64_t *value){if(!s||!*s||*s=='-')return 0;errno=0;char *end;unsigned long long n=strtoull(s,&end,10);if(errno||*end)return 0;*value=(uint64_t)n;return 1;}
 int main(int argc,char **argv){find_root();struct sigaction action={0};action.sa_handler=deadline;sigemptyset(&action.sa_mask);sigaction(SIGALRM,&action,NULL);action.sa_handler=shutdown_signal;sigaction(SIGTERM,&action,NULL);sigaction(SIGINT,&action,NULL);apx_host_cancel_signals(&timed_out,&shutdown_requested);
-    const char *basename=strrchr(argv[0],'/');basename=basename?basename+1:argv[0];if(!strcmp(basename,"apx-mcp")||(argc>1&&!strcmp(argv[1],"mcp")))return mcp();
+    const char *basename=strrchr(argv[0],'/');basename=basename?basename+1:argv[0];if(!strcmp(basename,"apx-mcp")||(argc>1&&!strcmp(argv[1],"mcp")))return launch_mcp(argc,argv);
     if(argc>1&&!strcmp(argv[1],"serve")){if(argc!=4||strcmp(argv[2],"--manifest")){usage();return 64;}ApxServeDriver driver={serve_compile,serve_invoke};char build[PATH_LIMIT];path(build,root,".build");return apx_serve(argv[3],build,&driver);}
     if(argc>1&&!strcmp(argv[1],"pqc-keygen")){if(argc!=4||strcmp(argv[3],"--json")){usage();return 64;}char *out=apx_host_pqc_keygen(argv[2]);int ok=out&&successful(out);if(out){puts(out);free(out);}apx_json_reset();return ok?0:1;}
     if(argc>1&&!strcmp(argv[1],"capabilities")){char *out=capabilities();puts(out);free(out);return 0;}if(argc<3){usage();return 64;}

@@ -17,6 +17,9 @@ typedef struct {
                     const char *input, ApxServeLimits limits,
                     const char *owned_directory, int64_t deadline);
 } ApxServeDriver;
+/* Shared pre-DOM work limits. On refusal, optionally return a malloc-owned
+ * scalar RPC id if it can be safely recovered. */
+int apx_bounded_json(const char *raw, size_t n, char **id);
 int apx_serve(const char *manifest, const char *build_directory,
               const ApxServeDriver *driver);
 #endif

@@ -22,4 +22,26 @@ const char *apx_library_load(int fd, ApxLibrary *lib, int exclusive);
 void apx_library_end(int fd, ApxLibrary *lib);
 char *apx_library_source(int fd, const char *sha256);
 const char *apx_library_publish(int fd, const ApxLibrary *lib, const char *source, const char *row);
+#define APX_LIB_PAGE 16u
+#define APX_LIB_REPLY (1280u * 1024)
+#define APX_LIB_CONTRACT 65536u
+#define APX_LIB_PSEUDO 131072u
+#define APX_LIB_CACHE (16u * 1024 * 1024)
+
+/* Compiler metadata uses the current request arena. Native execution records
+ * are caller-owned; the library has no access to host policies or images. */
+typedef struct {
+    ApxValue *contract, *pseudocode;
+    unsigned tests;
+    char text_hash[80];
+} ApxLibraryFacts;
+typedef struct {
+    const char *(*verify)(const char *source, ApxValue *saved, ApxLibraryFacts *out);
+    const char *(*invoke)(const char *source, ApxValue *saved, ApxValue *args, char **record,
+                          int *cached);
+    int (*admit)(ApxValue *descriptor, const char *receipt);
+} ApxLibraryDriver;
+char *apx_library_call(int fd, const char *op, ApxValue *args, ApxValue *descriptor,
+                       const ApxLibraryDriver *driver);
+char *apx_library_error(const char *kind);
 #endif
