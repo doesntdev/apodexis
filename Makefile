@@ -66,6 +66,13 @@ check:
 	$(CC) $(CFLAGS) -fsyntax-only runtime/apx_runtime.c
 	$(CC) $(CFLAGS) -DAPX_LIBRARY_ONLY -fsyntax-only runtime/apx_runtime.c
 
+.PHONY: test-library-store
+test-library-store: $(BUILD)/test-library-store
+	$(BUILD)/test-library-store
+
+$(BUILD)/test-library-store: tests/test_library_store.c compiler/apx_library.c compiler/apx_library.h compiler/apx_hash.c compiler/apx_hash.h $(BUILD)/apx_json.o
+	$(CC) $(CFLAGS) tests/test_library_store.c compiler/apx_library.c compiler/apx_hash.c $(BUILD)/apx_json.o -Wl,--wrap=renameat -o $@
+
 $(BUILD)/test-conformance: tests/test_conformance.c $(BUILD)/apx_json.o
 	$(CC) $(CFLAGS) tests/test_conformance.c $(BUILD)/apx_json.o -o $@
 
