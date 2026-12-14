@@ -1,6 +1,6 @@
 # Persistent tool library — native authoring MCP, v1
 
-**Proposed · 2026-12-14 · base `a08e62a`**
+**Approved · 2026-12-14 · base `a08e62a`**
 
 ## Objective
 
