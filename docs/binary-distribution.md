@@ -155,7 +155,11 @@ Read the bundled `resources/language.md`, `resources/types.md` and
 `apodexis://spec/language`, `apodexis://spec/types` and `apodexis://spec/stdlib`.
 The exact tool schemas are in `resources/schemas/mcp-agent-catalog.v1.json`.
 
-Launch the **absolute path to `bin/apx-mcp`, with no arguments**, using the
+For persistent tools, launch `bin/apx-mcp --library /absolute/private/directory`
+with a dedicated, existing mode-0700 directory outside the distribution.
+See `docs/tool-library.md` for saving, searching and invoking exact versions.
+
+For default authoring, launch the **absolute path to `bin/apx-mcp`, with no arguments**, using the
 client's local stdio configuration. For clients using `mcpServers`:
 
 ```json

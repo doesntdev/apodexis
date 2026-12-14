@@ -4,6 +4,14 @@ Public source-release changes are recorded here.
 
 ## Unreleased
 
+### Persistent authoring tool library
+
+- Opt in with `apx-mcp --library DIR` or `apodexis mcp --library DIR` to save,
+  search, inspect, invoke, update, compare and roll back verified tools locally.
+  Immutable source versions survive restarts; credentials, host grants, inputs,
+  results and native images are not stored by the library. The default 13-tool
+  server and operator serving remain separate. See [usage](docs/tool-library.md).
+
 ### Read-only repository briefing
 
 - Appended pure `json_decode_fields` (57), selecting required declared struct

@@ -190,7 +190,20 @@ $(BUILD)/test-authoring-mcp: tests/test_authoring_mcp.c $(BUILD)/apx_json.o
 $(BUILD)/test-reference-programs: tests/test_reference_programs.c $(BUILD)/apx_json.o
 	$(CC) $(CFLAGS) tests/test_reference_programs.c $(BUILD)/apx_json.o -o $@
 
-test-sanitize: all
+# Instrument the actual library protocol, directory store and arena. Keep the
+# distribution-root lookup intact and exercise the alias as well as `mcp`.
+.PHONY: test-library-sanitize
+test-library-sanitize: all $(BUILD)/test-library
+	$(CC) $(CFLAGS) $(SAN_FLAGS) -DAPX_LIBRARY_ONLY tests/test_library_store.c compiler/apx_library.c compiler/apx_hash.c runtime/apx_runtime.c -Wl,--wrap=renameat -o $(BUILD)/test-library-store-sanitized
+	ASAN_OPTIONS=detect_leaks=1:abort_on_error=1 UBSAN_OPTIONS=halt_on_error=1 $(BUILD)/test-library-store-sanitized
+	$(CC) $(CFLAGS) $(SAN_FLAGS) -DAPX_LIBRARY_ONLY -Icompiler compiler/apx_driver.c $(FRONTEND) $(DRIVER_HELPERS) runtime/apx_runtime.c -o $(BUILD)/apx-library-sanitized
+	@set -eu; tmp=$$(mktemp -d $(BUILD)/library-san.XXXXXX); \
+	trap 'rm -f "$$tmp/apx-mcp"; rmdir "$$tmp"' EXIT; \
+	ln -s ../apx-library-sanitized "$$tmp/apx-mcp"; \
+	ASAN_OPTIONS=detect_leaks=1:abort_on_error=1 UBSAN_OPTIONS=halt_on_error=1 \
+	APX_TEST_ALIAS="$$tmp/apx-mcp" APX_TEST_DRIVER=$(BUILD)/apx-library-sanitized $(BUILD)/test-library
+
+test-sanitize: all test-library-sanitize
 	$(CC) $(CFLAGS) -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -Icompiler tests/test_native_json.c $(FRONTEND) -o $(BUILD)/test-native-json-sanitized
 	ASAN_OPTIONS=detect_leaks=1:abort_on_error=1 UBSAN_OPTIONS=halt_on_error=1 $(BUILD)/test-native-json-sanitized
 	$(CC) $(CFLAGS) -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -Icompiler tests/test_native_calls.c $(FRONTEND) -o $(BUILD)/test-native-calls-sanitized
@@ -333,12 +346,20 @@ endif
 	cp -R resources examples fixtures $(BUILD)/dist/$(DIST_NAME)/
 	cp docs/binary-distribution.md $(BUILD)/dist/$(DIST_NAME)/README.md
 	mkdir -p $(BUILD)/dist/$(DIST_NAME)/docs
-	cp docs/http-client.md docs/post-quantum.md docs/compiled-artifacts.md docs/config-validator.md docs/tool-serving.md docs/repo-brief.md $(BUILD)/dist/$(DIST_NAME)/docs/
+	cp docs/tool-library.md docs/http-client.md docs/post-quantum.md docs/compiled-artifacts.md docs/config-validator.md docs/tool-serving.md docs/repo-brief.md $(BUILD)/dist/$(DIST_NAME)/docs/
 	cp LICENSE THIRD_PARTY_NOTICES.md $(BUILD)/dist/$(DIST_NAME)/
 	cp third_party/qbe/LICENSE $(BUILD)/dist/$(DIST_NAME)/QBE-LICENSE
 	cp third_party/qbe/LICENSE $(BUILD)/dist/$(DIST_NAME)/third_party/qbe/LICENSE
 	cp third_party/qbe-provenance.json $(BUILD)/dist/$(DIST_NAME)/third_party/qbe-provenance.json
 	tar -czf $(BUILD)/$(DIST_NAME).tar.gz -C $(BUILD)/dist $(DIST_NAME)
+
+.PHONY: test-library-dist
+test-library-dist: dist $(BUILD)/test-library
+	@set -eu; tmp=$$(mktemp -d "$(abspath $(BUILD))/library-dist.XXXXXX"); \
+	trap 'rm -rf -- "$$tmp"' EXIT; \
+	tar -xzf $(BUILD)/$(DIST_NAME).tar.gz -C "$$tmp"; \
+	cd "$$tmp/$(DIST_NAME)"; test -s docs/tool-library.md; \
+	APX_TEST_ALIAS=bin/apx-mcp APX_TEST_DRIVER=bin/apodexis "$(abspath $(BUILD))/test-library"
 
 .PHONY: dist-http
 dist-http: http-tls

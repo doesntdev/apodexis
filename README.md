@@ -10,7 +10,7 @@ input under explicit limits. Humans can use the same compiler from the command l
 **Start here:** [Project website](https://doesntdev.github.io/apodexis/) ·
 [Language specification](docs/specification.md) ·
 [Initial setup](#initial-setup) · [Examples](#examples) ·
-[Agent integration](#agent-integration-with-mcp) · [Serve reviewed tools](docs/tool-serving.md) · [Local benchmarks](docs/benchmarks.md) ·
+[Agent integration](#agent-integration-with-mcp) · [Persistent tool library](docs/tool-library.md) · [Serve reviewed tools](docs/tool-serving.md) · [Local benchmarks](docs/benchmarks.md) ·
 [Repository briefing example](docs/repo-brief.md) ·
 [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
 
@@ -341,6 +341,13 @@ reserved for JSON-RPC.
 | `apodexis_compile` | Check source and compile main once into a session-scoped sealed artifact; source tests are not executed. |
 | `apodexis_invoke` | Execute a retained artifact with fresh worker/input/limits, without rechecking or rebuilding. |
 | `apodexis_release` | Close a known active artifact and free its session count/byte charge. |
+
+To save tools across sessions, start `bin/apx-mcp --library /absolute/private/directory`
+with an existing, dedicated directory owned by the server user (mode `0700`).
+This adds `apodexis_save`, `apodexis_search`, `apodexis_inspect`,
+`apodexis_invoke_saved`, `apodexis_update`, `apodexis_diff` and
+`apodexis_rollback`. Verified source and tests persist, not native executables
+or grants. See the [save, restart and invoke example](docs/tool-library.md).
 
 `apodexis_run` requires inline `source`, JSON `input` and a `limits` object.
 Include all three limit fields: `fuel`, `max_input_bytes` and `max_output_bytes`.
