@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Apodexis is an experimental compiled language for tools that read and return JSON. Examples include a config validator, a record diff, and a read-only GitHub briefing.">
+  <meta name="description" content="Apodexis is an experimental general-purpose language that compiles to native Linux executables. Build command-line programs, process JSON and binary streams, or give AI agents versioned tools over MCP.">
   <meta name="theme-color" content="#080d16">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Apodexis">
-  <meta property="og:description" content="Apodexis is an experimental compiled language for tools that read and return JSON. Examples include a config validator, a record diff, and a read-only GitHub briefing.">
+  <meta property="og:description" content="Apodexis is an experimental general-purpose language that compiles to native Linux executables. Build command-line programs, process JSON and binary streams, or give AI agents versioned tools over MCP.">
   <meta property="og:url" content="https://doesntdev.github.io/apodexis/">
   <title>Apodexis</title>
   <link rel="canonical" href="https://doesntdev.github.io/apodexis/">
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=tech-1">
-  <link rel="stylesheet" href="site.css?v=examples-1">
+  <link rel="stylesheet" href="site.css?v=native-2">
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -38,47 +38,51 @@
     <section class="hero wrap" aria-labelledby="hero-title">
       <div class="hero-copy">
         <h1 id="hero-title">Apodexis</h1>
-        <p class="hero-intro">Apodexis is an experimental compiled language for tools that read and return JSON. Use it to check a config or compare records. You can run a tool from the command line or have an AI agent call it over MCP.</p>
+        <p class="hero-intro">Apodexis is an experimental general-purpose language for people and AI agents. Write a typed program and compile it to a native Linux executable. It can take JSON, process a binary stream, or run as a tool over the Model Context Protocol (MCP).</p>
         <div class="hero-actions">
           <a class="button" href="#get-started">Build from source</a>
           <a class="text-link" href="https://github.com/doesntdev/apodexis/blob/main/docs/mcp-client-setup.md">MCP client setup <span aria-hidden="true">↗</span></a>
         </div>
-        <p class="hero-platform">Runs on Linux x86-64 with glibc.</p>
+        <p class="hero-platform">Language 0.1.11 · Linux x86-64 with glibc · MIT license</p>
       </div>
 
       <figure class="example" id="example" aria-labelledby="example-title">
         <div class="code-surface">
           <div class="code-heading">
-            <span class="code-filename" id="example-title">Config validator example</span>
-            <a href="https://github.com/doesntdev/apodexis/blob/main/examples/config_validator.apx">Validator source <span aria-hidden="true">↗</span></a>
+            <span class="code-filename" id="example-title">double_values.apx</span>
+            <a href="https://github.com/doesntdev/apodexis/blob/main/examples/double_values.apx">Source and tests <span aria-hidden="true">↗</span></a>
           </div>
           <div class="example-part">
-            <span class="meta-label" id="example-input-label">Config excerpt</span>
-            <pre class="source-code" id="example-input" aria-labelledby="example-input-label" tabindex="0"><code>{
-  "environment": "production",
-  "debug": true
-}</code></pre>
+            <span class="meta-label" id="example-input-label">Apodexis source</span>
+            <pre class="source-code" id="example-input" aria-labelledby="example-input-label" tabindex="0"><code><b>M</b> double_values
+
+<b>F</b> main values:[i64]-&gt;[i64]
+  <b>L</b> out (buf i64 (# values))
+  <b>E</b> value values
+    <b>P</b> out (* value 2)
+  <b>R</b> (finish out)</code></pre>
           </div>
           <div class="example-part example-result">
-            <span class="meta-label" id="example-output-label">Result</span>
+            <span class="meta-label" id="example-output-label">Run with [1, -2, 0] · result excerpt</span>
             <pre class="source-code" id="example-output" aria-labelledby="example-output-label" tabindex="0"><code>{
-  "valid": false,
-  "errors": [
-    "production_debug_enabled"
-  ]
+  "status": "ok",
+  "output": [2, -4, 0]
 }</code></pre>
           </div>
         </div>
-        <figcaption class="example-note">The validator rejects the full config because debug mode is on in production. It doesn't change the config or deploy anything.</figcaption>
+        <figcaption class="example-note">The function takes an array of signed 64-bit integers. It doubles each value in order and returns a new array. The source file includes tests for signed values and an empty array.</figcaption>
       </figure>
     </section>
 
     <section class="section wrap" id="why" aria-labelledby="why-title">
       <h2 id="why-title">Examples</h2>
       <dl class="capability-list">
-        <div><dt><a href="https://github.com/doesntdev/apodexis/blob/main/docs/config-validator.md">Config validator</a></dt><dd>Checks for missing fields, wrong types, and invalid settings before you deploy.</dd></div>
-        <div><dt><a href="https://github.com/doesntdev/apodexis#examples">Record diff</a></dt><dd>Compares two sets of records and returns the IDs that were added, removed, or changed.</dd></div>
-        <div><dt><a href="https://github.com/doesntdev/apodexis/blob/main/docs/repo-brief.md">Read-only GitHub briefing</a></dt><dd>Fetches up to three pages each of open issues, open pull requests, and releases for one approved public repo.</dd></div>
+        <div><dt><a href="https://github.com/doesntdev/apodexis/blob/main/examples/stdlib/typed_csv.apx">Typed CSV</a></dt><dd>Read sales into typed records, keep the active rows, and sort them by units sold. The headers can come in any order.</dd></div>
+        <div><dt><a href="https://github.com/doesntdev/apodexis/blob/main/examples/stdlib/rowdiff_indexed.apx">Indexed record diff</a></dt><dd>Compare two sets of records by ID. Report additions, removals, and changed hashes, or reject duplicate IDs.</dd></div>
+        <div><dt><a href="https://github.com/doesntdev/apodexis/blob/main/docs/config-validator.md">Config validator</a></dt><dd>Check a service configuration for missing fields, type errors, and unsafe combinations such as debug mode in production.</dd></div>
+        <div><dt><a href="https://github.com/doesntdev/apodexis/blob/main/examples/filecopy.apx">Binary stream copy</a></dt><dd>Copy raw bytes from standard input to standard output. This program handles short reads and writes each chunk before requesting the next one.</dd></div>
+        <div><dt><a href="https://github.com/doesntdev/apodexis/blob/main/apps/animator/README.md">Kinetics animation tool</a></dt><dd>Generate walk, jog, and sprint cycles for the Iria rig in a GLB file. The program is written in Apodexis. The character model is not included.</dd></div>
+        <div><dt><a href="https://github.com/doesntdev/apodexis/blob/main/docs/repo-brief.md">Read-only GitHub briefing</a></dt><dd>Summarize issues, pull requests, and releases for an approved public repository. This example uses the optional HTTPS build and an operator policy.</dd></div>
       </dl>
     </section>
 
@@ -87,17 +91,22 @@
         <div>
           <h2 id="start-title">Build from source</h2>
           <div class="section-intro">
-            <p>Install a C99 compiler, GNU Make, <code>as</code>, <code>ld</code>, and glibc development files. The checkout includes QBE.</p>
-            <p><a href="https://github.com/doesntdev/apodexis#initial-setup">Build instructions</a> · <a href="https://github.com/doesntdev/apodexis#first-program">Run the first program</a></p>
+            <p>Install a C99 compiler, GNU Make, <code>as</code>, <code>ld</code>, and glibc development files. The source includes QBE 1.3. The default build needs neither Python nor Rust.</p>
+            <p><a href="https://github.com/doesntdev/apodexis#initial-setup">Build instructions</a> · <a href="https://github.com/doesntdev/apodexis#first-program">First program</a></p>
+            <p>After building, use <code>verify</code> to format and check the example and run its tests. Use <code>run</code> to pass the sample input to <code>main</code>.</p>
           </div>
         </div>
         <div class="build-code">
           <div class="build-heading"><span class="meta-label">Build commands</span><span class="shell-label">sh</span></div>
-          <pre tabindex="0" aria-label="Shell commands to clone, build, check, and test Apodexis locally"><code>git clone https://github.com/doesntdev/apodexis.git
+          <pre tabindex="0" aria-label="Build Apodexis and run the double_values example"><code>git clone https://github.com/doesntdev/apodexis.git
 cd apodexis
 make
 make check
-make test</code></pre>
+make test
+
+bin/apodexis verify examples/double_values.apx --json
+bin/apodexis run examples/double_values.apx \
+  --input fixtures/double_values/values.input.json --json</code></pre>
           <p>Produces <code>bin/apodexis</code> and <code>bin/apx-mcp</code>. Keep the checkout layout intact and its <code>.build/</code> writable.</p>
         </div>
       </div>
@@ -109,15 +118,20 @@ make test</code></pre>
         <a class="text-link" href="https://github.com/doesntdev/apodexis/blob/main/docs/specification.md">Language reference <span aria-hidden="true">↗</span></a>
       </div>
       <dl class="capability-list">
-        <div><dt>Type checking and tests</dt><dd>The compiler reports type errors without running the program. You can write tests in the source file and run them from the command line or over MCP.</dd></div>
-        <div><dt><a href="https://github.com/doesntdev/apodexis/blob/main/docs/compiled-artifacts.md">Compiled tools</a></dt><dd>Compile a tool once in the MCP authoring server and run it with different inputs in the same session.</dd></div>
-        <div><dt><a href="https://github.com/doesntdev/apodexis/blob/main/docs/tool-serving.md">Serve reviewed tools</a></dt><dd>With <code>apodexis serve</code>, you set the programs, permissions, and limits before startup. Clients can pass input to those tools. They can't replace the code or change its permissions.</dd></div>
+        <div><dt><a href="https://github.com/doesntdev/apodexis/blob/main/docs/stdlib/native-applications.md">Native executables</a></dt><dd>By default, <code>build</code> produces a program that reads one JSON value and returns a structured result. Use <code>build SOURCE --cli -o PROGRAM</code> for arguments, binary input and output, diagnostics on stderr, and an exit code.</dd></div>
+        <div><dt><a href="https://github.com/doesntdev/apodexis/blob/main/docs/stdlib/README.md">Standard library</a></dt><dd>The catalog lists 286 builtins, including operators. Parse CSV and JSON, group records, calculate fixed-scale decimals, hash bytes, or transform vectors with matrices and quaternions.</dd></div>
+        <div><dt><a href="https://github.com/doesntdev/apodexis/blob/main/docs/mcp-client-setup.md#agent-reference">Agent reference</a></dt><dd>The authoring server exposes 15 tools and 23 resources by default. Search by goal with <code>apodexis_find</code> or by exact name with <code>apodexis_lookup</code>. Start with the full reference, the <a href="https://github.com/doesntdev/apodexis/blob/main/resources/agent/spec/compact.md">compact guide</a>, or individual topics.</dd></div>
+        <div><dt><a href="https://github.com/doesntdev/apodexis/blob/main/docs/compiled-artifacts.md">Check and reuse code</a></dt><dd>Inspect type errors and compiler suggestions, run source tests, then compile once. A session handle lets an agent call the same program with different inputs without recompiling.</dd></div>
+        <div><dt><a href="https://github.com/doesntdev/apodexis/blob/main/docs/tool-library.md">Versioned tool library</a></dt><dd>Start <code>apx-mcp --library DIR</code> with a private directory to enable 28 tools in total. Save tested programs, invoke a pinned version after a restart, and compare or roll back changes.</dd></div>
+        <div><dt><a href="https://github.com/doesntdev/apodexis/blob/main/docs/structured-editing.md">Edit a declaration</a></dt><dd>Read a single function, find its callers, and preview a change with its diff and test results. Commit against the expected version so a stale edit cannot replace newer work.</dd></div>
+        <div><dt><a href="https://github.com/doesntdev/apodexis/blob/main/docs/tool-serving.md">Serve reviewed tools</a></dt><dd>Run <code>apodexis serve --manifest FILE</code> to expose only the programs you approve. Clients supply inputs. The operator fixes the code, permissions, and limits before startup.</dd></div>
       </dl>
       <aside class="boundary-note" aria-labelledby="boundary-title">
         <h3 id="boundary-title">Limits and permissions</h3>
         <div>
-          <p>Apodexis limits computation, memory, and input and output sizes. Programs have no file or network access by default. The operator grants access through a policy.</p>
-          <p id="future">There's no browser or WebAssembly target. Don't rely on this experimental runtime alone to run untrusted code in production.</p>
+          <p>Local programs inherit operating system limits. For JSON execution, <code>--bounded</code> opts into worker limits. MCP runs are bounded, and the authoring server grants no file or network access.</p>
+          <p>The operator can grant specific effects for local runs. A dedicated policy can allow <a href="https://github.com/doesntdev/apodexis/blob/main/docs/stdlib/data.md">chunked file reads</a> or, in the optional SQLite build, <a href="https://github.com/doesntdev/apodexis/blob/main/docs/stdlib/sqlite.md">named read-only queries</a>. The program cannot grant itself access.</p>
+          <p id="future">There is no browser, WebAssembly, or GPU target. The runtime is experimental and has not been independently audited for running untrusted code in production.</p>
           <a class="text-link" href="https://github.com/doesntdev/apodexis/blob/main/docs/capabilities.md">Permission policy guide <span aria-hidden="true">↗</span></a>
         </div>
       </aside>
@@ -128,8 +142,39 @@ make test</code></pre>
         <h2 id="benchmarks-title">Benchmarks</h2>
         <a class="text-link" href="https://github.com/doesntdev/apodexis/blob/main/docs/benchmarks.md">Results and methodology <span aria-hidden="true">↗</span></a>
       </div>
+      <div class="benchmark-intro">
+        <p>Each study measures a specific revision on one machine. The results below separate memory use, agent authoring, and execution time.</p>
+      </div>
+      <details class="benchmark-detail" id="stream-memory" open>
+        <summary>Streaming memory · December 2026</summary>
+        <p class="benchmark-note">For a 32 MiB copy through a pipe, median peak memory fell 98.68% after the runtime began reclaiming temporary values in eligible loops. All 30 copies matched the input byte for byte.</p>
+        <div class="benchmark-scroll" tabindex="0" role="region" aria-label="Median peak memory in KiB by input size">
+          <table class="benchmark-table runtime-table" id="benchmark-stream">
+            <caption>File copy · median peak RSS in KiB · five runs per size and revision</caption>
+            <thead><tr><th scope="col">Input</th><th scope="col">Before · b7c4505</th><th scope="col">After · 4749522</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">4 MiB</th><td>38,912</td><td class="apx-column">4,012</td></tr>
+              <tr><th scope="row">16 MiB</th><td>150,444</td><td class="apx-column">4,036</td></tr>
+              <tr><th scope="row">32 MiB</th><td>298,884</td><td class="apx-column">3,944</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="benchmark-note">The updated program also copied 64 MiB under a 64 MiB address-space limit in a separate check. Programs that keep every chunk still need space for that data. See <a href="https://github.com/doesntdev/apodexis/blob/main/docs/stdlib/stream.md#iteration-lifetimes">which loops qualify</a> and the <a href="https://github.com/doesntdev/apodexis/blob/main/docs/benchmarks.md#streaming-copy-memory">measurement method</a>.</p>
+      </details>
+      <details class="benchmark-detail" id="agent-studies">
+        <summary>Agent authoring and reference size · December 2026</summary>
+        <h3>Writing and maintaining programs</h3>
+        <p class="benchmark-note">GPT-6.3 Astra passed 36/36 trials on the first proposal in each of Apodexis, Python, and JavaScript. The Apodexis trials used more total tokens: the controller supplied its full reference, while the scripting languages relied on prior training and an allowlist. The study found a correctness tie, not a repair advantage.</p>
+        <h3>Choosing a reference</h3>
+        <p class="benchmark-note">In a separate study of 18 tasks repeated three times, the full and compact guides each passed 54/54 first attempts. Both topic-based approaches passed 51/54 first attempts. All four reached 54/54 with retries. A controller chose the pages, not the model.</p>
+        <p class="benchmark-note">The guide has since changed. The current compact page uses 4,894 tokens versus 14,718 for the three full pages using <code>o200k_base</code>. Those are text counts, not a new authoring result.</p>
+        <div class="benchmark-links">
+          <a href="https://github.com/doesntdev/apodexis/blob/main/benchmarks/agent_authoring/README.md">Authoring protocol</a>
+          <a href="https://github.com/doesntdev/apodexis/blob/main/docs/benchmarks.md#agent-documentation">Reference study</a>
+        </div>
+      </details>
       <details class="benchmark-detail" id="benchmark-results">
-        <summary>Benchmark tables</summary>
+        <summary>Earlier MCP and runtime timings · November 2026</summary>
         <h3 id="mcp-reuse">Config validator: MCP call times</h3>
         <p class="benchmark-note">The validator used the same development input and limits in one MCP session. After five warmup rounds, each operation ran 31 times in rotating order. Every result was checked and every timing was kept.</p>
         <div class="benchmark-scroll" tabindex="0" role="region" aria-label="Native MCP round-trip latency in milliseconds; horizontally scrollable">
@@ -151,7 +196,7 @@ make test</code></pre>
           <p>C, Rust, and warmed-up JavaScript were faster on most computation-only cases. Python was faster on some record diffs. The one-shot results include starting a new process for each call.</p>
         </div>
         <p class="benchmark-note">Measured <time datetime="2026-11-06T14:12:54.166061+00:00">2026-11-06</time> · <a href="https://github.com/doesntdev/apodexis/commit/515b512857abdb08b40def66c9caa2c31167d5ac">source 515b512857ab</a> · <a href="https://github.com/doesntdev/apodexis/blob/main/benchmarks/cross_language/history/2026-11-05-results.json">Previous snapshot</a></p>
-        <p class="benchmark-note">These cross-language tables retain their measured source. Later checked-index lowering, typed JSON decoding and compiled MCP reuse are not a rerun of this campaign; the MCP study above has a different timing boundary.</p>
+        <p class="benchmark-note">These timings describe the linked revision. The later standard library, CLI, and streaming changes have not been measured in this cross-language comparison.</p>
         <h3>Steady-state JSON work</h3>
         <p class="benchmark-note">Fresh JSON parse, computation, complete encoding, full-result verification and cleanup. After 1,000 untimed warmup calls; compilation, imports, process startup, broker and sandbox setup excluded.</p>
           <div class="benchmark-scroll" tabindex="0" role="region" aria-label="In-process JSON pipeline · µs / invocation; horizontally scrollable">

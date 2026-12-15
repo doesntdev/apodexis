@@ -9,13 +9,18 @@ For authoring, read the [language specification entry point](specification.md).
 | --- | --- |
 | [Specification](specification.md) | Reading order and implemented language/tooling boundaries. |
 | [Native backend](qbe-native-backend.md) | C/QBE architecture, compiler C API, build requirements and execution limits. |
+| [Native applications](stdlib/native-applications.md) | Build a CLI with arguments, binary streams and exit codes. See [Kinetics](../apps/animator/README.md) for a complete program. |
+| [Standard library](stdlib/README.md) | Typed records, files, CSV, dates, decimals, bytes, archives, and [stream lifetimes](stdlib/stream.md#iteration-lifetimes). |
 | [MCP client setup](mcp-client-setup.md) | Local stdio configuration, discovery, timeouts and troubleshooting. |
 | [Compiled tools](compiled-artifacts.md) | Session-scoped compile/invoke/release, sealed storage, strict responses and operator limits. |
+| [Persistent tool library](tool-library.md) | Save, inspect, invoke and roll back named versions across sessions. |
+| [Structured editing](structured-editing.md) | Inspect callers and preview, test and commit a declaration change. |
+| [Reviewed tool serving](tool-serving.md) | Expose approved programs with operator-defined permissions and limits. |
 | [Configuration validator](config-validator.md) | Typed document validation and repeated MCP invocation. |
 | [HTTP client](http-client.md) | Typed native HTTP/HTTPS, strict v2 grants, optional TLS and effect uncertainty. |
 | [Host capabilities](capabilities.md) | Operator grants and a two-module file-report walkthrough. |
 | [Binary distribution](binary-distribution.md) | Relocatable installed toolchain requirements and use. |
-| [Local benchmarks](benchmarks.md) | Separate compiled-MCP round trips and historical cross-language/runtime measurements, with raw samples and limitations. |
+| [Local benchmarks](benchmarks.md) | Streaming memory, agent authoring, reference size, MCP reuse and historical runtime comparisons. |
 
 ## Implemented references
 
@@ -30,6 +35,8 @@ For authoring, read the [language specification entry point](specification.md).
 
 The first three references are also available as the MCP resources
 `apodexis://spec/language`, `apodexis://spec/types` and `apodexis://spec/stdlib`.
+For a shorter alternative, use the [compact reference](../resources/agent/spec/compact.md)
+or the [core guide](../resources/agent/spec/core.md) and [topic index](../resources/agent/spec/index.md).
 Discover the actual server's tools and capabilities before authoring.
 
 ## Project guides
