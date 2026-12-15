@@ -1,0 +1,57 @@
+# Native loopback TCP applications
+
+`build --server` links a separate Linux x86-64 TCP launcher. It is not an HTTP
+implementation and is unrelated to `serve --manifest` (stdio MCP). The program
+has the CLI entry type `F main args:[str]->i64`. Each accepted connection gets
+one invocation, independent of every other client. No compiler at runtime.
+
+```sh
+bin/apodexis build examples/filecopy.apx --server -o ./echo-server
+./echo-server --bind 127.0.0.1 --port 0
+```
+
+The receipt identifies `tcp-v1`. Use a fresh output path. The listener prints
+one JSON line on stdout with `address` and the kernel-assigned `port`. With the
+reported port, a TCP client can send any bytes and read them back immediately.
+The copy example keeps reading until the client half-closes its write side.
+
+## Operator contract
+
+Both `--bind 127.0.0.1` and `--port N` are mandatory. Only decimal port 0
+(dynamic) or 1024–65535 is permitted. No hostnames, wildcard binds, inherited
+listeners, TLS or remote access. Keep stdin/stdout/stderr open for startup.
+Missing, repeated, unknown or out-of-range launcher options fail before bind.
+Invalid options exit 64; launch/bind failures exit 71. Put UTF-8 arguments
+for the handler after `--`; they cannot change the grant. Never pass secrets.
+
+| Option | Default | Range |
+| --- | ---: | ---: |
+| `--workers` | 4 | 1–32 |
+| `--timeout-ms` | 5000 | 1–30000 |
+| `--max-input-bytes` | 1048576 | 1–8388608 |
+| `--max-output-bytes` | 1048576 | 1–8388608 |
+
+The single-threaded parent waits for socket readiness, child exits and stop
+signals. At capacity it stops accepting until a slot is free; queued clients
+can still wait in the kernel backlog. The wall deadline starts at acceptance,
+not at TCP handshake. On SIGINT or SIGTERM the parent closes the listener,
+stops and reaps active children, and exits. In-flight responses can be cut short.
+
+## Worker contract
+
+Each forked worker gets only the connected stream on descriptors 0 and 1;
+stderr is discarded, and neither the listener nor the broker is available.
+The normal kernel filter and worker OS and memory ceilings apply, with
+10,000,000 fuel per connection. Local CLI/JSON execution and MCP permissions
+are unchanged. `cli_read` returns short reads, an empty array on EOF, or
+`err` when the input budget is exhausted. `cli_write` and `cli_print` share
+one output budget. An over-budget call returns 74 without sending a prefix;
+earlier writes cannot be undone. `cli_error` is not sent to the peer. A trap,
+deadline or disconnect ends that worker, not the listener. Protocol framing,
+validation, routing and response bytes belong in `.apx` code.
+
+This experimental profile is for local development. Loopback is not client
+authentication. Other local users and browser pages may reach a local port;
+keep private data and privileged actions off unauthenticated routes. No shared
+application state, generic socket handles, public binding or HTTP conformance
+is implied. From a source checkout run `make test-tcp-server` (Python 3).

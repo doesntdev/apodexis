@@ -61,8 +61,8 @@ than with established languages without a suitable comparison.
 | Host capabilities | Policy-controlled files, environment, clock, entropy and native HTTP(S), including required hybrid-PQ HTTPS. CLI-only v4 profiles for bounded file reads or optional read-only SQLite. Denied by default. |
 | Application encryption | Optional ML-KEM-768/CMS authenticated encryption through named operator key grants; typed seal/open and operator-only key generation. |
 
-Important limits remain. There is no browser/WASM target, GPU backend, HTTP
-listener, general-purpose SQL interface, language-level event loop, package registry, LSP, general function
+Important limits remain. There is no browser/WASM target, GPU backend, built-in HTTP
+server, general-purpose SQL interface, language-level event loop, package registry, LSP, general function
 value or arbitrary host callback. General user-enum construction and
 direct option/result and enum JSON inputs are not implemented (tagged option/result
 map payloads are supported). The compiler's C API is not a
@@ -84,6 +84,11 @@ Use `bin/apodexis build examples/filecopy.apx --cli -o ./copy` to build a
 standalone binary filter. Run `./copy --help` or pipe bytes through it. See
 [native CLI, geometry and binary APIs](docs/stdlib/native-applications.md).
 `make test-native-cli` checks command-line behavior and numeric codecs.
+
+For a [loopback TCP server](docs/stdlib/tcp.md), build the same program with
+`--server` instead of `--cli`. The operator must explicitly bind 127.0.0.1.
+Each connection runs an isolated byte-stream handler. `make test-tcp-server`
+checks the separate profile. No HTTP parsing is built into the listener.
 
 ## Initial setup
 
@@ -259,6 +264,7 @@ path while keeping its distribution intact.
 | `bundle SOURCE` | Assemble explicit sibling modules into a single source; `--json` returns a structured bundle. |
 | `emit-qbe SOURCE -o NEW.ssa` | Write checked QBE IL to a new artifact path. |
 | `build SOURCE --cli -o NEW_EXECUTABLE` | Build an argv/stream application with application exit status. |
+| `build SOURCE --server -o NEW_EXECUTABLE` | Build a bounded, loopback-only TCP service. |
 | `build SOURCE -o NEW_EXECUTABLE` | Build a native ELF executable at a new path. |
 | `capabilities` | Report the current native backend, target and tooling surface. |
 | `pqc-keygen ABSOLUTE_NEW_DIRECTORY --json` | Operator-only ML-KEM-768 key generation with the optional crypto helper; no language/MCP key generation. |
@@ -278,7 +284,7 @@ execution result. It needs a compatible Linux kernel and platform C library, not
 the compiler, QBE, source file or repository. It is not a persistent application
 server. Host effects remain denied without an appropriate trusted broker channel.
 
-Local `run`, `test`, `verify` and newly built executables do not impose the
+Local `run`, `test`, `verify` and ordinary JSON/CLI executables do not impose the
 worker's JSON byte, allocation, arena backing, CPU, wall time, address-space,
 stack, output file-size or fuel budgets. OS limits, available memory, checked
 sizes, nesting and recursion guards still apply. The JSON entrypoint reads one

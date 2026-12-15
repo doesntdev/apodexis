@@ -5,13 +5,18 @@ execution, Linux worker restrictions and explicit brokered host capabilities,
 but has not been independently certified as a secure sandbox. Do not use it as
 the sole boundary for hostile production workloads.
 
-Local commands and newly built programs use available system resources by
+Local commands and ordinary JSON/CLI programs use available system resources by
 default. An untrusted program or document can exhaust memory, CPU or disk.
 Choose `--bounded` for the worker budgets or impose OS limits, including a
 wall timeout for a direct executable. MCP and serving enforce the worker
 policy regardless of source. Resource policy never grants host access.
 
 `build --cli` links a standalone program with an explicit local stream launcher. File selection is made by the invoking operator before application execution. Neither hosted calls nor application code can activate that launcher. Keep untrusted strings after `--` when constructing application arguments; do not pass untrusted paths as launcher options. See [the profile contract](docs/stdlib/native-applications.md).
+
+`build --server` creates a separate [loopback TCP launcher](docs/stdlib/tcp.md).
+Only explicit launch flags authorize binding. A worker cannot bind or connect;
+it receives one client stream with a deadline and limits. Loopback clients
+are not trusted. Do not proxy this development profile to the public Internet.
 
 ## Scope
 

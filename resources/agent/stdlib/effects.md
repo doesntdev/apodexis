@@ -1,6 +1,6 @@
 ## effects
 
-Streams only in build --cli ([str] to i64); otherwise cli_read returns err, writers 77. Other host calls need operator grants. Authoring MCP and source tests deny host access. See apodexis://guide/effects for CLI/serving distinctions.
+Streams: build --cli or --server (loopback TCP), [str] to i64. Otherwise cli_read returns err, writers 77. Other host calls need operator grants. Authoring MCP and source tests deny host access. See apodexis://guide/effects for CLI/serving distinctions.
 
 ```text
 (fs_read relative_path:str) -> result str str  ; UTF-8 file read under explicit read root. Denied in authoring MCP

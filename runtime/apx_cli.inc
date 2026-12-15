@@ -4,8 +4,13 @@ extern const char apx_cli_profile __attribute__((weak));
 static int app_execute(int argc, char **argv) {
     if (syscall(SYS_close_range, 3u, ~0u, 0))
         return 71;
+#ifdef APX_TCP_SERVER
+    if (!apx_worker_limits()) return 71;
+    fuel_limit = 10000000;
+#else
     apx_local_resources();
     fuel_limit = UINT64_MAX;
+#endif
     if (!sandbox()) {
         fputs("cannot install native restrictions\n", stderr);
         return 70;

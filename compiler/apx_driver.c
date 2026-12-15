@@ -158,7 +158,8 @@ static struct Process execute_image(char *const argv[],const char *input,const c
 }
 static struct Process execute(char *const argv[],const char *input,const char *directory,int native){return execute_image(argv,input,directory,native,-1);}
 static void process_free(struct Process *p){free(p->out);free(p->error);}
-struct Artifact {int cli;char *il,*canonical,*diagnostic,*diagnostics;ApxValue *decoded_diagnostics;char hash[80],directory[PATH_LIMIT],program[PATH_LIMIT];};
+enum NativeProfile { PROFILE_JSON, PROFILE_CLI, PROFILE_TCP };
+struct Artifact {enum NativeProfile profile;char *il,*canonical,*diagnostic,*diagnostics;ApxValue *decoded_diagnostics;char hash[80],directory[PATH_LIMIT],program[PATH_LIMIT];};
 static void diagnostic_transport_failure(struct Artifact *a){
     static const char resource[]={"{\"schema\":\"apodexis.diagnostic.v1\",\"severity\":\"error\",\"code\":\"P006\",\"phase\":\"compile\",\"kind\":\"compiler_resource_limit\",\"message\":\"compiler diagnostics exceed the bounded transport budget; checking is incomplete\"}"};
     free(a->diagnostics);free(a->diagnostic);a->diagnostic=duplicate(resource);
@@ -202,14 +203,14 @@ static void artifact_free(struct Artifact *a){
 }
 static char *build_native(struct Artifact *a){
     char build[PATH_LIMIT];path(build,root,".build");mkdir(build,0700);path(a->directory,build,"native-XXXXXX");if(!mkdtemp(a->directory))return generic_error("toolchain_unavailable","cannot create native build directory");
-    char il[PATH_LIMIT],assembly[PATH_LIMIT],object[PATH_LIMIT],qbe[PATH_LIMIT],runtime[PATH_LIMIT],start[PATH_LIMIT];path(il,a->directory,"program.ssa");path(assembly,a->directory,"program.s");path(object,a->directory,"program.o");path(a->program,a->directory,"program");path(qbe,root,".build/tools/qbe");path(runtime,root,".build/apx_runtime.o");path(start,root,".build/apx_start.o");
+    char il[PATH_LIMIT],assembly[PATH_LIMIT],object[PATH_LIMIT],qbe[PATH_LIMIT],runtime[PATH_LIMIT],start[PATH_LIMIT];path(il,a->directory,"program.ssa");path(assembly,a->directory,"program.s");path(object,a->directory,"program.o");path(a->program,a->directory,"program");path(qbe,root,".build/tools/qbe");path(runtime,root,a->profile==PROFILE_TCP?".build/apx_server.o":".build/apx_runtime.o");path(start,root,".build/apx_start.o");
     if(access(qbe,X_OK)||access(runtime,R_OK)||access(start,R_OK)||access("/usr/bin/as",X_OK)||access("/usr/bin/ld",X_OK))return generic_error("toolchain_unavailable","run make first; QBE, support/start objects and the platform assembler/linker are required");
     if(write_new(il,a->il,strlen(a->il),0600))return generic_error("build_failed","cannot save generated QBE intermediate language");
     char *qargs[]={qbe,"-t","amd64_sysv","-o",assembly,il,NULL};struct Process p=execute(qargs,"",a->directory,0);
     if(p.exit_code){process_free(&p);return generic_error("qbe_compilation_failed","QBE did not accept generated intermediate language");}process_free(&p);
     char *asmargs[]={"/usr/bin/as",assembly,"-o",object,NULL};p=execute(asmargs,"",a->directory,0);
     if(p.exit_code){process_free(&p);return generic_error("native_assembly_failed","platform assembler failed to assemble QBE-generated code");}process_free(&p);
-    char *ldargs[]={"/usr/bin/ld","-dynamic-linker","/lib64/ld-linux-x86-64.so.2","-z","noexecstack","-z","relro","-z","now","-o",a->program,start,object,runtime,"-lm","-lc",a->cli?"--defsym=apx_cli_profile=1":NULL,NULL};p=execute(ldargs,"",a->directory,0);
+    char *ldargs[]={"/usr/bin/ld","-dynamic-linker","/lib64/ld-linux-x86-64.so.2","-z","noexecstack","-z","relro","-z","now","-o",a->program,start,object,runtime,"-lm","-lc",a->profile==PROFILE_CLI?"--defsym=apx_cli_profile=1":NULL,NULL};p=execute(ldargs,"",a->directory,0);
     if(p.exit_code){process_free(&p);return generic_error("native_link_failed","platform linker failed to link the QBE program and support object");}process_free(&p);return NULL;
 }
 struct Limits {uint64_t fuel,input,output;int has_input,has_output;};
@@ -833,7 +834,7 @@ static int app_entry(const char *source){
         same_field(apx_json_get(obj,"return_type"),"kind","i64");
     free(contract);free(diagnostic);return ok;
 }
-static void usage(void){fputs("Usage: apodexis {fmt|check|explain|contract|pseudocode|run|test|verify|emit-qbe|build|bundle} source.apx [--json] [--cli (build only)] [--input file.json] [--bounded] [--fuel n] [--max-input-bytes n] [--max-output-bytes n] [--capabilities policy.json] [-o path]\n       apodexis pqc-keygen ABSOLUTE_NEW_DIRECTORY --json\n       apodexis capabilities\n       apodexis mcp [--library ABSOLUTE_PRIVATE_DIRECTORY]\n       apodexis serve --manifest FILE\n",stderr);}
+static void usage(void){fputs("Usage: apodexis {fmt|check|explain|contract|pseudocode|run|test|verify|emit-qbe|build|bundle} source.apx [--json] [--cli | --server (build only)] [--input file.json] [--bounded] [--fuel n] [--max-input-bytes n] [--max-output-bytes n] [--capabilities policy.json] [-o path]\n       apodexis pqc-keygen ABSOLUTE_NEW_DIRECTORY --json\n       apodexis capabilities\n       apodexis mcp [--library ABSOLUTE_PRIVATE_DIRECTORY]\n       apodexis serve --manifest FILE\n",stderr);}
 static int unsigned_argument(const char *s,uint64_t *value){if(!s||!*s||*s=='-')return 0;errno=0;char *end;unsigned long long n=strtoull(s,&end,10);if(errno||*end)return 0;*value=(uint64_t)n;return 1;}
 int main(int argc,char **argv){find_root();struct sigaction action={0};action.sa_handler=deadline;sigemptyset(&action.sa_mask);sigaction(SIGALRM,&action,NULL);action.sa_handler=shutdown_signal;sigaction(SIGTERM,&action,NULL);sigaction(SIGINT,&action,NULL);apx_host_cancel_signals(&timed_out,&shutdown_requested);
     const char *basename=strrchr(argv[0],'/');basename=basename?basename+1:argv[0];if(!strcmp(basename,"apx-mcp")||(argc>1&&!strcmp(argv[1],"mcp")))return launch_mcp(argc,argv);
@@ -842,12 +843,14 @@ int main(int argc,char **argv){find_root();struct sigaction action={0};action.sa
     if(argc>1&&!strcmp(argv[1],"capabilities")){char *out=capabilities();puts(out);free(out);return 0;}if(argc<3){usage();return 64;}
     const char *command=argv[1];const char *commands[]={"fmt","check","explain","contract","pseudocode","run","test","verify","emit-qbe","build","bundle"};int known=0;for(size_t i=0;i<sizeof commands/sizeof commands[0];i++)if(!strcmp(command,commands[i]))known=1;if(!known){usage();return 64;}
     struct Limits limits=defaults();const char *input_name=NULL,*output=NULL;int json_mode=0;
-    int bounded=0,explicit_fuel=0,cli=0;
+    int bounded=0,explicit_fuel=0;
+    enum NativeProfile profile=PROFILE_JSON;
     for(int i=3;i<argc;i++){
         if(!strcmp(argv[i],"--json")){json_mode=1;continue;}
-        if(!strcmp(argv[i],"--cli")){
-            if(strcmp(command,"build")||cli){usage();return 64;}
-            cli=1;continue;
+        if(!strcmp(argv[i],"--cli") || !strcmp(argv[i],"--server")){
+            if(strcmp(command,"build")||profile!=PROFILE_JSON){usage();return 64;}
+            profile=!strcmp(argv[i],"--cli") ? PROFILE_CLI : PROFILE_TCP;
+            continue;
         }
         if(!strcmp(argv[i],"--bounded")){
             if(strcmp(command,"run") && strcmp(command,"test") && strcmp(command,"verify")){
@@ -872,18 +875,18 @@ int main(int argc,char **argv){find_root();struct sigaction action={0};action.sa
     if(!strcmp(command,"bundle")){if(json_mode){struct Buffer b={0};envelope(&b,"apodexis.bundle_response.v1",1);text(&b,",\"source\":");quote(&b,source);text(&b,",\"diagnostics\":[]}");puts(finish(&b));free(b.text);}else fputs(source,stdout);free(source);return 0;}
     if(!strcmp(command,"emit-qbe")||!strcmp(command,"build")){
         struct Artifact a={0};int front=compile_front(source,&a,1);if(front){char *out=basic_check_response(&a,0);puts(out);free(out);artifact_free(&a);free(source);return 2;}
-        if(cli && !app_entry(source)){
-            fputs("--cli requires F main args:[str]->i64\n",stderr);
+        if(profile!=PROFILE_JSON && !app_entry(source)){
+            fprintf(stderr,"%s requires F main args:[str]->i64\n",profile==PROFILE_CLI?"--cli":"--server");
             artifact_free(&a);free(source);return 2;
         }
-        a.cli=cli;
+        a.profile=profile;
         int code=0;if(!strcmp(command,"emit-qbe")){if(output){if(write_new(output,a.il,strlen(a.il),0644))code=73;}else fputs(a.il,stdout);}
         else if(!output){usage();code=64;}else{
             char *error=build_native(&a);if(error){puts(error);free(error);code=70;}else{
                 FILE *file=fopen(a.program,"rb");char *bytes=file?read_stream(file,local_execution?SIZE_MAX:PROCESS_LIMIT,1):NULL;if(file)fclose(file);
                 /* ELF contains NUL bytes: determine its actual size separately. */
                 struct stat statbuf;if(!bytes||stat(a.program,&statbuf)||write_new(output,bytes,(size_t)statbuf.st_size,0755)){fputs("output must be a new writable artifact path\n",stderr);code=73;}
-                else{char hash[65];apx_sha256(bytes,(size_t)statbuf.st_size,hash);struct Buffer b={0};text(&b,"{\"schema\":\"apodexis.native_build.v1\",\"status\":\"ok\",\"backend\":\"qbe\",\"target\":\"amd64_sysv\",\"source_hash\":");quote(&b,a.hash);text(&b,",\"output\":");quote(&b,output);text(&b,",\"program_sha256\":");quote(&b,hash);if(cli)text(&b,",\"profile\":\"cli-v1\"");text(&b,",\"requires_rust\":false,\"requires_python\":false}");puts(finish(&b));free(b.text);}free(bytes);
+                else{char hash[65];apx_sha256(bytes,(size_t)statbuf.st_size,hash);struct Buffer b={0};text(&b,"{\"schema\":\"apodexis.native_build.v1\",\"status\":\"ok\",\"backend\":\"qbe\",\"target\":\"amd64_sysv\",\"source_hash\":");quote(&b,a.hash);text(&b,",\"output\":");quote(&b,output);text(&b,",\"program_sha256\":");quote(&b,hash);if(profile!=PROFILE_JSON){text(&b,",\"profile\":");quote(&b,profile==PROFILE_CLI?"cli-v1":"tcp-v1");}text(&b,",\"requires_rust\":false,\"requires_python\":false}");puts(finish(&b));free(b.text);}free(bytes);
             }
         }artifact_free(&a);free(source);return code;
     }

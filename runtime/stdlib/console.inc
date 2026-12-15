@@ -2,6 +2,19 @@
  * bind ordinary streams before installing the same kernel restrictions. */
 static int console_active;
 static int console_failed;
+#ifdef APX_TCP_SERVER
+/* Per-connection copies, never shared by siblings. Charge a whole write before
+ * any bytes are sent, including writes spanning multiple conversion blocks. */
+static size_t tcp_in_left, tcp_out_left;
+static int tcp_reserve_output(size_t n) {
+    if (n > tcp_out_left) {
+        console_failed = 1;
+        return 0;
+    }
+    tcp_out_left -= n;
+    return 1;
+}
+#endif
 static int console_send(int fd, const void *data, size_t n) {
     const unsigned char *p = data;
     while (n) {
@@ -27,6 +40,10 @@ static ApxValue *console_op(int op, ApxValue *a) {
         /* This is an upper bound on a single short read, not on stream size. */
         unsigned char buffer[65536];
         size_t n = (uint64_t)want > sizeof buffer ? sizeof buffer : (size_t)want;
+#ifdef APX_TCP_SERVER
+        if (!tcp_in_left) return host_error("input limit reached");
+        if (n > tcp_in_left) n = tcp_in_left;
+#endif
         ssize_t count;
         do
             count = read(0, buffer, n);
@@ -35,6 +52,9 @@ static ApxValue *console_op(int op, ApxValue *a) {
             console_failed = 1;
             return host_error("input read failed");
         }
+#ifdef APX_TCP_SERVER
+        tcp_in_left -= (size_t)count;
+#endif
         text_charge((size_t)count);
         return binary_ok(binary_bytes(buffer, (size_t)count));
     }
@@ -44,6 +64,9 @@ static ApxValue *console_op(int op, ApxValue *a) {
             console_failed = 1;
             return apx_int(65);
         }
+#ifdef APX_TCP_SERVER
+        if (!tcp_reserve_output(a->length)) return apx_int(74);
+#endif
         unsigned char buffer[8192];
         for (size_t at = 0; at < a->length;) {
             size_t n = a->length - at;
@@ -56,6 +79,9 @@ static ApxValue *console_op(int op, ApxValue *a) {
         return apx_int(0);
     }
     require_kind(a, VSTR);
+#ifdef APX_TCP_SERVER
+    if (op == APX_OP_cli_print && !tcp_reserve_output(a->length)) return apx_int(74);
+#endif
     text_charge(a->length);
     return apx_int(console_send(op == APX_OP_cli_print ? 1 : 2, a->text, a->length));
 }

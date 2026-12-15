@@ -49,12 +49,16 @@ library names or operation availability.
 
 With `build --cli`, `main` must accept `[str]` and return an i64 exit code. The launcher binds UTF-8 argv and operator-selected binary streams, never a JSON envelope. This profile is selected when linking, not by the program or the client. See [native application contracts](stdlib/native-applications.md). The default JSON ABI and MCP are unchanged.
 
+The separate [TCP profile](stdlib/tcp.md) uses `build --server` with the same
+entry type. The operator grants one loopback listener; every connection gets a
+fresh bounded worker and only its own byte stream. No raw socket API.
+
 ## Execution policy
 
 Local execution inherits system limits. Fuel is counted, not rationed by default;
 `--fuel`, `--max-input-bytes` and `--max-output-bytes` opt into specific budgets.
 `--bounded` on `run`, `test`, `verify` or a newly compiled executable selects the
-worker ceilings instead. MCP and serving always select worker policy. Neither
+worker ceilings instead. TCP workers have separate mandatory limits (see above). MCP and serving always select worker policy. Neither
 mode changes checked arithmetic, authority, the JSON ABI or validation rules.
 See [backend boundaries](qbe-native-backend.md#boundaries) for scope.
 
@@ -80,7 +84,7 @@ host-file edits. Apply current repair objects unchanged with the exact
 ## Implemented boundaries
 
 The native target is Linux x86-64/glibc through C99 and QBE 1.3. There is no
-WASM/WASI or GPU backend, HTTP listener, language event loop, general
+WASM/WASI or GPU backend, built-in HTTP server, language event loop, general
 function value, arbitrary host callback or package registry. Request/response
 examples construct data; they do not host websites. Named `filter` predicates
 are statically bound, not general function values. See the [extended standard

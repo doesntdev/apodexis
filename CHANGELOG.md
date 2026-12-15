@@ -4,6 +4,8 @@ Public source-release changes are recorded here.
 
 ## Unreleased
 
+- `build --server` links a dedicated loopback TCP supervisor with bounded, isolated stream workers. See [startup and limits](docs/stdlib/tcp.md). The default JSON target, CLI streams and MCP remain separate.
+
 ### Agent reference and stream lifetimes
 
 - The compact guide keeps all 286 signatures and adds decision rules, including decimal rounding modes, Unicode offsets, date clamping and JSON Pointer escaping. The full reference remains the default.

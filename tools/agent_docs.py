@@ -34,7 +34,7 @@ RULES = {
     'formats': 'Pass types unquoted. json_decode_fields ignores extras. JSON Pointer: ~ becomes ~0, / becomes ~1. Decode selected JSON text. XML subset; flat YAML maps.',
     'archive': 'In memory only; single gzip member, safe relative ZIP names. 8 MiB and expansion limits.',
     'stream': 'UTF-8 LF/CRLF: item 0 is next carry, then complete records. Flush final=true. CSV keeps quoted newlines.',
-    'effects': 'Streams only in build --cli ([str] to i64); otherwise cli_read returns err, writers 77. Other host calls need operator grants.',
+    'effects': 'Streams: build --cli or --server (loopback TCP), [str] to i64. Otherwise cli_read returns err, writers 77. Other host calls need operator grants.',
 }
 EXTRA = {
     'basic': 'Checked indexing and builder capacity trap.',

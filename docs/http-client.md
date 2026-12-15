@@ -6,7 +6,8 @@ separate [operator-configured serving mode](tool-serving.md). No curl executable
 or libcurl is used. The native
 worker's existing seccomp restrictions are unchanged. Raw sockets, DNS APIs,
 listeners, WebSockets, streaming, redirects, automatic retries, proxies and
-automatic cookie management are not provided. Default authoring MCP calls still
+automatic cookie management are not provided by the client. The separate
+[loopback TCP launcher](stdlib/tcp.md) is not a client grant. Default authoring MCP calls still
 cannot activate networking or grant policies.
 
 ## Build and activate

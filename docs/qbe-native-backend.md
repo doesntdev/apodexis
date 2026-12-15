@@ -451,7 +451,8 @@ cross-language qualification remain separate measurements.
   backing budgets, 30 CPU seconds, 512 MiB address space, 8 MiB stack, 32 MiB
   file size and a default of 1,000,000 fuel. Stricter inherited limits win. The
   supervising driver enforces a 30-second deadline per bounded subprocess;
-  serving may shorten it. Standalone executables have no wall-clock supervisor.
+  serving may shorten it. Ordinary JSON and CLI images have no wall-clock supervisor.
+  The [TCP launcher](stdlib/tcp.md) enforces a per-connection deadline.
   Protocol framing, host operation policies, compiler source and diagnostics and
   library-specific limits are independent.
 - **Kernel:** native-worker seccomp denies filesystem opens, sockets and process
@@ -469,7 +470,7 @@ cross-language qualification remain separate measurements.
   frames. Cancellation does not interrupt an in-flight worker. Use a finite
   client tool timeout around 130 seconds, separate from connection/startup
   timeouts; see [client setup](mcp-client-setup.md).
-- **Applications:** no WASM/WASI or GPU target, HTTP listener, general SQL interface,
+- **Applications:** no WASM/WASI or GPU target, built-in HTTP server, general SQL interface,
   event loop, general function values, package registry or arbitrary host
   callbacks. Response examples transform data rather than serving requests.
 

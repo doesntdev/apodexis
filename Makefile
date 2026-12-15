@@ -10,7 +10,7 @@ STDLIB := runtime/apx_stream_arena.inc runtime/apx_cli.inc runtime/apx_worker_li
 HEADERS := $(STDLIB) compiler/apx_stream_loops.inc compiler/apx_reference.inc compiler/apx_help.inc compiler/apx_stdlib.inc compiler/apx_edit.h compiler/apx_library.h compiler/apx_serve.h compiler/apx_pqc.h compiler/apx_frontend.h compiler/apx_qbe.h compiler/apx_hash.h compiler/apx_unicode.h runtime/apx_runtime.h
 
 .PHONY: all toolchain test test-support test-memory test-sanitize smoke check clean dist
-all: $(BUILD)/tools/apx-http toolchain $(BUILD)/apx_runtime.o $(BUILD)/apx_start.o bin/apodexis bin/apx-mcp
+all: $(BUILD)/tools/apx-http toolchain $(BUILD)/apx_runtime.o $(BUILD)/apx_server.o $(BUILD)/apx_start.o bin/apodexis bin/apx-mcp
 
 $(QBE):
 	$(MAKE) -C $(QBE_SOURCE) CC="$(CC)" -j6
@@ -33,6 +33,10 @@ toolchain: $(QBE)
 $(BUILD)/apx_runtime.o: runtime/apx_runtime.c runtime/apx_runtime.h $(STDLIB)
 	mkdir -p $(BUILD)
 	$(CC) $(CFLAGS) -fno-pie -c runtime/apx_runtime.c -o $@
+
+$(BUILD)/apx_server.o: runtime/apx_runtime.c runtime/apx_runtime.h runtime/apx_server.inc $(STDLIB)
+	mkdir -p $(BUILD)
+	$(CC) $(CFLAGS) -DAPX_TCP_SERVER -fno-pie -c runtime/apx_runtime.c -o $@
 
 $(BUILD)/apx_start.o: runtime/apx_start.s
 	mkdir -p $(BUILD)
@@ -388,6 +392,10 @@ endif
 test-repo-brief: all
 	python3 -B tests/test_repo_brief.py
 
+.PHONY: test-tcp-server
+test-tcp-server: all
+	python3 -B tests/test_tcp_server.py -v
+
 .PHONY: test-native-cli
 test-native-cli: all
 	bin/apodexis test examples/filecopy.apx --json
@@ -423,7 +431,7 @@ ifeq ($(DIST_PROFILE),pqc)
 	cp third_party/OPENSSL-LICENSE third_party/openssl-pqc-provenance.json $(BUILD)/dist/$(DIST_NAME)/third_party/
 	printf '%s\n' 'profile=cms-authenveloped-mlkem768-aes256gcm-v1' 'crypto=static-libcrypto-default-provider' 'key-format=SPKI-PKCS8-PEM' 'identity=operator-pinned-SPKI' > $(BUILD)/dist/$(DIST_NAME)/PQC-PROFILE
 endif
-	cp $(BUILD)/apx_runtime.o $(BUILD)/apx_start.o $(BUILD)/dist/$(DIST_NAME)/.build/
+	cp $(BUILD)/apx_runtime.o $(BUILD)/apx_server.o $(BUILD)/apx_start.o $(BUILD)/dist/$(DIST_NAME)/.build/
 	cp -R resources examples fixtures $(BUILD)/dist/$(DIST_NAME)/
 	cp docs/binary-distribution.md $(BUILD)/dist/$(DIST_NAME)/README.md
 	mkdir -p $(BUILD)/dist/$(DIST_NAME)/docs

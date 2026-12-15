@@ -15,7 +15,7 @@ cd apodexis-linux-amd64
 The bundle contains:
 
 - `bin/apodexis`: CLI compiler and tools; `bin/apx-mcp`: local stdio MCP server.
-- `.build/tools/qbe`, `.build/apx_runtime.o` and `.build/apx_start.o`: backend and
+- `.build/tools/qbe`, `.build/apx_runtime.o`, `.build/apx_server.o` and `.build/apx_start.o`: backend and
   prebuilt compilation support.
 - `resources/`: language, types, standard library and protocol schemas.
 - `examples/` and `fixtures/`: runnable programs and reproducible inputs.
@@ -105,6 +105,12 @@ The changed fixture reports ID `a` as changed with no additions or removals.
 Inspect both the execution verdict and the application value: a normal
 `{"tag":"err","error":"reason"}` result can accompany `status: "ok"` and
 process exit zero. ABI errors, traps and resource failures are separate failures.
+
+## TCP server
+
+`bin/apodexis build examples/filecopy.apx --server -o ./echo-server` builds a
+loopback echo service. Start it with `./echo-server --bind 127.0.0.1 --port 0`.
+See `docs/stdlib/tcp.md` for grants, budgets and shutdown.
 
 ## Standalone CLI
 

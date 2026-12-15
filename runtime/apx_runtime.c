@@ -1175,7 +1175,13 @@ static ApxValue *read_entry_input(void) {
     return parsed;
 }
 #include "apx_cli.inc"
+#ifdef APX_TCP_SERVER
+#include "apx_server.inc"
+#endif
 int main(int argc,char **argv){
+#ifdef APX_TCP_SERVER
+    return tcp_main(argc, argv);
+#endif
     if(&apx_cli_profile)return app_main(argc,argv);
     static char stdout_buffer[8192],stdin_buffer[4096];
     setvbuf(stdout,stdout_buffer,_IOFBF,sizeof stdout_buffer);

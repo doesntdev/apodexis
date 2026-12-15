@@ -386,7 +386,7 @@ UTF-8 LF/CRLF: item 0 is next carry, then complete records. Flush final=true. CS
 ```
 
 ## effects
-Streams only in build --cli ([str] to i64); otherwise cli_read returns err, writers 77. Other host calls need operator grants.
+Streams: build --cli or --server (loopback TCP), [str] to i64. Otherwise cli_read returns err, writers 77. Other host calls need operator grants.
 ```text
 (fs_read relative_path:str) -> result str str
 (fs_write relative_path:str contents:str) -> result i64 str
