@@ -1,1 +1,3 @@
 #include "collections.def"
+#include "table.def"
+#include "host.def"

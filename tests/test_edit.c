@@ -75,6 +75,15 @@ int main(void) {
     assert(strstr(out, "F positive x:i64") && strstr(out, "(filter v positive)"));
     free(out);
     apx_edit_free(idx);
+    const char *table = "M cells\nT Row struct\n  x:i64\nF main cells:[[str]]->result [Row] str\n  R "
+                        "(table_decode Row cells)\n";
+    assert(!apx_edit_index(table, &idx, &diag));
+    ApxChange rename_row = {"rename", "Row", "Data", NULL};
+    assert(!apx_edit_apply(idx, &rename_row, 1, &out, &diag, NULL));
+    assert(strstr(out, "T Data struct") && strstr(out, "result [Data] str") &&
+           strstr(out, "(table_decode Data cells)"));
+    free(out);
+    apx_edit_free(idx);
     puts("edit graph: exact spans, typed references, transitive impact, batch isolation and rejection "
          "PASS");
 }

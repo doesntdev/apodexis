@@ -1,0 +1,24 @@
+M table
+
+T Account struct
+  key:str
+  enabled:bool
+  amount:i64
+  ratio:f64
+
+F main rows:[[str]]->result [Account] str
+  R (table_decode Account rows)
+
+X reorder
+  A (= (main [["enabled" "ratio" "key" "amount"] ["true" "1.5" "x\0y" "-9"]]) (ok [(Account key="x\0y" enabled=true amount=-9 ratio=1.5)]))
+
+X empty_and_headers
+  A (= (main []) (err "csv_header"))
+  A (= (main [["key" "enabled" "amount" "ratio"]]) (ok []))
+  A (= (main [["key" "key" "ratio" "amount"]]) (err "csv_header"))
+  A (= (main [["key" "enabled" "amount" "ratio"] ["x" "false" "-1"]]) (err "csv_width"))
+
+X types
+  A (= (main [["key" "enabled" "amount" "ratio"] ["x" "FALSE" "-1" "1.0"]]) (err "csv_bool"))
+  A (= (main [["key" "enabled" "amount" "ratio"] ["x" "false" "-1.5" "1.0"]]) (err "csv_i64"))
+  A (= (main [["key" "enabled" "amount" "ratio"] ["x" "false" "1" "nan"]]) (err "csv_f64"))

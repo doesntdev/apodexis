@@ -561,7 +561,7 @@ static ApxValue *language_json_encode(ApxValue *v);
 static int host_fd=-1;
 static ApxValue *host_builtin(int32_t op,ApxValue *a,ApxValue *b);
 ApxValue *apx_builtin(int32_t op, ApxValue *a, ApxValue *b) {
-    if(op>=1001&&op<=1009)return host_builtin(op,a,b);
+    if(op>=1001&&op<=1011)return host_builtin(op,a,b);
     if(op>=58 && op<1000)return std_dispatch(op,a,b,NULL);
     if(op==56)return language_json_encode(a);
     if(op>=30&&op<=54)return pure_builtin(op,a,b,NULL);
@@ -1010,7 +1010,7 @@ void apx_json_reset(void){reset_memory();}
 static ApxValue *host_error(const char *message){return apx_variant("err",apx_string(message,(int64_t)strlen(message)));}
 #include "stdlib/dispatch.inc"
 static ApxValue *host_builtin(int32_t op,ApxValue *a,ApxValue *b){
-    static const char *const names[]={"fs_read","fs_write","env_get","clock_ms","random_hex","http_get","http_request","pqc_seal","pqc_open"};
+    static const char *const names[]={"fs_read","fs_write","env_get","clock_ms","random_hex","http_get","http_request","pqc_seal","pqc_open","sqlite_query","fs_read_chunk"};
     if(host_fd<0)return host_error("capability_denied");
     ApxValue *args=apx_array_new(op==1004?0:op==1002?2:1);
     if(args->length)apx_array_put(args,0,a);

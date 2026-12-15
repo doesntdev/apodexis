@@ -89,6 +89,8 @@ static int assemble_module(Link *l,Module *m,int root_module){size_t pos=0;int i
   else if(!top&&!strcmp(head,"L")&&count>3&&!strcmp(t[2].text,":"))type_ref(l,m,t,count,3,repl,0);
   for(size_t i=0;i+1<count&&!l->error;i++)if(!strcmp(t[i].text,"(")){if(!rename_ref(l,m,t,count,i+1,repl,0))break;
    if(!strcmp(t[i+1].text,"filter")&&!symbol(m,"filter")&&!filter_ref(l,m,t,count,i,repl))break;
+   if(i+2<count&&!strcmp(t[i+1].text,"table_decode")&&!symbol(m,t[i+1].text))
+       type_ref(l,m,t,count,i+2,repl,0);
    if(i+2<count&&(!strcmp(t[i+1].text,"buf")||!strcmp(t[i+1].text,"map")||!strcmp(t[i+1].text,"json_decode")||!strcmp(t[i+1].text,"json_decode_fields")))type_ref(l,m,t,count,i+2,repl,0);}
   /* A remaining namespace token is not a legal field/binding expression. */
   for(size_t i=0;i<count&&!l->error;i++)if(!strcmp(t[i].text,"::")&&!repl[i])l->error="invalid_qualified_reference";

@@ -48,6 +48,33 @@ static int orderable(ApxType *item) {
     return item->kind == APX_I64 || item->kind == APX_F64 || item->kind == APX_BOOL ||
            item->kind == APX_STR;
 }
+/* Resolve the first bare name only after binding the call. This avoids
+ * changing how older user functions named table_decode are parsed. */
+static ApxType *table_check(Checker *c, ApxExpr *e, int csv) {
+    positional(c, e, 2);
+    ApxExpr *name = e->args->expr;
+    if (name->kind != APX_VAR_EXPR)
+        mismatch(c, name->span, "table decoder expects a struct name");
+    ApxDecl *decl = apx_find_decl(c->program, name->text);
+    if (!decl)
+        unknown(c, name->span);
+    if (decl->is_enum || !decl->fields)
+        mismatch(c, name->span, "expected a nonempty flat struct");
+    unsigned width = 0;
+    for (ApxField *f = decl->fields; f; f = f->next) {
+        if (++width > 256 || !orderable(f->type))
+            mismatch(c, name->span, "table rows need 1 to 256 scalar fields");
+    }
+    ApxType *row = type_at(c->ctx, APX_NAMED, NULL, NULL, name->span);
+    row->name = name->text;
+    name->kind = APX_TYPE_EXPR;
+    name->marker = row;
+    ApxType *s = type_new(c->ctx, APX_STR, NULL, NULL);
+    ApxType *input = csv ? s : type_new(c->ctx, APX_ARRAY, type_new(c->ctx, APX_ARRAY, s, NULL), NULL);
+    if (poisoned(infer(c, e->args->next->expr, input)))
+        return &poison_type;
+    return type_new(c->ctx, APX_RESULT, type_new(c->ctx, APX_ARRAY, row, NULL), s);
+}
 static ApxType *collection_check(Checker *c, ApxExpr *e, ApxType *expected) {
     const int op = e->opcode;
     int keyed = op == APX_OP_group_by || op == APX_OP_index_by || op == APX_OP_sort_by;

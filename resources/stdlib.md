@@ -72,16 +72,17 @@ X values
 
 Index/builder-capacity errors, division by zero, assertion failure, explicit
 `Z "message"`, invalid entrypoint ABI input, fuel exhaustion, and configured input/output
-limits are errors, not implicit error variants. Only `json_decode` contains its
-document failures, including duplicate fields, as explicit result errors. No `try`, exception catch, or
+limits are errors, not implicit error variants. Typed JSON and table decoders return malformed
+documents as explicit result errors, without catching resource traps. No `try`, exception catch, or
 `traps` expression is implemented. Test valid behavior with `X`/`A`; examine
 expected-error behavior with explicit `apodexis_run` calls and their diagnostics.
 Do not use unchecked indexing merely because a bool expression has a guard.
 
 Each executed statement consumes one fuel unit; each while/each iteration also
 consumes two additional fuel units.
-Builtin/user-function evaluation and string/builder allocation have no separate
-fuel surcharge; statements executed inside a helper still cost fuel. Helpers,
+Legacy builtins retain their original fuel behavior. Extended operations may
+also charge for traversal, comparison and byte processing. Statements inside
+a helper still cost fuel. Helpers,
 loops, and self-tests must remain bounded. `apodexis_run` requires explicit
 `limits`; input/output byte limits are independent of fuel. The `apodexis_run`
 input schema defines the caller-selected limit fields and accepted ranges.
@@ -236,16 +237,20 @@ See [repo brief](../docs/repo-brief.md) for a native fixed-policy API workflow.
 | http_request | str strict_request_json -> result str str; native HTTP status/headers/trailers/body document, operator v2/v3 CLI or serving grants only. |
 | pqc_seal | str strict_seal_json -> result str str; standard CMS Envelope JSON, CLI v3 public-key grant only (1008). |
 | pqc_open | str strict_open_json -> result str str; authenticated Body JSON, CLI v3 private-key grant only (1009). |
+| fs_read_chunk | str JSON {path,offset,bytes} -> result str str; CLI-only v4 chunk_root, no implicit file grant. |
+| sqlite_query | str JSON request -> result str str; optional SQLite CLI-only v4 named-statement grant. |
 
 All are denied without an operator policy. CLI `run --capabilities policy.json`
-activates an explicit v1, v2 or v3 host policy; a separate `serve --manifest` mode
+activates an explicit v1, v2, v3 or data-only v4 host policy; a separate `serve --manifest` mode
 can bind immutable per-tool policies and private HTTP header snapshots. Serving
 callers cannot grant authority, and application-key fields/operations remain
 disabled there. See [tool serving](../docs/tool-serving.md). In direct policies, the retained fields are read_root/write_root (absolute
 directories), env (names), clock/random (bool), http_get (exact URLs), max_bytes
 (1..1048576) and max_requests (1..1024; default 64). Unspecified grants are denied.
 Requests use relative files under the supplied roots; absolute paths, `.`/`..`,
-symlink traversal and nonregular/hardlinked files are rejected. Writes use an
+symlink traversal and nonregular/hardlinked files are rejected. CLI-only v4
+selects either `chunk_root` or `sqlite` plus optional limits; it does not permit
+legacy capabilities or serving. See [data profiles](../docs/stdlib/data.md). Writes use an
 owned temporary file and rename; a post-rename durability failure may report an
 error after replacement, so applications must not assume every error means no
 write occurred. HTTP redirects, URL glob expansion, proxy/credential inheritance
@@ -310,3 +315,12 @@ Memory, output, depth and fuel exhaustion are terminal even for result-returning
 - `filter`: (filter values predicate) -> [T]; static function predicate:T->bool, evaluated once per element.
 - `map_push`: (map_push builder key item) -> builder map T; append str-keyed entry to a local (buf map T capacity).
 - `map_finish`: (map_finish builder) -> result map T str; batch materialize singleton entries and reject duplicate keys.
+
+### Table
+
+- `table_decode`: (table_decode Row rows) -> result [Row] str; header plus [[str]] cells. Flat struct, exact names, checked scalar parsing.
+
+### Host
+
+- `sqlite_query`: (sqlite_query request) -> result str str; optional SQLite CLI, v4 named statement grant only. No SQL or database paths from the caller.
+- `fs_read_chunk`: (fs_read_chunk request) -> result str str; v4 CLI chunk_root only. JSON path, offset and bytes. UTF-8 prefix, empty at EOF.

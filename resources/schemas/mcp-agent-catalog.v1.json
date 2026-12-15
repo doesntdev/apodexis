@@ -8960,6 +8960,24 @@
       "category": "pure-library",
       "summary": "(map_finish builder) -> result map T str; batch materialize singleton entries and reject duplicate keys.",
       "opcode": 70
+    },
+    {
+      "name": "table_decode",
+      "category": "pure-library",
+      "summary": "(table_decode Row rows) -> result [Row] str; header plus [[str]] cells. Flat struct, exact names, checked scalar parsing.",
+      "opcode": 71
+    },
+    {
+      "name": "sqlite_query",
+      "category": "host-effect",
+      "summary": "(sqlite_query request) -> result str str; optional SQLite CLI, v4 named statement grant only. No SQL or database paths from the caller.",
+      "opcode": 1010
+    },
+    {
+      "name": "fs_read_chunk",
+      "category": "host-effect",
+      "summary": "(fs_read_chunk request) -> result str str; v4 CLI chunk_root only. JSON path, offset and bytes. UTF-8 prefix, empty at EOF.",
+      "opcode": 1011
     }
   ],
   "protocol_schemas": [

@@ -3,6 +3,8 @@
 #include "apx_http.h"
 #include "apx_pqc.h"
 #include <sys/mman.h>
+#include <linux/openat2.h>
+#include <sys/syscall.h>
 #include <sys/resource.h>
 #include <strings.h>
 #include <sys/prctl.h>
@@ -28,7 +30,7 @@
 struct HttpGrant {ApxHttpUrl origin;char *prefix;char *methods[7],*headers[APX_HTTP_HEADERS];size_t method_n,header_n;};
 struct CryptoKey {char *name;int public_fd,private_fd;};
 struct HttpCredential {size_t grant;char *header,*value;};
-struct ApxHostPolicy {struct HttpCredential credentials[16];size_t credential_n;int serving;struct CryptoKey keys[16];size_t key_n;unsigned crypto_ms;int read_root,write_root,clock,random,v2,pq_required;unsigned requests,max_requests,timeout_ms;size_t max_bytes;char *env_names[HOST_GRANTS],*env_values[HOST_GRANTS],*urls[HOST_GRANTS];size_t env_n,url_n;struct HttpGrant grants[HOST_GRANTS];size_t grant_n;char *ca;int64_t deadline;pid_t group;int pidfd,client_fd;volatile sig_atomic_t *timeout,*shutdown;};
+struct ApxHostPolicy {int chunk_root; struct SqliteGrant *db; struct HttpCredential credentials[16];size_t credential_n;int serving;struct CryptoKey keys[16];size_t key_n;unsigned crypto_ms;int read_root,write_root,clock,random,v2,pq_required;unsigned requests,max_requests,timeout_ms;size_t max_bytes;char *env_names[HOST_GRANTS],*env_values[HOST_GRANTS],*urls[HOST_GRANTS];size_t env_n,url_n;struct HttpGrant grants[HOST_GRANTS];size_t grant_n;char *ca;int64_t deadline;pid_t group;int pidfd,client_fd;volatile sig_atomic_t *timeout,*shutdown;};
 static volatile sig_atomic_t *cancel_timeout,*cancel_shutdown;
 void apx_host_cancel_signals(volatile sig_atomic_t *timeout,volatile sig_atomic_t *shutdown){cancel_timeout=timeout;cancel_shutdown=shutdown;}
 static char plain_helper[PATH_MAX]=".build/tools/apx-http",tls_helper[PATH_MAX]=".build/tools/apx-http-tls";
@@ -52,10 +54,28 @@ static const char *string(ApxValue *v){const char *s=apx_json_string(v);return s
 static int flag(ApxValue *v,int *out){if(!v){*out=0;return 1;}if(apx_json_kind(v)!=1)return 0;*out=apx_json_integer(v)!=0;return 1;}
 static int env_name(const char *s){if(!s||!*s||strlen(s)>128)return 0;for(;*s;s++)if(!((*s>='A'&&*s<='Z')||(*s>='a'&&*s<='z')||(*s>='0'&&*s<='9')||*s=='_'))return 0;return 1;}
 static int safe_url(const char *s){if(!s||strlen(s)>8192||(strncmp(s,"https://",8)&&strncmp(s,"http://",7)))return 0;const char *authority=(strchr)(s,':')+3,*end=(strpbrk)(authority,"/?#");if(!end)end=s+strlen(s);if(end==authority||(memchr)(authority,'@',(size_t)(end-authority)))return 0;for(const unsigned char *p=(const unsigned char*)s;*p;p++)if(*p<33||*p>126||*p=='\\')return 0;return 1;}
-void apx_host_policy_free(ApxHostPolicy *p){if(!p)return;if(p->read_root>=0)close(p->read_root);if(p->write_root>=0)close(p->write_root);for(size_t i=0;i<p->env_n;i++){free(p->env_names[i]);free(p->env_values[i]);}for(size_t i=0;i<p->url_n;i++)free(p->urls[i]);for(size_t i=0;i<p->grant_n;i++){struct HttpGrant *g=&p->grants[i];free(g->prefix);for(size_t j=0;j<g->method_n;j++)free(g->methods[j]);for(size_t j=0;j<g->header_n;j++)free(g->headers[j]);}for(size_t i=0;i<16;i++){free(p->keys[i].name);if(p->keys[i].public_fd>=0)close(p->keys[i].public_fd);if(p->keys[i].private_fd>=0)close(p->keys[i].private_fd);}for(size_t i=0;i<p->credential_n;i++){free(p->credentials[i].header);if(p->credentials[i].value){explicit_bzero(p->credentials[i].value,strlen(p->credentials[i].value));free(p->credentials[i].value);}}free(p->ca);free(p);}
-static ApxHostPolicy *policy_load(const char *path,int serving,char **error){*error=NULL;int fd=open(path,O_RDONLY|O_CLOEXEC|O_NOFOLLOW|O_NONBLOCK);struct stat st;if(fd<0||fstat(fd,&st)||!S_ISREG(st.st_mode)||st.st_size<0||st.st_size>65536){if(fd>=0)close(fd);*error=dup_text("invalid host policy file");return NULL;}size_t n=(size_t)st.st_size;char *raw=calloc(1,n+1);if(!raw){close(fd);*error=dup_text("host policy allocation failed");return NULL;}size_t at=0;while(at<n){ssize_t k=read(fd,raw+at,n-at);if(k<0&&errno==EINTR)continue;if(k<=0)break;at+=(size_t)k;}close(fd);ApxValue *v=at==n&&!(memchr)(raw,0,n)?apx_json_parse(raw,n):NULL;free(raw);ApxHostPolicy *p=calloc(1,sizeof *p);if(!p){*error=dup_text("host policy allocation failed");return NULL;}for(size_t i=0;i<16;i++)p->keys[i].public_fd=p->keys[i].private_fd=-1;p->serving=serving;p->crypto_ms=5000;p->read_root=p->write_root=p->pidfd=p->client_fd=-1;p->deadline=INT64_MAX;p->timeout=cancel_timeout;p->shutdown=cancel_shutdown;p->timeout_ms=5000;p->max_bytes=HOST_BYTES;p->max_requests=64;const char *bad=NULL;
+#ifdef APX_SQLITE
+#include "apx_sqlite.inc"
+#endif
+static int parent_dir(int root,const char *path,char leaf[NAME_MAX+1]);
+#include "apx_chunks.inc"
+void apx_host_policy_free(ApxHostPolicy *p){if(!p)return;
+#ifdef APX_SQLITE
+    if(p->db)db_close(p->db);
+#endif
+    if(p->chunk_root>=0)close(p->chunk_root);
+    if(p->read_root>=0)close(p->read_root);
+if(p->write_root>=0)close(p->write_root);
+for(size_t i=0;i<p->env_n;i++){free(p->env_names[i]);free(p->env_values[i]);}for(size_t i=0;i<p->url_n;i++)free(p->urls[i]);for(size_t i=0;i<p->grant_n;i++){struct HttpGrant *g=&p->grants[i];free(g->prefix);for(size_t j=0;j<g->method_n;j++)free(g->methods[j]);for(size_t j=0;j<g->header_n;j++)free(g->headers[j]);}for(size_t i=0;i<16;i++){free(p->keys[i].name);if(p->keys[i].public_fd>=0)close(p->keys[i].public_fd);if(p->keys[i].private_fd>=0)close(p->keys[i].private_fd);}for(size_t i=0;i<p->credential_n;i++){free(p->credentials[i].header);if(p->credentials[i].value){explicit_bzero(p->credentials[i].value,strlen(p->credentials[i].value));free(p->credentials[i].value);}}free(p->ca);free(p);}
+static ApxHostPolicy *policy_load(const char *path,int serving,char **error){*error=NULL;int fd=open(path,O_RDONLY|O_CLOEXEC|O_NOFOLLOW|O_NONBLOCK);struct stat st;if(fd<0||fstat(fd,&st)||!S_ISREG(st.st_mode)||st.st_size<0||st.st_size>65536){if(fd>=0)close(fd);*error=dup_text("invalid host policy file");return NULL;}size_t n=(size_t)st.st_size;char *raw=calloc(1,n+1);if(!raw){close(fd);*error=dup_text("host policy allocation failed");return NULL;}size_t at=0;while(at<n){ssize_t k=read(fd,raw+at,n-at);if(k<0&&errno==EINTR)continue;if(k<=0)break;at+=(size_t)k;}close(fd);ApxValue *v=at==n&&!(memchr)(raw,0,n)?apx_json_parse(raw,n):NULL;free(raw);ApxHostPolicy *p=calloc(1,sizeof *p);if(!p){*error=dup_text("host policy allocation failed");return NULL;}for(size_t i=0;i<16;i++)p->keys[i].public_fd=p->keys[i].private_fd=-1;p->serving=serving;p->crypto_ms=5000;p->chunk_root=p->read_root=p->write_root=p->pidfd=p->client_fd=-1;p->deadline=INT64_MAX;p->timeout=cancel_timeout;p->shutdown=cancel_shutdown;p->timeout_ms=5000;p->max_bytes=HOST_BYTES;p->max_requests=64;const char *bad=NULL;
  if(apx_json_kind(v)!=6)bad="host policy must be an object";
- const char *schema=string(apx_json_get(v,"schema"));int v3=schema&&!strcmp(schema,"apodexis.host_policy.v3");p->v2=v3||(schema&&!strcmp(schema,"apodexis.host_policy.v2"));p->pq_required=v3;
+ const char *schema=string(apx_json_get(v,"schema"));
+ if(schema&&!strcmp(schema,"apodexis.host_policy.v4")){
+     if(!bad)bad=data_policy(p,v);
+     if(!bad)return p;
+     *error=dup_text(bad);apx_host_policy_free(p);return NULL;
+ }
+ int v3=schema&&!strcmp(schema,"apodexis.host_policy.v3");p->v2=v3||(schema&&!strcmp(schema,"apodexis.host_policy.v2"));p->pq_required=v3;
  const char *allowed[]={"schema","read_root","write_root","env","clock","random","http_get","max_bytes","max_requests","http","http_timeout_ms","tls_ca_file","tls_security","crypto_keys","crypto_timeout_ms"};
  unsigned seen=0;for(size_t i=0;v&&i<apx_json_length(v)&&!bad;i++){const char *key=apx_json_key(v,i);int known=0;for(size_t j=0;j<(v3?15:p->v2?12:9);j++)if(key&&!strcmp(key,allowed[j])){if(p->v2&&(!apx_json_get(v,allowed[j])||(seen&(1u<<j))))break;seen|=1u<<j;known=1;}if(!known)bad="unknown host policy field";}
  if(!schema||(!p->v2&&strcmp(schema,"apodexis.host_policy.v1")))bad="invalid host policy schema";
@@ -221,6 +241,13 @@ static char *http_request(ApxHostPolicy *p,const char *raw){
 static char *http_get(ApxHostPolicy *p,const char *url){int allowed=0;for(size_t i=0;i<p->url_n;i++)if(!strcmp(p->urls[i],url))allowed=1;if(!allowed)return failure("http_get_denied");
  ApxHttpUrl parsed;if(!apx_http_url(url,0,&parsed))return failure("http_get_failed");ApxValue *req=apx_record_new("Request",4);apx_record_put(req,0,"method",apx_string("GET",3));apx_record_put(req,1,"url",apx_string(url,(int64_t)strlen(url)));apx_record_put(req,2,"headers",apx_array_new(0));apx_record_put(req,3,"body",apx_http_body((const unsigned char*)"",0));char *wire=apx_json_encode(req);if(!wire)return failure("http_get_failed");char *raw=helper(p,wire,parsed.tls,1,0);free(wire);ApxValue *result=raw?apx_json_parse(raw,strlen(raw)):NULL;const char *doc=string(apx_json_get(result,"value"));ApxValue *response=doc?apx_json_parse(doc,strlen(doc)):NULL;int status=(int)apx_json_integer(apx_json_get(response,"status"));ApxValue *body=apx_json_get(response,"body");const char *enc=string(apx_json_get(body,"encoding"));char *out=status<200||status>=300||!enc?failure("http_get_failed"):strcmp(enc,"utf8")?failure("http_non_utf8"):success(apx_json_get(body,"data"));free(raw);return out;}
 char *apx_host_dispatch(ApxHostPolicy *p,const char *request,size_t length){if(!p)return failure("capability_denied");if(++p->requests>p->max_requests)return failure("host_request_limit");if(length>HOST_FRAME)return failure("host_frame_limit");ApxValue *v=apx_json_parse(request,length);const char *op=string(apx_json_get(v,"op"));ApxValue *args=apx_json_get(v,"args");if(apx_json_kind(v)!=6||apx_json_length(v)!=2||!op||apx_json_kind(args)!=5||apx_json_length(args)>2)return failure("invalid_host_request");size_t count=apx_json_length(args);ApxValue *a=apx_json_item(args,0);const char *s=string(a);
+ if(!strcmp(op,"fs_read_chunk")&&count==1&&s)return read_chunk(p,s);
+ if(!strcmp(op,"sqlite_query")&&count==1&&s){
+#ifdef APX_SQLITE
+     if(p->db)return db_call(p->db,s,p->max_bytes,p->deadline);
+#endif
+     return failure("capability_denied");
+ }
  if(!strcmp(op,"fs_read")&&count==1&&s)return read_file(p,s);
  if(!strcmp(op,"fs_write")&&count==2&&s)return write_file(p,s,apx_json_item(args,1));
  if(!strcmp(op,"env_get")&&count==1&&s){for(size_t i=0;i<p->env_n;i++)if(!strcmp(p->env_names[i],s))return p->env_values[i]?success(apx_string(p->env_values[i],(int64_t)strlen(p->env_values[i]))):failure("environment_missing");return failure("environment_denied");}

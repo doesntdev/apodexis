@@ -6,7 +6,7 @@ QBE_SOURCE := third_party/qbe
 QBE := $(BUILD)/tools/qbe
 FRONTEND := compiler/apx_frontend.c compiler/apx_qbe.c compiler/apx_metadata.c compiler/apx_hash.c compiler/apx_unicode.c
 DRIVER_HELPERS := compiler/apx_edit.c compiler/apx_library.c compiler/apx_library_mcp.c compiler/apx_modules.c compiler/apx_host.c compiler/apx_http.c compiler/apx_pqc.c compiler/apx_serve.c
-STDLIB := $(wildcard runtime/stdlib/*.def runtime/stdlib/*.h runtime/stdlib/*.inc)
+STDLIB := compiler/apx_chunks.inc $(wildcard runtime/stdlib/*.def runtime/stdlib/*.h runtime/stdlib/*.inc)
 HEADERS := $(STDLIB) compiler/apx_stdlib.inc compiler/apx_edit.h compiler/apx_library.h compiler/apx_serve.h compiler/apx_pqc.h compiler/apx_frontend.h compiler/apx_qbe.h compiler/apx_hash.h compiler/apx_unicode.h runtime/apx_runtime.h
 
 .PHONY: all toolchain test test-support test-memory test-sanitize smoke check clean dist
@@ -55,7 +55,7 @@ $(BUILD)/test-support: tests/test_support.c compiler/apx_hash.c compiler/apx_has
 test-support: $(BUILD)/test-support
 	$(BUILD)/test-support
 
-$(BUILD)/test-runtime-memory: tests/test_runtime_memory.c runtime/apx_runtime.c runtime/apx_runtime.h
+$(BUILD)/test-runtime-memory: tests/test_runtime_memory.c runtime/apx_runtime.c runtime/apx_runtime.h $(STDLIB)
 	mkdir -p $(BUILD)
 	$(CC) $(CFLAGS) tests/test_runtime_memory.c -o $@
 
@@ -66,6 +66,13 @@ check:
 	$(CC) $(CFLAGS) -Icompiler -fsyntax-only compiler/apx_driver.c $(FRONTEND) $(DRIVER_HELPERS)
 	$(CC) $(CFLAGS) -fsyntax-only runtime/apx_runtime.c
 	$(CC) $(CFLAGS) -DAPX_LIBRARY_ONLY -fsyntax-only runtime/apx_runtime.c
+
+.PHONY: test-stdlib
+test-stdlib: test-collections
+	@set -eu; for source in examples/stdlib/*.apx; do \
+	  case "$$source" in */collections.apx|*/rowdiff_indexed.apx) continue;; esac; \
+	  printf 'Testing %s\n' "$$source"; bin/apodexis test "$$source" --json; \
+	done
 
 .PHONY: test-collections
 test-collections: all test-edit
@@ -133,7 +140,7 @@ test-http-credentials-sanitize: all
 $(BUILD)/test-regressions: tests/test_regressions.c $(BUILD)/apx_json.o
 	$(CC) $(CFLAGS) tests/test_regressions.c $(BUILD)/apx_json.o -o $@
 
-$(BUILD)/test-sandbox: tests/test_sandbox.c runtime/apx_runtime.c runtime/apx_runtime.h
+$(BUILD)/test-sandbox: tests/test_sandbox.c runtime/apx_runtime.c runtime/apx_runtime.h $(STDLIB)
 	$(CC) $(CFLAGS) tests/test_sandbox.c runtime/apx_runtime.c -o $@
 
 $(BUILD)/test-unicode: tests/test_unicode.c $(FRONTEND) $(HEADERS)
@@ -198,7 +205,7 @@ $(BUILD)/test-application-foundation: tests/test_application_foundation.c $(BUIL
 $(BUILD)/test-modules: tests/test_modules.c compiler/apx_modules.c compiler/apx_modules.h
 	$(CC) $(CFLAGS) tests/test_modules.c compiler/apx_modules.c -o $@
 
-$(BUILD)/test-host: tests/test_host.c compiler/apx_host.c compiler/apx_http.c compiler/apx_pqc.c compiler/apx_host.h compiler/apx_http.h $(BUILD)/apx_json.o
+$(BUILD)/test-host: $(STDLIB) tests/test_host.c compiler/apx_host.c compiler/apx_http.c compiler/apx_pqc.c compiler/apx_host.h compiler/apx_http.h $(BUILD)/apx_json.o
 	$(CC) $(CFLAGS) tests/test_host.c compiler/apx_host.c compiler/apx_http.c compiler/apx_pqc.c $(BUILD)/apx_json.o -o $@
 
 $(BUILD)/test-authoring-mcp: tests/test_authoring_mcp.c $(BUILD)/apx_json.o
@@ -250,7 +257,7 @@ test-sanitize: all test-library-sanitize
 	$(CC) $(CFLAGS) -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -DAPX_LIBRARY_ONLY -Icompiler tests/test_pure_libraries.c $(FRONTEND) runtime/apx_runtime.c -o $(BUILD)/test-pure-libraries-sanitized
 	ASAN_OPTIONS=detect_leaks=1:abort_on_error=1 UBSAN_OPTIONS=halt_on_error=1 $(BUILD)/test-pure-libraries-sanitized
 
-test: test-collections test-library test-serving test-http-credentials test-http all test-support test-memory $(BUILD)/test-compiled-artifacts $(BUILD)/test-native-json $(BUILD)/test-native-calls $(BUILD)/test-native-shapes $(BUILD)/test-native-collections $(BUILD)/test-native-scalars $(BUILD)/test-conformance $(BUILD)/test-mcp $(BUILD)/test-regressions $(BUILD)/test-sandbox $(BUILD)/test-unicode $(BUILD)/test-frontend $(BUILD)/test-diagnostics $(BUILD)/test-diagnostic-transport $(BUILD)/test-authoring-syntax $(BUILD)/test-authoring-native $(BUILD)/test-reference-programs $(BUILD)/test-authoring-mcp $(BUILD)/test-pure-libraries $(BUILD)/test-modules $(BUILD)/test-host $(BUILD)/test-application-foundation
+test: test-stdlib test-library test-serving test-http-credentials test-http all test-support test-memory $(BUILD)/test-compiled-artifacts $(BUILD)/test-native-json $(BUILD)/test-native-calls $(BUILD)/test-native-shapes $(BUILD)/test-native-collections $(BUILD)/test-native-scalars $(BUILD)/test-conformance $(BUILD)/test-mcp $(BUILD)/test-regressions $(BUILD)/test-sandbox $(BUILD)/test-unicode $(BUILD)/test-frontend $(BUILD)/test-diagnostics $(BUILD)/test-diagnostic-transport $(BUILD)/test-authoring-syntax $(BUILD)/test-authoring-native $(BUILD)/test-reference-programs $(BUILD)/test-authoring-mcp $(BUILD)/test-pure-libraries $(BUILD)/test-modules $(BUILD)/test-host $(BUILD)/test-application-foundation
 	$(BUILD)/test-native-json
 	$(BUILD)/test-native-calls
 	$(BUILD)/test-native-shapes

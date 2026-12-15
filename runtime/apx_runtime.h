@@ -99,6 +99,7 @@ ApxValue *apx_validate_static(const ApxSchema *schema, ApxValue *input);
  * resource/runtime failures propagate. Does not reset caller-owned values. */
 ApxValue *apx_json_decode(const ApxSchema *schema, ApxValue *text);
 ApxValue *apx_json_decode_fields(const ApxSchema *schema, ApxValue *text);
+ApxValue *apx_table_decode(const ApxSchema *row, ApxValue *table);
 /* Safe JSON access used by the standalone compiler/MCP transport. Returned
  * JSON values live until apx_json_reset; encoded strings are caller-owned. */
 ApxValue *apx_json_parse(const char *text, size_t length);

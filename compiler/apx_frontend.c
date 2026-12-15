@@ -37,6 +37,11 @@ static const StdOp std_ops[] = {
 #include "../runtime/stdlib/registry.def"
 #undef APX_OP
 };
+static const unsigned short std_codes[] = {
+#define APX_OP(code, name, args, out, doc) code,
+#include "../runtime/stdlib/registry.def"
+#undef APX_OP
+};
 static const StdOp *std_op(int code) {
     return code >= 58 && (size_t)code < sizeof std_ops / sizeof *std_ops && std_ops[code].name ? &std_ops[code] : NULL;
 }
@@ -46,8 +51,10 @@ int apx_builtin_opcode(const char *name) {
     for(i=0;i<sizeof host_names/sizeof host_names[0];i++)if(!strcmp(name,host_names[i]))return 1001+(int)i;
     for (i = 0; i < sizeof builtin_names / sizeof builtin_names[0]; ++i)
         if (!strcmp(name, builtin_names[i])) return (int)i + 1;
-    for (i = 58; i < sizeof std_ops / sizeof *std_ops; i++)
-        if (std_ops[i].name && !strcmp(name, std_ops[i].name)) return (int)i;
+    for (i = 0; i < sizeof std_codes / sizeof *std_codes; i++) {
+        int code = std_codes[i];
+        if (!strcmp(name, std_ops[code].name)) return code;
+    }
     return 0;
 }
 void apx_fail(ApxContext *ctx, const char *code, const char *phase,
@@ -824,6 +831,7 @@ static ApxType *infer_call(Checker *c, ApxExpr *e, ApxType *expected) {
     e->opcode = op;
     if (std_op(op)) {
         if (op <= APX_OP_map_finish) return collection_check(c,e,expected);
+        if (op == APX_OP_table_decode) return table_check(c,e,0);
         return stdlib_fixed(c,e);
     }
     if (op >= 30 && op <= 57) return infer_pure(c,e,expected);

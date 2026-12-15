@@ -1,0 +1,12 @@
+M chunks
+
+T Request struct
+  path:str
+  offset:i64
+  bytes:i64
+
+F main request:Request->result str str
+  R (fs_read_chunk (json_encode request))
+
+X denied
+  A (= (main (Request path="data.txt" offset=0 bytes=16)) (err "capability_denied"))

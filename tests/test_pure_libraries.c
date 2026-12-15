@@ -336,6 +336,13 @@ static void data_collections(const char *d){
     save(file,"M pred\nV yes\nV use\nF yes x:i64->bool\n  R (> x 0)\nF use x:[i64]->[i64]\n  R (filter (reverse x) yes)\n");
     native("M imported\nI p \"pred\"\nF main a:[i64]->[i64]\n  R (filter (p::use a) p::yes)\n","[3,-1,8]","[8,3]",NULL,d);
     require(!unlink(file),"predicate module cleanup");
+    snprintf(file,sizeof file,"%s/model.apx",d);
+    save(file,"M model\nV Flat\nV convert\nT Flat struct\n  id:i64\nF convert cells:[[str]]->result [Flat] str\n  R (table_decode Flat cells)\n");
+    native("M tables\nI m \"model\"\nF main cells:[[str]]->result [m::Flat] str\n  R (table_decode m::Flat cells)\n", "[[\"id\"],[\"7\"]]", "{\"tag\":\"ok\",\"value\":[{\"id\":7}]}",NULL,d);
+    require(!unlink(file),"table module cleanup");
+    invalid("M bad\nT Record struct\n  names:[str]\nF main->result [Record] str\n  R (table_decode Record [])\n","T101");
+    invalid("M bad\nF main->i64\n  L x (table_decode Unknown [])\n  R 3\n","N101");
+    native("M sql_denied\nF main->result str str\n  R (sqlite_query \"{}\")\n","null","{\"tag\":\"err\",\"error\":\"capability_denied\"}",NULL,d);
 }
 
 int main(void){

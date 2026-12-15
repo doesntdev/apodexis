@@ -1,0 +1,2 @@
+APX_OP(1010, sqlite_query, "S", "RS", "(sqlite_query request) -> result str str; optional SQLite CLI, v4 named statement grant only. No SQL or database paths from the caller.")
+APX_OP(1011, fs_read_chunk, "S", "RS", "(fs_read_chunk request) -> result str str; v4 CLI chunk_root only. JSON path, offset and bytes. UTF-8 prefix, empty at EOF.")
