@@ -3,6 +3,49 @@
 Separate studies have different source revisions and timing boundaries. Do not
 combine their medians or relabel older observations as current-source results.
 
+## GPT-6.3 Astra authoring — 2026-12-15 UTC
+
+For the [frozen authoring protocol](../benchmarks/agent_authoring/README.md),
+GPT-6.3 Astra (medium effort, Codex 0.177.4, ChatGPT login) wrote reusable
+programs for eight new tasks and four maintenance tasks in three fresh contexts
+per language. Every primary candidate passed its two public cases and all
+unseen cases twice **on the first proposal**. The 12 extra trials on the old
+compiler also passed. The 120 trials produced 69 distinct submitted texts.
+This is a correctness tie, with no evidence about comparative repair quality.
+
+| Primary workflow | First pass | Output tokens per success | Total tokens per success | Median model time |
+|---|---:|---:|---:|---:|
+| Apodexis `927a861` | 36/36 | 128.94 | 17,385.36 | 3.981 s |
+| Python 3.14 | 36/36 | 95.92 | 4,677.33 | 3.583 s |
+| JavaScript (Node 26) | 36/36 | 146.42 | 4,708.83 | 3.633 s |
+
+On the four matched tasks, expanded Apodexis used 1,210 output tokens versus
+2,423 before expansion (`3cdb1c0`). Total usage **rose** from 168,026 to
+207,865. The full language, type and standard library references were supplied
+to each Apodexis request, while scripts used prior training and an allowlist.
+The references changed too; this is not an isolated compiler-effect estimate.
+Replacing one helper instead of rewriting the full module used 498 vs 870
+output tokens across six matched Apodexis edits. The controller performed
+the library operations in disposable stores. No independent tool selection or
+billing-rate inference was tested.
+
+For these tiny inputs on one Ryzen 9 7900X, median retained MCP invocation
+was 1.528 ms; median native compilation was separately 16.127 ms. In the
+[separate cold-process pass](../benchmarks/agent_authoring/RESOURCES.md),
+231 checked calls per primary language on logical CPU 23 (powersave) had median
+wall times of 0.351 ms for prebuilt Apodexis, 10.071 ms for Python and 18.686 ms
+for Node. Median peak child RSS was 1.824, 10.383 and 45.508 MiB respectively.
+Startup, loading, I/O and serialization are included; neither compilation nor
+sandbox namespace setup is timed here. These are not core speeds, persistent
+service results or general rankings.
+
+The study used 1,530 held-out executions including deterministic replays and
+765 supplemental resource observations. [Offline audit](../benchmarks/agent_authoring/AUDIT.md)
+requires the private evidence bundle, not included in this repository. The
+collector is pinned at `67d7dffd6d08422e6acea800d01be04c09fa80a2` and the protocol
+SHA-256 is `327c6e2967305e79f69ab3a0993be452e574fb8849a022e1b925eceed8f8299c`.
+These are author-produced results, not an independent replication.
+
 ## Compiled MCP reuse — 2026-11-07 UTC
 
 One unchanged `development` configuration-validator input, explicit limits and a

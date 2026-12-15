@@ -28,8 +28,8 @@ Only GPT-6.3 Astra via Codex ChatGPT login; no paid key, model substitution, liv
 
 **Interfaces:** `schedule()`, `tasks()`, `evaluate(...)` return serializable records.
 
-- [ ] Write and run failing tests for schedule, identity, refusal, validation, editing and replay.
-- [ ] Exercise each runner with known output and rejection controls, check source and shared fixture coverage; commit after `python3 -B -m unittest discover -s benchmarks/agent_authoring/tests -v` passes.
+- [x] Write and run failing tests for schedule, identity, refusal, validation, editing and replay.
+- [x] Exercise each runner with known output and rejection controls, check source and shared fixture coverage; commit after `python3 -B -m unittest discover -s benchmarks/agent_authoring/tests -v` passes.
 
 ### Task 2: Pin and collect
 
@@ -37,14 +37,14 @@ Only GPT-6.3 Astra via Codex ChatGPT login; no paid key, model substitution, liv
 
 **Interfaces:** use Task 1's records; write immutable protocol, attempt and result receipts.
 
-- [ ] Test model, lifecycle, attempt and holdout boundaries before implementation. Qualify the actual login and token events with an unrelated structured preflight.
-- [ ] Run the suite above; commit, pin inputs, and collect the frozen schedule. Stop on unknown identities or unrecoverable infrastructure without replaying proposals.
+- [x] Test model, lifecycle, attempt and holdout boundaries before implementation. Qualify the actual login and token events with an unrelated structured preflight.
+- [x] Run the suite above; commit, pin inputs, and collect the frozen schedule. Stop on unknown identities or unrecoverable infrastructure without replaying proposals.
 
 ### Task 3: Audit and report
 
-**Files:** `audit.py`, `tests/test_audit.py`, `README.md`, `docs/benchmarks.md` (repo root), local report and evidence.
+**Files:** `audit.py`, `report.py`, `tests/test_audit.py`, `tests/test_report.py`, `AUDIT.md`, `docs/benchmarks.md` (repo root), local report and evidence. Supplemental process resources: `RESOURCES.md`, `costs.py`, `meter.c`, `tests/test_costs.py`. Keep the frozen collector README unchanged.
 
 **Interfaces:** verify Task 2's raw records without model calls, derive per-task and per-language outcomes.
 
-- [ ] Exercise corruption, missing sample, token and denominator controls. Verify each observed output against frozen data, reconstruct two byte-identical offline reports.
-- [ ] Check full coverage or name the blocked suffix. Run affected suite and diff checks; land reviewed source on local main, deliver the evidence and findings separately.
+- [x] Exercise corruption, missing sample, token and denominator controls. Verify each observed output against frozen data, reconstruct two byte-identical offline reports.
+- [x] Check full coverage or name the blocked suffix. Run affected suite and diff checks; land reviewed source on local main, deliver the evidence and findings separately.
