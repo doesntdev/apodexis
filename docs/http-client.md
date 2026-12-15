@@ -23,7 +23,7 @@ activates a direct CLI policy. A serving manifest may separately bind that polic
 to an operator-selected compiled tool. No policy, source tests, `verify`, default
 authoring MCP run and compiled invoke remain ungranted (`capability_denied`).
 Callers cannot supply policy-shaped extra arguments or self-grant through
-source/modules. The 13-tool authoring interface is unchanged. Serving uses an
+source/modules. Authoring MCP does not grant network access. Serving uses an
 independent CLOEXEC image descriptor alongside the broker channel; standalone
 programs without a trusted channel remain denied. See [tool serving](tool-serving.md)
 for private HTTP header bindings, startup snapshots and their additional bounds.

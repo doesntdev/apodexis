@@ -63,7 +63,7 @@ def exercise(app, old_binary, directory):
         assert client.run('legacy', 1, 4) == 5
         assert client.call('inspect', name='legacy')['tool'] == original['tool']
         listing = client.rpc('tools/list', {})['tools']
-        assert len(listing) == 26
+        assert len(listing) == 28
         caps = client.call('capabilities')
         assert caps['library']['permissions'] == 'denied'
         assert set(caps['mcp_tools']) == {t['name'] for t in listing}

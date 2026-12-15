@@ -422,7 +422,9 @@ static ApxStmt *parse_block(Parser *p, unsigned indent) {
         Line *l = p->line; ApxStmt *s; Token *tokens,*target=NULL; unsigned depth = indent / 2 - 1;
         if (l->indent != indent) apx_fail(p->ctx, "P003", "parse", "bad_indentation", l->span, "unexpected block indentation");
         if (!l->text[0] || !strchr("LSPR?WECAZ", l->text[0]) || l->text[1] != ' ')
-            apx_fail(p->ctx, "P001", "parse", "unexpected_token", l->span, "unknown statement");
+            apx_fail(p->ctx, "P001", "parse", "unexpected_token", l->span,
+                     !strncmp(l->text,"(push ",6) ? "unknown statement. Use P out value or S out (push out value)." :
+                     l->text[0]=='(' ? "unknown statement. Bind a call with L name (f x) or return it with R (f x)." : "unknown statement");
         p->line = l->next; s = apx_alloc(p->ctx, sizeof *s); s->kind = l->text[0]; s->span = l->span; s->span.start-=indent;
         tokens = lex(p->ctx, l->text + 2, l->span.start + 2);
         if (s->kind == 'L' || s->kind == 'S' || s->kind == 'P' || s->kind == 'E') {
@@ -719,9 +721,10 @@ static ApxBinding *lookup(Checker *c, const char *name, ApxSpan span) {
     unknown(c, span); return NULL;
 }
 static ApxType *infer(Checker *c, ApxExpr *e, ApxType *expected);
+#include "apx_help.inc"
 static void positional(Checker *c, ApxExpr *e, size_t count) {
     ApxArg *a;
-    if (e->count != count) mismatch(c, e->span, "wrong number of call arguments");
+    if (e->count != count) mismatch(c, e->span, e->opcode ? call_hint(c->ctx,e->text,1) : "wrong number of call arguments");
     for (a = e->args; a; a = a->next) if (a->name) apx_fail(c->ctx, "N104", "resolve", "invalid_call_form", e->span, "builtin or positional call cannot use named arguments");
 }
 static ApxField *find_field(ApxField *fields, const char *name) {
@@ -860,7 +863,7 @@ static ApxType *infer_call(Checker *c, ApxExpr *e, ApxType *expected) {
             for(arg=e->args,p=f->params;arg;arg=arg->next,p=p->next) if (poisoned(infer(c,arg->expr,p->type))) bad = 1;
             return bad ? &poison_type : f->returns;
         }
-        unknown(c, e->span);
+        apx_fail(c->ctx,"N101","resolve","unknown_symbol",e->span,call_hint(c->ctx,e->text,0));
     }
     if (op == 12 || op == 16 || (op >= 21 && op <= 28)) count = 1;
     if (op == 29) count = 0;
@@ -944,7 +947,7 @@ static ApxType *infer_value(Checker *c, ApxExpr *e, ApxType *expected) {
         int bad = 0;
         if (expected && !poisoned(expected)) { if (expected->kind != APX_ARRAY) mismatch(c, e->span, "expected non-array type, got array"); inner = expected->a; }
         else if (expected) inner = &poison_type;
-        if (!inner && !e->args) mismatch(c, e->span, "empty array needs an expected array type");
+        if (!inner && !e->args) mismatch(c, e->span, "empty array needs an expected array type. Example: L v:[i64] []");
         for (a = e->args; a; a = a->next) { ApxType *actual = infer(c, a->expr, inner); if (poisoned(actual)) bad = 1; else if (!inner || poisoned(inner)) inner = actual; }
         if (bad || poisoned(inner)) return &poison_type;
         type = type_new(c->ctx, APX_ARRAY, inner, NULL); break;

@@ -40,10 +40,10 @@ int main(void){char directory[]=".build/mcp-XXXXXX";assert(mkdtemp(directory));c
     n+=(size_t)snprintf(payload+n,100000-n,"{\"jsonrpc\":\"2.0\",\"id\":12,\"method\":\"tools/call\",\"params\":{\"name\":\"apodexis_run\",\"arguments\":{\"source\":%s,\"input\":null,\"limits\":{\"fuel\":true,\"max_input_bytes\":null,\"max_output_bytes\":null}}}}\n",source);
     n+=(size_t)snprintf(payload+n,100000-n,"{\"jsonrpc\":\"2.0\",\"id\":13,\"method\":\"tools/call\",\"params\":{\"name\":\"apodexis_check\",\"arguments\":{\"source\":\"M holes\\nF main input:i64->i64\\n  R _\\n\"}}}\n");
     n+=(size_t)snprintf(payload+n,100000-n,"{\"jsonrpc\":\"2.0\",\"id\":14,\"method\":\"tools/call\",\"params\":{\"name\":\"apodexis_check\",\"arguments\":{\"source\":\"M repairs\\nF main->i64\\n  R 1\\n\"}}}\n");
-    assert(n<100000);char *all=transcript(payload,directory);ApxValue *tools=apx_json_get(apx_json_get(reply(all,2),"result"),"tools");assert(apx_json_length(tools)==13);
+    assert(n<100000);char *all=transcript(payload,directory);ApxValue *tools=apx_json_get(apx_json_get(reply(all,2),"result"),"tools");assert(apx_json_length(tools)==15);
     /* MCP outputSchema roots are objects even when the body is an object-only union. */
     for(size_t i=0;i<apx_json_length(tools);i++){const char *type=apx_json_string(apx_json_get(apx_json_get(apx_json_item(tools,i),"outputSchema"),"type"));assert(type&&!strcmp(type,"object"));}
-    assert(apx_json_length(apx_json_get(apx_json_get(reply(all,3),"result"),"resources"))==6);for(int id=4;id<=11;id++)ok(structured(all,id));
+    assert(apx_json_length(apx_json_get(apx_json_get(reply(all,3),"result"),"resources"))==23);for(int id=4;id<=11;id++)ok(structured(all,id));
     snprintf(payload+n,100000-n,"{\"jsonrpc\":\"2.0\",\"id\":20,\"method\":\"resources/read\",\"params\":{\"uri\":\"apodexis://spec/opcodes\"}}\n");
     char *discovery=transcript(payload,directory);ApxValue *contents=apx_json_get(apx_json_get(reply(discovery,20),"result"),"contents");
     const char *catalog_text=apx_json_string(apx_json_get(apx_json_item(contents,0),"text"));assert(catalog_text);

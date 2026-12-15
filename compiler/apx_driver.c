@@ -331,8 +331,19 @@ static char *operation(const char *name,const char *source,const char *input,str
 
 /* MCP advertises only exercised native operations. Historical schemas and
  * docs remain shared data; no missing feature is marked ready. */
-static const char *tool_names[]={"apodexis_capabilities","apodexis_format","apodexis_check","apodexis_explain","apodexis_pseudocode","apodexis_apply_repairs","apodexis_verify","apodexis_test","apodexis_run","apodexis_bundle","apodexis_compile","apodexis_invoke","apodexis_release"};
-static const char *resource_uris[]={"apodexis://spec/language","apodexis://spec/types","apodexis://spec/stdlib","apodexis://examples","apodexis://schemas","apodexis://spec/opcodes"};
+static const char *tool_names[]={"apodexis_capabilities","apodexis_format","apodexis_check","apodexis_explain","apodexis_pseudocode","apodexis_apply_repairs","apodexis_verify","apodexis_test","apodexis_run","apodexis_bundle","apodexis_compile","apodexis_invoke","apodexis_release","apodexis_lookup","apodexis_find"};
+static const struct { const char *uri,*file,*mime; } pages[]={
+    {"apodexis://spec/language","resources/language.md","text/markdown"},
+    {"apodexis://spec/types","resources/types.md","text/markdown"},
+    {"apodexis://spec/stdlib","resources/stdlib.md","text/markdown"},
+    {"apodexis://examples","resources/examples.json","application/json"},
+    {"apodexis://schemas",NULL,"application/json"},
+    {"apodexis://spec/opcodes",NULL,"application/json"},
+#define APX_PAGE(uri, file) {uri,file,"text/markdown"},
+#include "apx_reference.inc"
+#undef APX_PAGE
+};
+#define PAGE_COUNT (sizeof pages / sizeof *pages)
 static int library_fd = -1;
 static const char *const library_names[] = {
     "apodexis_save",   "apodexis_search", "apodexis_inspect", "apodexis_invoke_saved",
@@ -353,10 +364,14 @@ static char *tool_list(void){ApxValue *c=catalog(),*items=apx_json_get(c,"tools"
         char *input=apx_json_encode(apx_json_get(item,"input_schema")),*output=apx_json_encode(apx_json_get(item,"output_schema"));if(!input||!output)die("cannot encode tool schemas");text(&b,",\"inputSchema\":");text(&b,input);text(&b,",\"outputSchema\":");text(&b,output);text(&b,"}");free(input);free(output);
     }text(&b,"]}");return finish(&b);
 }
-static char *resource_content(const char *uri){
-    const char *names[]={"language.md","types.md","stdlib.md","examples.json"};for(size_t i=0;i<4;i++)if(!strcmp(uri,resource_uris[i])){char file[PATH_LIMIT];path(file,root,"resources");char target[PATH_LIMIT];path(target,file,names[i]);return read_path(target,FRAME_LIMIT);}
-    ApxValue *c=catalog();if(!strcmp(uri,resource_uris[4]))return apx_json_encode(apx_json_get(c,"protocol_schemas"));
-    if(!strcmp(uri,resource_uris[5]))return apx_json_encode(apx_json_get(c,"builtins"));
+static char *resource_content(const char *uri,const char **mime){
+    for(size_t i=0;i<PAGE_COUNT;i++) if(!strcmp(uri,pages[i].uri)) {
+        *mime=pages[i].mime;
+        if(!pages[i].file) return apx_json_encode(apx_json_get(catalog(),
+            !strcmp(uri,"apodexis://schemas")?"protocol_schemas":"builtins"));
+        char file[PATH_LIMIT];path(file,root,pages[i].file);
+        return read_path(file,FRAME_LIMIT);
+    }
     return NULL;
 }
 static void library_names_json(struct Buffer *b) {
@@ -630,10 +645,35 @@ static int admit_saved(ApxValue *descriptor, const char *receipt) {
     return !shutdown_requested && value && validate_schema(schema, value, schema, 0);
 }
 static const ApxLibraryDriver library_driver = {verify_saved, invoke_saved, admit_saved};
+static char *reference_result(ApxValue *args, int exact) {
+    ApxValue *arg=apx_json_get(args,exact ? "name" : "query"), *cap=apx_json_get(args,"limit");
+    const char *value=apx_json_string(arg);
+    uint64_t limit=exact ? 1 : 4;
+    if (!value || strlen(value)!=apx_json_length(arg) || !value[strspn(value," \t\r\n\v\f")]) return NULL;
+    if (cap && (exact || apx_json_kind(cap)!=2 || !apx_json_unsigned(cap,&limit) || limit<1 || limit>8)) return NULL;
+    const ApxDoc *matches[8];
+    size_t n=apx_find_docs(value,exact,(size_t)limit,matches);
+    struct Buffer b={0};
+    text(&b,"{\"schema\":\"apodexis.reference.v1\",\"status\":\"ok\",\"matches\":[");
+    for (size_t i=0;i<n;i++) {
+        const ApxDoc *d=matches[i];
+        if (i) text(&b,",");
+        text(&b,"{\"name\":");quote(&b,d->name);
+        text(&b,",\"signature\":");quote(&b,d->signature);
+        text(&b,",\"detail\":");quote(&b,d->detail);
+        text(&b,",\"example\":");quote(&b,d->example);
+        text(&b,",\"uri\":");quote(&b,d->uri);text(&b,"}");
+    }
+    text(&b,"]}");return finish(&b);
+}
 static char *tool_call(const char *name,ApxValue *arguments){
     if(!supported_tool(name))return NULL;
     ApxValue *descriptor=tool_descriptor(name),*schema=apx_json_get(descriptor,"input_schema");
     if(!validate_schema(schema,arguments,schema,0))return NULL;
+    if(!strcmp(name,"apodexis_lookup") || !strcmp(name,"apodexis_find")){
+        char *answer=reference_result(arguments,!strcmp(name,"apodexis_lookup"));
+        return answer ? validated_result(descriptor,answer) : NULL;
+    }
     if(library_tool(name)){
         char *result=apx_library_call(library_fd,name+sizeof("apodexis_")-1,arguments,descriptor,&library_driver);
         if(!result)return NULL;
@@ -692,7 +732,7 @@ static int mcp(void){if(!store_settings())return 64;struct sigaction action={0};
         const char *method=apx_json_string(apx_json_get(message,"method")),*rpc=apx_json_string(apx_json_get(message,"jsonrpc"));char *method_copy=method?duplicate(method):NULL;char *result=NULL;int error=0;
         if(!rpc||strcmp(rpc,"2.0")||apx_json_length(apx_json_get(message,"jsonrpc"))!=strlen(rpc)||!method_copy||apx_json_length(apx_json_get(message,"method"))!=strlen(method_copy))error=-32600;
         else if(!strcmp(method_copy,"initialize")){
-            if(initialized)error=-32602;else{initialized=1;result=duplicate("{\"protocolVersion\":\"2025-11-25\",\"capabilities\":{\"tools\":{\"listChanged\":false},\"resources\":{\"subscribe\":false,\"listChanged\":false}},\"serverInfo\":{\"name\":\"apodexis-qbe\",\"version\":\"0.2.0\"},\"instructions\":\"Native C compiler with QBE-only backend; no Python/Rust dependency or AST interpreter. Read Apodexis language/types/stdlib resources before authoring. Two-space indentation and explicit statements. Use row.id and rows[index] for checked reads, P out value for builder writeback, and inferred locals when initializers determine the type. Keep function signatures, buf item types and context-free empty/variant locals typed. Short forms normalize to existing prefix canonical source; no methods or general mutation. Strings/conversions, typed string-keyed map T and immutable array/with updates are available. For imports use apodexis_bundle with inline source/modules, then verify/run its assembled source. Host operations return denied results in MCP; only an operator-owned CLI run policy grants effects. Run/verify execute compiled native programs under fuel/memory/deadline and kernel syscall restrictions.\"}");}
+            if(initialized)error=-32602;else{initialized=1;result=duplicate("{\"protocolVersion\":\"2025-11-25\",\"capabilities\":{\"tools\":{\"listChanged\":false},\"resources\":{\"subscribe\":false,\"listChanged\":false}},\"serverInfo\":{\"name\":\"apodexis-qbe\",\"version\":\"0.2.0\"},\"instructions\":\"Start with apodexis://spec/core and apodexis://spec/index. Read relevant topics only, or apodexis://spec/compact for all signatures. apodexis_lookup: exact builtin; apodexis_find: search by goal. Use two spaces, row.id, rows[index], P out value. Verify source and run representative inputs. Native execution is bounded; host effects denied.\"}");}
         }else if(!strcmp(method_copy,"notifications/initialized")){notified=initialized;free(method_copy);free(id_json);continue;}
         else if(!strcmp(method_copy,"ping"))result=duplicate("{}");
         else if(!initialized||!notified)error=-32602;
@@ -708,10 +748,18 @@ static int mcp(void){if(!store_settings())return 64;struct sigaction action={0};
             char *answer=name&&apx_json_length(name_value)==strlen(name)&&(!new_tool||request_id)?tool_call(name,apx_json_get(params,"arguments")):NULL;
             if(!answer)error=-32602;else{result=mcp_tool_result(answer);free(answer);if(!result){discard_pending();answer=store_failure();result=mcp_tool_result(answer);free(answer);}}
         }else if(!strcmp(method_copy,"resources/read")){
-            const char *uri=apx_json_string(apx_json_get(params,"uri"));char *uri_copy=uri?duplicate(uri):NULL,*content=uri_copy?resource_content(uri_copy):NULL;
-            if(!content)error=-32602;else{struct Buffer b={0};text(&b,"{\"contents\":[{\"uri\":");quote(&b,uri_copy);text(&b,",\"mimeType\":");quote(&b,strstr(uri_copy,"schemas")||strstr(uri_copy,"examples")||strstr(uri_copy,"opcodes")?"application/json":"text/markdown");text(&b,",\"text\":");quote(&b,content);text(&b,"}]}");result=finish(&b);}free(uri_copy);free(content);
+            ApxValue *requested=apx_json_get(params,"uri");
+            const char *uri=apx_json_string(requested), *mime=NULL;
+            char *content=uri && strlen(uri)==apx_json_length(requested) ? resource_content(uri,&mime) : NULL;
+            if(!content)error=-32602;else{struct Buffer b={0};text(&b,"{\"contents\":[{\"uri\":");quote(&b,uri);text(&b,",\"mimeType\":");quote(&b,mime);text(&b,",\"text\":");quote(&b,content);text(&b,"}]}");result=finish(&b);}free(content);
         }else if(!strcmp(method_copy,"resources/list")){
-            struct Buffer b={0};text(&b,"{\"resources\":[");for(size_t i=0;i<sizeof resource_uris/sizeof resource_uris[0];i++){if(i)text(&b,",");text(&b,"{\"uri\":");quote(&b,resource_uris[i]);text(&b,",\"name\":");quote(&b,resource_uris[i]);text(&b,",\"mimeType\":");quote(&b,i<3?"text/markdown":"application/json");text(&b,"}");}text(&b,"]}");result=finish(&b);
+            struct Buffer b={0};text(&b,"{\"resources\":[");
+            for(size_t i=0;i<PAGE_COUNT;i++){
+                if(i)text(&b,",");
+                text(&b,"{\"uri\":");quote(&b,pages[i].uri);text(&b,",\"name\":");quote(&b,pages[i].uri);
+                text(&b,",\"mimeType\":");quote(&b,pages[i].mime);text(&b,"}");
+            }
+            text(&b,"]}");result=finish(&b);
         }else if(!strncmp(method_copy,"notifications/",14)){free(method_copy);free(id_json);continue;}
         else error=-32601;
         int sent=1;

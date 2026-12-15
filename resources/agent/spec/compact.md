@@ -1,9 +1,4 @@
-# Apodexis · writing a tool
-
-Use this page first. `apodexis://spec/index` routes to short topics; `apodexis_lookup` takes an exact builtin `name`, `apodexis_find` a goal `query`. Read `apodexis://spec/compact` instead if you need the entire signature list at once. Full references: `apodexis://spec/language`, `apodexis://spec/types`, `apodexis://spec/stdlib`.
-
-## Source
-
+# Apodexis · single-page reference
 UTF-8. First line `M module_name`. Top level at column zero. Indent each block exactly two more spaces. One statement including its whole expression per physical line. Blank lines allowed; `;` starts a comment outside strings. Use simple ASCII identifiers. No commas between arguments, block colons, implicit returns, methods, infix expressions, else, break or continue.
 
 ```text
@@ -63,11 +58,7 @@ X invalid
   A (= (main "bad") 0)
 ```
 
-## Validate
-
-`apodexis_verify` takes complete source: check status, diagnostics and actual passing X tests. It does not run representative `main` inputs. Use `apodexis_run` with source, input and `limits` such as `{"fuel":100000,"max_input_bytes":65536,"max_output_bytes":65536}`. Check execution status **and** application output. Preserve exact source on handoff. For repeated calls compile once, invoke with `artifact_id`, input and limits, release in the same session.
-
-MCP authoring and tests have **no host grants**. Host calls return `err "capability_denied"`. Overflow, divide by zero, bad indexes, capacity, fuel, depth, memory and I/O bounds can terminate execution; no catch. Check the exact operation before assuming a result type.
+Verify exact source and run representative inputs. Host calls denied in MCP. Uncaught traps include overflow, division by zero, indexing, capacity and resource exhaustion.
 
 ## Builtins
 
@@ -114,31 +105,31 @@ N means matching i64 or f64, T/U are placeholders. Operators are prefix. Both bo
 T is a concrete type; Row a struct. Scalar sort keys: i64, f64, bool, str. Sort ascending, stable; strings compare UTF-8 bytes. unique keeps first occurrences. Only filter accepts a function name. Field selectors are literal. group_by preserves row order. index_by and map_finish reject duplicate keys. Map keys enumerate sorted; insertion returns a new value.
 
 ```text
-(map T) -> map T  ; empty typed string-keyed map
-(map_get map T str) -> option T  ; safe lookup
-(map_put map T str T) -> map T  ; immutable insert/replace
-(map_remove map T str) -> map T  ; immutable removal
-(map_has map T str) -> bool  ; key membership
-(map_keys map T) -> [str]  ; unsigned UTF-8 byte-sorted keys, including NUL
-(map_values map T) -> [T]  ; same deterministic order as map_keys
-(array_get [T] i64) -> option T  ; safe lookup
-(array_set [T] i64 T) -> [T]  ; immutable replacement, checked bounds
-(array_slice [T] start:i64 count:i64) -> [T]  ; checked bounds
-(array_cat [T] [T]) -> [T]  ; immutable concatenation
-(with Row field=value ...) -> Row  ; immutable validated named updates
-(sort [T]) -> [T]  ; stable ascending scalar sort, strings by unsigned UTF-8 bytes
-(reverse [T]) -> [T]  ; fresh reverse-order array
-(unique [T]) -> [T]  ; keep first occurrence of each scalar, in input order
-(sum [N]) -> N  ; checked i64 or finite f64, in input order; zero for empty
-(min [T]) -> option T  ; lowest scalar, none for empty
-(max [T]) -> option T  ; highest scalar, none for empty
-(contains [T] T) -> bool  ; structural membership
-(sort_by [Row] field) -> [Row]  ; stable, literal field
-(index_by [Row] field:str) -> result map Row str  ; unique str key or err duplicate_key
-(group_by [Row] field:str) -> map [Row]  ; group in input order by str field
-(filter [T] predicate:T->bool) -> [T]  ; static function predicate:T->bool, evaluated once per element
-(map_push builder map T str T) -> builder map T  ; append str-keyed entry to a local (buf map T capacity)
-(map_finish builder map T) -> result map T str  ; batch materialize singleton entries and reject duplicate keys
+(map T) -> map T
+(map_get map T str) -> option T
+(map_put map T str T) -> map T
+(map_remove map T str) -> map T
+(map_has map T str) -> bool
+(map_keys map T) -> [str]
+(map_values map T) -> [T]
+(array_get [T] i64) -> option T
+(array_set [T] i64 T) -> [T]
+(array_slice [T] start:i64 count:i64) -> [T]
+(array_cat [T] [T]) -> [T]
+(with Row field=value ...) -> Row
+(sort [T]) -> [T]
+(reverse [T]) -> [T]
+(unique [T]) -> [T]
+(sum [N]) -> N
+(min [T]) -> option T
+(max [T]) -> option T
+(contains [T] T) -> bool
+(sort_by [Row] field) -> [Row]
+(index_by [Row] field:str) -> result map Row str
+(group_by [Row] field:str) -> map [Row]
+(filter [T] predicate:T->bool) -> [T]
+(map_push builder map T str T) -> builder map T
+(map_finish builder map T) -> result map T str
 ```
 
 ## text
@@ -146,38 +137,38 @@ T is a concrete type; Row a struct. Scalar sort keys: i64, f64, bool, str. Sort 
 str_chars, str_char, str_slice and str_find use Unicode scalar positions; #, pad widths and regex_search use UTF-8 bytes. Case folding and whitespace are ASCII. Regex supports ^ $ . ASCII classes/ranges and ? * +, no alternation or groups. Match covers all input; search returns first byte offset or -1. str_format substitutes {} and escapes {{ }}. Empty delimiters/needles for splitting/replacement trap.
 
 ```text
-(str_chars str) -> i64  ; Unicode scalar count
-(str_char str i64) -> option str  ; Unicode scalar index, none when out of bounds
-(str_slice str start:i64 count:i64) -> str  ; Unicode scalar slice, checked bounds
-(str_find str str) -> option i64  ; first match in scalar units, empty needle matches zero
-(str_split str delimiter:str) -> [str]  ; preserve empty segments
-(str_trim str) -> str  ; trim ASCII whitespace
-(str_replace str needle:str replacement:str) -> str  ; all non-overlapping matches
-(str_lower_ascii str) -> str  ; ASCII lowercase only
-(str_upper_ascii str) -> str  ; ASCII uppercase only
-(parse_i64 str) -> result i64 str  ; strict complete signed decimal with checked range
-(parse_f64 str) -> result f64 str  ; strict complete finite decimal/exponent, finite underflow accepted
-(str_i64 i64) -> str  ; decimal formatting
-(str_f64 f64) -> str  ; finite round-trip formatting
-(regex_match pattern:str str) -> result bool str  ; deterministic regular subset, full-string match
-(regex_search pattern:str str) -> result i64 str  ; byte offset of first match or -1
-(str_format str [str]) -> result str str  ; sequential {} placeholders, {{ and }} escapes
-(str_normalize str) -> str  ; ASCII lowercase and collapse/trim ASCII whitespace
+(str_chars str) -> i64
+(str_char str i64) -> option str
+(str_slice str start:i64 count:i64) -> str
+(str_find str str) -> option i64
+(str_split str delimiter:str) -> [str]
+(str_trim str) -> str
+(str_replace str needle:str replacement:str) -> str
+(str_lower_ascii str) -> str
+(str_upper_ascii str) -> str
+(parse_i64 str) -> result i64 str
+(parse_f64 str) -> result f64 str
+(str_i64 i64) -> str
+(str_f64 f64) -> str
+(regex_match pattern:str str) -> result bool str
+(regex_search pattern:str str) -> result i64 str
+(str_format str [str]) -> result str str
+(str_normalize str) -> str
 (str_join [str] separator:str) -> str
 (str_starts_with str str) -> bool
 (str_ends_with str str) -> bool
-(str_contains str needle:str) -> bool  ; empty needle is present
-(str_repeat str count:i64) -> str  ; count must be nonnegative
-(str_pad_left str width:i64) -> str  ; pads with ASCII spaces
-(str_pad_right str width:i64) -> str  ; pads with ASCII spaces
-(str_reverse str) -> str  ; reverses Unicode scalar values
-(str_count str) -> i64  ; Unicode scalar count
-(str_replace_first str needle:str replacement:str) -> str  ; first non-overlapping byte match
-(str_replace_all str needle:str replacement:str) -> str  ; all non-overlapping matches
-(str_slug_ascii str) -> str  ; lowercase ASCII alphanumerics separated by single dashes
+(str_contains str needle:str) -> bool
+(str_repeat str count:i64) -> str
+(str_pad_left str width:i64) -> str
+(str_pad_right str width:i64) -> str
+(str_reverse str) -> str
+(str_count str) -> i64
+(str_replace_first str needle:str replacement:str) -> str
+(str_replace_all str needle:str replacement:str) -> str
+(str_slug_ascii str) -> str
 (str_is_ascii str) -> bool
-(str_hex_encode str) -> str  ; lowercase hex of UTF-8 bytes
-(str_hex_decode str) -> result str str  ; accepts either hex case
+(str_hex_encode str) -> str
+(str_hex_decode str) -> result str str
 ```
 
 ## math
@@ -189,9 +180,9 @@ Canonical signed decimal strings, scale 0..9, signed i64 scaled result. Modes: 0
 (decimal_sub str str scale:i64) -> str
 (decimal_mul str str scale:i64) -> str
 (decimal_div str str scale:i64) -> str
-(decimal_round str scale:i64 mode:i64) -> str  ; explicit mode
+(decimal_round str scale:i64 mode:i64) -> str
 (decimal_sqrt str scale:i64 mode:i64) -> str
-(decimal_pow str exponent:i64 scale:i64) -> str  ; exponent 0..18
+(decimal_pow str exponent:i64 scale:i64) -> str
 (decimal_mean [str] scale:i64 mode:i64) -> str
 (decimal_variance [str] scale:i64 mode:i64) -> str
 (decimal_stddev [str] scale:i64 mode:i64) -> str
@@ -223,10 +214,10 @@ Rows must be rectangular. Comma delimiter; doubled quotes, quoted multiline cell
 
 ```text
 (table_decode Row [[str]]) -> result [Row] str
-(csv_decode Row str) -> result [Row] str  ; strict rectangular CSV, checked header mapping and scalar columns
-(csv_parse str) -> result [[str]] str  ; strict rectangular CSV with RFC-style quoted fields
-(csv_encode [[str]]) -> result str str  ; deterministic CSV encoding
-(csv_select [[str]] headers:[str]) -> result [[str]] str  ; select unique header columns
+(csv_decode Row str) -> result [Row] str
+(csv_parse str) -> result [[str]] str
+(csv_encode [[str]]) -> result str str
+(csv_select [[str]] headers:[str]) -> result [[str]] str
 ```
 
 ## dates
@@ -234,26 +225,26 @@ Rows must be rectangular. Comma delimiter; doubled quotes, quoted multiline cell
 Proleptic Gregorian YYYY-MM-DD, years 0001..9999. Dates are days since 1970-01-01. Timestamps are Unix seconds, strict YYYY-MM-DDTHH:MM:SSZ or ±HH:MM up to 14:00. Format UTC. No leap seconds, fractions or local timezone. Month addition clamps. ISO durations use whole seconds (days, hours, minutes, seconds).
 
 ```text
-(date_parse str) -> result i64 str  ; Gregorian YYYY-MM-DD to days since 1970-01-01
-(date_format i64) -> result str str  ; canonical YYYY-MM-DD
-(date_add_days i64 amount:i64) -> result i64 str  ; checked day addition
-(date_add_months i64 amount:i64) -> result i64 str  ; clamp to the last day of the target month
-(date_diff_days i64 i64) -> result i64 str  ; left minus right
-(date_weekday i64) -> result i64 str  ; Monday=1 through Sunday=7
-(date_is_leap_year year:i64) -> result bool str  ; Gregorian year 1..9999
-(timestamp_parse str) -> result i64 str  ; ISO timestamp with explicit offset or Z to Unix seconds
-(timestamp_format i64) -> result str str  ; UTC with Z
-(timestamp_date i64) -> result i64 str  ; UTC day since epoch
-(date_at_utc i64) -> result i64 str  ; UTC midnight, Unix seconds
+(date_parse str) -> result i64 str
+(date_format i64) -> result str str
+(date_add_days i64 amount:i64) -> result i64 str
+(date_add_months i64 amount:i64) -> result i64 str
+(date_diff_days i64 i64) -> result i64 str
+(date_weekday i64) -> result i64 str
+(date_is_leap_year year:i64) -> result bool str
+(timestamp_parse str) -> result i64 str
+(timestamp_format i64) -> result str str
+(timestamp_date i64) -> result i64 str
+(date_at_utc i64) -> result i64 str
 (timestamp_add_seconds i64 amount:i64) -> result i64 str
-(timestamp_diff_seconds i64 i64) -> result i64 str  ; left minus right
-(timestamp_parse_offset str) -> result i64 str  ; explicit numeric ISO offset required
-(duration_parse str) -> result i64 str  ; ISO whole seconds
-(duration_format i64) -> result str str  ; signed ISO duration
+(timestamp_diff_seconds i64 i64) -> result i64 str
+(timestamp_parse_offset str) -> result i64 str
+(duration_parse str) -> result i64 str
+(duration_format i64) -> result str str
 (timestamp_add_duration i64 i64) -> result i64 str
-(date_month_length year:i64 month:i64) -> result i64 str  ; days in month
-(timestamp_parts i64) -> result [i64] str  ; UTC year, month, day, hour, minute, second
-(date_from_parts year:i64 month:i64 day:i64) -> result i64 str  ; days since epoch
+(date_month_length year:i64 month:i64) -> result i64 str
+(timestamp_parts i64) -> result [i64] str
+(date_from_parts year:i64 month:i64 day:i64) -> result i64 str
 ```
 
 ## binary
@@ -261,26 +252,26 @@ Proleptic Gregorian YYYY-MM-DD, years 0001..9999. Dates are days since 1970-01-0
 Bytes = [i64], each 0..255. Base64 is canonical standard padded, including zero spare bits. Hex is even-length lowercase. Invalid bytes trap in hashing; validate first. sha256_join hashes raw concatenation. NUL is valid UTF-8.
 
 ```text
-(bytes_check [i64]) -> result [i64] str  ; validate every byte is in 0..255
-(bytes_length [i64]) -> result i64 str  ; checked byte count
-(bytes_concat [i64] [i64]) -> result [i64] str  ; concatenate bytes
-(bytes_slice [i64] start:i64 count:i64) -> result [i64] str  ; checked zero-based slice
-(text_to_bytes str) -> [i64]  ; UTF-8 encode text
-(bytes_to_text [i64]) -> result str str  ; require valid UTF-8
-(base64_encode [i64]) -> result str str  ; canonical padded RFC 4648 standard alphabet
-(base64_decode str) -> result [i64] str  ; require canonical padded RFC 4648 spelling
-(hex_encode [i64]) -> result str str  ; lowercase hexadecimal
-(hex_decode str) -> result [i64] str  ; require even-length lowercase hexadecimal
-(sha256 [i64]) -> str  ; lowercase SHA-256 digest of raw bytes
-(sha256_text str) -> str  ; lowercase SHA-256 digest of UTF-8 bytes
-(sha256_join [i64] [i64]) -> str  ; digest of raw left bytes followed by raw right bytes
-(bytes_equal [i64] [i64]) -> result bool str  ; bytewise equality
-(bytes_compare [i64] [i64]) -> result i64 str  ; unsigned lexicographic order -1/0/1
-(bytes_find [i64] needle:[i64]) -> result i64 str  ; first offset or -1
-(bytes_reverse [i64]) -> result [i64] str  ; reverse byte order
-(bytes_repeat [i64] count:i64) -> result [i64] str  ; repeat zero or more times
-(bytes_xor [i64] [i64]) -> result [i64] str  ; XOR equal-length byte arrays
-(bytes_pad [i64] target:i64 pad_byte:i64) -> result [i64] str  ; right-pad without truncation
+(bytes_check [i64]) -> result [i64] str
+(bytes_length [i64]) -> result i64 str
+(bytes_concat [i64] [i64]) -> result [i64] str
+(bytes_slice [i64] start:i64 count:i64) -> result [i64] str
+(text_to_bytes str) -> [i64]
+(bytes_to_text [i64]) -> result str str
+(base64_encode [i64]) -> result str str
+(base64_decode str) -> result [i64] str
+(hex_encode [i64]) -> result str str
+(hex_decode str) -> result [i64] str
+(sha256 [i64]) -> str
+(sha256_text str) -> str
+(sha256_join [i64] [i64]) -> str
+(bytes_equal [i64] [i64]) -> result bool str
+(bytes_compare [i64] [i64]) -> result i64 str
+(bytes_find [i64] needle:[i64]) -> result i64 str
+(bytes_reverse [i64]) -> result [i64] str
+(bytes_repeat [i64] count:i64) -> result [i64] str
+(bytes_xor [i64] [i64]) -> result [i64] str
+(bytes_pad [i64] target:i64 pad_byte:i64) -> result [i64] str
 ```
 
 ## formats
@@ -291,26 +282,26 @@ json_decode requires exact fields; json_decode_fields ignores extra struct field
 (json_decode T str) -> result T str
 (json_encode T) -> str
 (json_decode_fields T str) -> result T str
-(xml_decode str) -> result str str  ; bounded XML tree encoded as compact JSON
-(yaml_decode str) -> result str str  ; bounded flat YAML mapping encoded as compact JSON
-(xml_escape str) -> str  ; XML text and attribute escaping
-(xml_unescape str) -> result str str  ; decode five predefined XML entities
-(json_pointer str pointer:str) -> result str str  ; RFC 6901 query returning compact JSON
-(yaml_quote str) -> str  ; quote text as a YAML string scalar
-(xml_valid str) -> bool  ; XML subset validity check
-(yaml_valid str) -> bool  ; supported YAML subset validity check
-(json_pointer_exists str pointer:str) -> bool  ; true iff selection succeeds
-(xml_text_decode str) -> result str str  ; predefined XML entity decoding
-(xml_name str) -> result str str  ; validate and return an XML name token
-(yaml_parse str) -> result str str  ; parse supported flat YAML mapping
-(xml_attribute_escape str) -> str  ; escape XML attribute text
-(xml_entity_decode str) -> result str str  ; decode predefined entities only
-(json_pointer_get str pointer:str) -> result str str  ; RFC 6901 query
-(utf8_valid str) -> bool  ; validate UTF-8 bytes
-(format_bytes str) -> i64  ; UTF-8 byte length
-(format_input_fits str) -> bool  ; check parser byte limit
-(yaml_text_escape str) -> str  ; quote text as a YAML string scalar
-(yaml_decode_compact str) -> result str str  ; supported flat YAML mapping to JSON
+(xml_decode str) -> result str str
+(yaml_decode str) -> result str str
+(xml_escape str) -> str
+(xml_unescape str) -> result str str
+(json_pointer str pointer:str) -> result str str
+(yaml_quote str) -> str
+(xml_valid str) -> bool
+(yaml_valid str) -> bool
+(json_pointer_exists str pointer:str) -> bool
+(xml_text_decode str) -> result str str
+(xml_name str) -> result str str
+(yaml_parse str) -> result str str
+(xml_attribute_escape str) -> str
+(xml_entity_decode str) -> result str str
+(json_pointer_get str pointer:str) -> result str str
+(utf8_valid str) -> bool
+(format_bytes str) -> i64
+(format_input_fits str) -> bool
+(yaml_text_escape str) -> str
+(yaml_decode_compact str) -> result str str
 ```
 
 ## archive
@@ -318,11 +309,11 @@ json_decode requires exact fields; json_decode_fields ignores extra struct field
 Bytes are [i64] in 0..255. One gzip member, one named ZIP output, multiple ZIP entries readable. Relative safe file names only. No extraction to disk. 8 MiB and expansion bounds apply.
 
 ```text
-(archive_gzip_encode [i64]) -> result [i64] str  ; one gzip member
-(archive_gzip_decode [i64]) -> result [i64] str  ; validate gzip header, DEFLATE, CRC32 and ISIZE
-(archive_zip_create [i64] str) -> result [i64] str  ; one named file
-(archive_zip_list [i64]) -> result [str] str  ; safe archive entry names
-(archive_zip_get [i64] str) -> result [i64] str  ; read a stored or DEFLATE entry in memory
+(archive_gzip_encode [i64]) -> result [i64] str
+(archive_gzip_decode [i64]) -> result [i64] str
+(archive_zip_create [i64] str) -> result [i64] str
+(archive_zip_list [i64]) -> result [str] str
+(archive_zip_get [i64] str) -> result [i64] str
 ```
 
 ## stream
@@ -331,7 +322,7 @@ Pass carry, next UTF-8 chunk and final bool. First output item is next carry; re
 
 ```text
 (stream_lines carry:str chunk:str final:bool) -> result [str] str
-(stream_csv_records carry:str chunk:str final:bool) -> result [str] str  ; quote-aware CSV record framing preserving raw record text
+(stream_csv_records carry:str chunk:str final:bool) -> result [str] str
 ```
 
 ## effects
@@ -339,9 +330,9 @@ Pass carry, next UTF-8 chunk and final bool. First output item is next carry; re
 Host operations return err capability_denied in authoring MCP and source tests. No ambient access. See apodexis://guide/effects for CLI/serving distinctions.
 
 ```text
-(fs_read relative_path:str) -> result str str  ; UTF-8 file read under explicit read root. Denied in authoring MCP
-(fs_write relative_path:str contents:str) -> result i64 str  ; atomic write under explicit write root. Denied in authoring MCP
-(env_get name:str) -> result str str  ; operator-allowlisted environment name. Denied in authoring MCP
+(fs_read relative_path:str) -> result str str
+(fs_write relative_path:str contents:str) -> result i64 str
+(env_get name:str) -> result str str
 (clock_ms) -> result i64 str
 (random_hex bytes:i64) -> result str str
 (http_get exact_url:str) -> result str str

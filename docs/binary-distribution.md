@@ -153,7 +153,9 @@ persistent application server. `examples/http_hello.apx` and
 
 ## Language references and MCP
 
-Read the bundled `resources/language.md`, `resources/types.md` and
+Start with `resources/agent/spec/core.md` and `resources/agent/spec/index.md`
+or read `resources/agent/spec/compact.md` for all builtin signatures. For the
+full reference read `resources/language.md`, `resources/types.md` and
 `resources/stdlib.md`. They are also served through MCP as
 `apodexis://spec/language`, `apodexis://spec/types` and `apodexis://spec/stdlib`.
 The exact tool schemas are in `resources/schemas/mcp-agent-catalog.v1.json`.

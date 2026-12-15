@@ -127,8 +127,9 @@ def generate(entries,registry):
         topic=family(name,code,group)
         sig=signature(name,summary,(params,output) if params else None)
         detail=summary
-        if name=='decimal_round': detail+=' '+NOTES['math']
-        if name=='sort_by': detail+=' Use a literal field name, not a variable or expression.'
+        if name=='decimal_round':
+            detail='Scale 0..9. Modes: 0 truncate, 1 nearest ties away, 2 nearest ties to even, 3 floor. Invalid decimal, scale, mode or overflow traps.'
+        if name=='sort_by': detail='Stable ascending sort. Use a literal scalar field name, not a variable or expression.'
         if topic=='effects':detail+=' Denied in authoring MCP.'
         rows.append((name,topic,sig,detail,EXAMPLES.get(name,''),ALIAS.get(name,'')))
     assert set(SPECIAL)|set(EXAMPLES)|set(ALIAS) <= {r[0] for r in rows}
@@ -136,7 +137,9 @@ def generate(entries,registry):
     result={}
     core=(DIR/'spec/core.md').read_text()
     index=['# Find a topic','', 'Read only the sections you need with `resources/read`. Prefix: `apodexis://stdlib/`.','']
-    compact=[core.rstrip(),'', '## Builtins','', 'Notation: `(name positional_types) -> return_type`; labels like `scale:i64` describe positions, not named arguments. T, U, N and Row are placeholders. Existing functions take precedence over extension names.']
+    compact=['# Apodexis · single-page reference',core.split('## Source',1)[1].split('## Validate')[0].strip(),
+             '', 'Verify exact source and run representative inputs. Host calls denied in MCP. Uncaught traps include overflow, division by zero, indexing, capacity and resource exhaustion.',
+             '', '## Builtins','', 'Notation: `(name positional_types) -> return_type`; labels like `scale:i64` describe positions, not named arguments. T, U, N and Row are placeholders. Existing functions take precedence over extension names.']
     for topic,title in FAMILIES.items():
         index.append('- `'+topic+'`: '+title)
         lines=['## '+topic,'',NOTES[topic],'','```text']
@@ -147,7 +150,7 @@ def generate(entries,registry):
             if name=='decimal_round': hint='explicit mode'
             lines.append(sig+('  ; '+hint if hint and len(hint)<=66 else ''))
         lines+=['```']
-        compact+=['']+lines
+        compact+=['']+[line.split('  ; ',1)[0] for line in lines]
         examples=[ex for _,group,_,_,ex,_ in rows if group==topic and ex]
         lines+=['','Types and argument labels describe positions, not named arguments. Call with values as in the core guide.']
         if examples:lines+=['','Examples:','```text',*examples,'```']

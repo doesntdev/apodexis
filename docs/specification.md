@@ -15,6 +15,8 @@ that identity does not imply API stability or production readiness.
 | Native compilation, compiler C API and deployment limits | [Native backend](qbe-native-backend.md) |
 | Operator-owned grants and a runnable file-report example | [Capability guide](capabilities.md) |
 
+For a short authoring path, start with `apodexis://spec/core` and
+`apodexis://spec/index`. See [topic discovery](mcp-client-setup.md#agent-reference).
 The first three references are also served as `apodexis://spec/language`,
 `apodexis://spec/types` and `apodexis://spec/stdlib`. Humans and agents use the
 same contract. Discover `tools/list`, `resources/list` and
@@ -131,7 +133,7 @@ without downgrade; legacy policy modes remain compatible. Appended host builtins
 `pqc_seal` (1008) and `pqc_open` (1009) use named public/private-key grants and an
 optional static OpenSSL 4.1+ helper for the narrow standard CMS ML-KEM-768 profile.
 The ordinary typed module and operator-only `pqc-keygen` do not confer ambient
-authority. Default authoring MCP remains 13 tools with host calls denied;
+authority. Default authoring MCP has 15 tools with host calls denied;
 application-key operations are also denied in the separate serving mode. Pure semantics and worker
 restrictions are unchanged. See [post-quantum encryption](post-quantum.md) for
 exact profiles, provisioning, interoperability and security boundaries. Neither

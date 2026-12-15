@@ -23,7 +23,7 @@ bin/apx-mcp --library "$HOME/apodexis-tools"
 client, give it the absolute executable path and the arguments
 `["--library", "/absolute/path/to/apodexis-tools"]`. Shell variables in a
 client configuration may not expand. Use a writable toolchain layout for the
-compiler's temporary files. Without the option, the original 13 authoring tools
+compiler's temporary files. Without the option, the 15 default authoring tools
 remain available and no library is opened. `serve --manifest` stays separate.
 
 The root must already exist, be owned by the server user, have mode 0700 and

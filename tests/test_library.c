@@ -90,7 +90,7 @@ static Server start(int alias, int enabled) {
     assert(fputs("{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}\n", s.in) >= 0);
     v = get(get(rpc(&s, "tools/list", "{}"), "result"), "tools");
     size_t tool_count = len(v);
-    assert(tool_count == (enabled ? 26u : 13u));
+    assert(tool_count == (enabled ? 28u : 15u));
     if (enabled) {
         const char *names[] = {"apodexis_save",         "apodexis_search",  "apodexis_inspect",
                                "apodexis_invoke_saved", "apodexis_update",  "apodexis_diff",
@@ -98,7 +98,7 @@ static Server start(int alias, int enabled) {
                                "apodexis_edit",         "apodexis_impact",  "apodexis_preview",
                                "apodexis_commit_edit"};
         for (int i = 0; i < 13; i++) {
-            V *t = apx_json_item(v, 13 + i);
+            V *t = apx_json_item(v, 15 + i);
             assert(equal(t, "name", names[i]) && get(t, "inputSchema") && get(t, "outputSchema"));
         }
     }
@@ -175,7 +175,7 @@ static void lifecycle(void) {
     stop(&s);
     s = start(1, 1);
     V *v = call(&s, "capabilities", "{}");
-    assert(len(get(v, "mcp_tools")) == 26 && num(get(v, "library"), "max_versions") == 1024);
+    assert(len(get(v, "mcp_tools")) == 28 && num(get(v, "library"), "max_versions") == 1024);
     v = call(&s, "search", "{}");
     assert(OK(v) && !len(get(v, "tools")));
     char *source = readfile("examples/config_validator.apx"),

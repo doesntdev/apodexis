@@ -106,6 +106,11 @@ void apx_fail(ApxContext *ctx, const char *code, const char *phase,
 ApxDecl *apx_find_decl(ApxProgram *program, const char *name);
 ApxFunction *apx_find_function(ApxProgram *program, const char *name);
 int apx_builtin_opcode(const char *name);
+/* Borrowed static builtin documentation, never executable repair IDs. */
+typedef struct {
+    const char *name, *uri, *signature, *detail, *example, *aliases;
+} ApxDoc;
+size_t apx_find_docs(const char *query, int exact, size_t limit, const ApxDoc **out);
 /* Shared JSON ABI eligibility walk, also required by check-only json_decode. */
 void apx_check_json_type(ApxContext *ctx, ApxProgram *program,
                          ApxType *type, ApxSpan span);

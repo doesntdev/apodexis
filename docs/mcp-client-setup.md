@@ -40,7 +40,7 @@ hermes mcp test apodexis
 ```
 
 Then restart Hermes or run `/reload-mcp`. When capability discovery succeeds,
-Hermes utility wrappers expose the server's six resources. Apodexis advertises
+Hermes utility wrappers expose the server's reference resources. Apodexis advertises
 no prompts.
 
 ## Claude Desktop
@@ -128,6 +128,35 @@ The initialized notification has no `id` and receives no response. stdout must
 contain JSON-RPC only; logs or wrapper banners on stdout corrupt the protocol.
 Correlate responses by JSON-RPC `id`. This native server dispatches calls serially.
 
+## Agent reference
+
+Start with `apodexis://spec/core` for syntax, types, JSON, traps and two runnable
+examples. `apodexis://spec/index` is the topic directory. Read a resource with
+`resources/read` only when relevant. For example, start a tabular task with
+`apodexis://stdlib/csv` and add `apodexis://stdlib/collections` for sorting.
+Use `apodexis://guide/editing`, `apodexis://guide/modules` or
+`apodexis://guide/effects` for specialized workflows. One-shot clients can
+use `apodexis://spec/compact` instead. The full `spec/language`, `spec/types`,
+`spec/stdlib` resources remain available under `apodexis://`.
+
+Two read-only `tools/call` examples (params only):
+
+```json
+{"name":"apodexis_lookup","arguments":{"name":"decimal_round"}}
+```
+```json
+{"name":"apodexis_find","arguments":{"query":"group records by field","limit":3}}
+```
+
+Exact spelling includes operators. Find ranks a close spelling first, then
+words in names, aliases, topics and descriptions; ties retain registry order.
+It is a local English keyword index, not an embedding service. Lookups accept
+1–64 UTF-8 bytes; queries 1–256; neither accepts blank text or NUL. The default
+limit is 4; set 1–8. An empty `matches` list is an ordinary miss. Each entry
+includes a positional signature, detail, optional example text (empty when not
+provided) and a topic URI. `apodexis_search` still searches *saved tools*.
+Suggestions in diagnostic messages are hints, not edits or executable repairs.
+
 ## Reuse compiled tools in the same session
 
 After initialization/discovery, verify the authored source and execute its useful
@@ -153,9 +182,9 @@ and [the separate measured round trips](../benchmarks/mcp_reuse/README.md).
 ## Authority and security boundary
 
 Source text and JSON input are inline request values; no API accepts a path.
-The six resources are fixed shipped data under `resources/`, and request/result shapes are checked against the bundled protocol catalog. The compiler/server has authority to read its own distribution data and launch only QBE, the platform assembler/linker and generated native workers. It exposes no client-selected paths, arbitrary process command, network request, environment access, roots, sampling, prompts, HTTP or host callback. Native computation workers have separate kernel syscall and resource restrictions.
+The resources are fixed shipped data under `resources/`, and request/result shapes are checked against the bundled protocol catalog. The compiler/server has authority to read its own distribution data and launch only QBE, the platform assembler/linker and generated native workers. It exposes no client-selected paths, arbitrary process command, network request, environment access, roots, sampling, prompts, HTTP or host callback. Native computation workers have separate kernel syscall and resource restrictions.
 
-The native server exposes 13 exercised tools, including compile/invoke/release, inline module bundling, checked metadata/pseudocode and source-hash-guarded canonical repairs. Nothing mutates a source file implicitly: repairs return revised inline source only. Query `tools/list` and capabilities to discover the exact supported native interface. Clients must impose a finite timeout; this serial server does not currently interrupt an in-flight worker on an MCP cancellation notification.
+The native server exposes 15 default tools (28 with `--library`), including compile/invoke/release, inline module bundling, checked metadata/pseudocode and source-hash-guarded canonical repairs. Nothing mutates a source file implicitly: repairs return revised inline source only. Query `tools/list` and capabilities to discover the exact supported native interface. Clients must impose a finite timeout; this serial server does not currently interrupt an in-flight worker on an MCP cancellation notification.
 
 ## Troubleshooting
 

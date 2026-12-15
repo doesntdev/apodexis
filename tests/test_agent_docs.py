@@ -25,7 +25,7 @@ class Guides(unittest.TestCase):
         for path in NEW.values():
             self.assertTrue(path.is_file(), path.name)
         compact=NEW['apodexis://spec/compact'].read_text()
-        self.assertLess(len(compact.encode()), 23000)
+        self.assertLess(len(compact.encode()), 16000)
         names=[]
         for family in FAMILIES:
             s=NEW['apodexis://stdlib/'+family].read_text()
@@ -87,8 +87,32 @@ class MCP(unittest.TestCase):
             self.assertTrue(row['detail'])
         entry,=self.client.call('lookup',name='decimal_round')['matches']
         self.assertIn('ties to even',entry['detail'])
+        self.assertLess(len(entry['detail']),225)
         self.assertIn('1.02',entry['example'])
         self.assertEqual(self.client.call('lookup',name='not_a_builtin')['matches'],[])
+
+    def test_module_guide(self):
+        guide=NEW['apodexis://guide/modules'].read_text()
+        src,dep=re.findall(r'```apodexis\n(.*?)```',guide,re.S)
+        bundled=self.client.call('bundle',source=src,modules={'calc':dep})
+        answer=self.client.call('run',source=bundled['source'],input=7,
+                                limits=dict(fuel=10000,max_input_bytes=1024,max_output_bytes=1024))
+        self.assertEqual(answer['output'],8)
+
+    def test_plain_stdio(self):
+        req=[('initialize',{}),('notifications/initialized',{}),('tools/list',{}),
+             ('tools/call',dict(name='apodexis_lookup',arguments={'name':'sort_by'})),
+             ('tools/call',dict(name='apodexis_find',arguments={'query':'group records by field'})),
+             ('resources/read',{'uri':'apodexis://spec/index'})]
+        data=''.join(json.dumps(dict(jsonrpc='2.0',method=m,params=p,**({} if i==1 else {'id':i})))+'\n'
+                     for i,(m,p) in enumerate(req))
+        out=subprocess.run([APP/'bin/apx-mcp'],input=data,capture_output=True,check=True,text=True,timeout=10)
+        rows=[json.loads(s) for s in out.stdout.splitlines()]
+        self.assertEqual([r['id'] for r in rows],[0,2,3,4,5])
+        self.assertEqual(len(rows[1]['result']['tools']),15)
+        self.assertNotIn('apodexis_save',{t['name'] for t in rows[1]['result']['tools']})
+        self.assertEqual([r['result']['structuredContent']['matches'][0]['name'] for r in rows[2:4]],['sort_by','group_by'])
+        self.assertEqual(rows[-1]['result']['contents'][0]['text'],NEW['apodexis://spec/index'].read_text())
 
     def test_find(self):
         for q,first in [('group records by field','group_by'),('sortBy','sort_by'),('sha256','sha256'),
@@ -100,6 +124,7 @@ class MCP(unittest.TestCase):
             self.assertEqual(result['matches'][0]['name'],first,q)
         self.assertFalse(self.client.call('find',query='qzxvvunrelated')['matches'])
         self.assertEqual(len(self.client.call('find',query='decimal',limit=1)['matches']),1)
+        self.assertEqual(self.client.call('find',query='decimal_roudn',limit=1)['matches'][0]['name'],'decimal_round')
         for tool,kw in [('find',{'query':'x','limit':v}) for v in [False,0,9,1.5]]+[
                 ('lookup',{'name':'sort\0x'}),('find',{'query':'\t '}),('find',{'query':'x'*257}),
                 ('find',{'query':'foo','extra':1}),('lookup',{'name':'foo','source':'other'})]:
@@ -118,6 +143,10 @@ class MCP(unittest.TestCase):
         for expr in ['sortBy','(nonsensical_missing_function xs)']:
             response=self.client.rpc('tools/call',dict(name='apodexis_check',arguments=dict(source='M a\nF main xs:[i64]->[i64]\n  R '+expr+'\n')))
             self.assertNotIn('Suggested',response['structuredContent']['diagnostics'][0]['message'])
+        legacy='M legacy\nF sortBy x:i64->i64\n  R x\nF main x:i64->i64\n  R (sortBy x)\n'
+        self.assertEqual(self.client.call('check',source=legacy)['status'],'ok')
+        self.assertEqual(self.client.call('run',source='M rounding\nF main->str\n  R (decimal_round "1.025" 2 2)\n',
+                                          input=None,limits=dict(fuel=10000,max_input_bytes=100,max_output_bytes=100))['output'],'1.02')
 
 if __name__=='__main__':
     unittest.main()

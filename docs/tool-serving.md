@@ -6,7 +6,7 @@ supply only typed JSON input. Programs compile once at startup and each call run
 a fresh restricted native worker. Results are not memoized.
 
 This is separate from the **default authoring server**, `bin/apx-mcp` or
-`apodexis mcp`. Its 13 authoring/compiled-handle tools remain default-denied and
+`apodexis mcp`. Its 15 authoring/reference/compiled-handle tools remain default-denied and
 cannot submit grants. Serving mode exposes only its configured tools: no source
 submission, compile/release handles, resource browsing, live reload or remote
 administration. `apodexis capabilities` describes the legacy CLI/authoring

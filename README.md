@@ -338,9 +338,11 @@ reserved for JSON-RPC.
 
 ### Agent authoring loop
 
-1. Discover `tools/list`, capabilities and resources. Read
-   `apodexis://spec/language`, `apodexis://spec/types` and
-   `apodexis://spec/stdlib` before inventing syntax or builtins.
+1. Discover `tools/list`, capabilities and resources. Read [core](resources/agent/spec/core.md)
+   (`apodexis://spec/core`) and [index](resources/agent/spec/index.md)
+   (`apodexis://spec/index`), then only the topics you need. For one-shot
+   clients use [compact](resources/agent/spec/compact.md) instead. See
+   [agent reference](docs/mcp-client-setup.md#agent-reference) for examples.
 2. Write complete source with useful `X` tests. For multiple modules, use
    `apodexis_bundle` with inline module sources first.
 3. Call `apodexis_verify` and inspect its combined verdict and nested diagnostics.
@@ -352,6 +354,8 @@ reserved for JSON-RPC.
 | Tool | Role |
 | --- | --- |
 | `apodexis_capabilities` | Discover the implemented backend and operations. |
+| `apodexis_lookup` | Look up a builtin by exact name. |
+| `apodexis_find` | Find builtins by goal or spelling. |
 | `apodexis_format` | Canonicalize source and return exact-text/canonical identities. |
 | `apodexis_check` | Return diagnostics, typed-hole context and compiler-issued repairs. |
 | `apodexis_explain` | Inspect checked module facts and the JSON entrypoint contract. |

@@ -4,7 +4,7 @@
 one operator-configured MCP tool. It fetches and transforms public GitHub JSON
 inside compiled Apodexis, through the existing typed `http.apx` module and broker.
 There is no Python API adapter, response sanitizer, model, credential or dynamic
-JSON value in the product path. The default authoring server remains 13 tools,
+JSON value in the product path. The default authoring server has 15 tools,
 without caller-granted host authority.
 
 ## Run directly
