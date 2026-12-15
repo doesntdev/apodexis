@@ -4,6 +4,12 @@ Public source-release changes are recorded here.
 
 ## Unreleased
 
+### Agent reference and stream lifetimes
+
+- The compact guide keeps all 286 signatures and adds decision rules, including decimal rounding modes, Unicode offsets, date clamping and JSON Pointer escaping. The full reference remains the default.
+- Builtin search distinguishes standard streams from files and ranks actions with their operands. Related operations and topic URIs appear in existing details and family pages. No MCP schema change.
+- Eligible streaming loops now reclaim temporary storage across iterations, including through helpers. CLI byte writes validate before emitting bounded blocks. Unbounded retained state still requires memory. See [scope and measurements](docs/benchmarks.md#streaming-copy-memory).
+
 ### Native applications and Kinetics
 
 - Opt-in `build --cli` with UTF-8 arguments, application exit codes, raw streams and create-only named output. Existing JSON/MCP entrypoints stay separate.

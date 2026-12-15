@@ -3,7 +3,44 @@
 Separate studies have different source revisions and timing boundaries. Do not
 combine their medians or relabel older observations as current-source results.
 
+## Streaming copy memory
+
+Local Linux x86-64, kernel 7.3.8-1-cachyos, GCC 16.2.1, 2026-12-15 UTC.
+Identical `examples/filecopy.apx` compiled with `build --cli` before measurement;
+no application or input-format change. Five rounds per size, rotating sizes and
+alternating binary order. Each run piped bytes 0–255 repeated to size, checked
+exit status, compared the entire output and recorded its SHA-256. A small C
+launcher forked, executed and measured only the copy process with `wait4`
+(`ru_maxrss`, KiB), not the Python coordinator. No timing claim.
+
+| Input | b7c4505 median peak KiB | 4749522 median peak KiB |
+|---|---:|---:|
+| 4 MiB | 38,912 | 4,012 |
+| 16 MiB | 150,444 | 4,036 |
+| 32 MiB | 298,884 | 3,944 |
+
+All 30 outputs matched. The 32 MiB median fell 98.68%; the candidate's 4 and
+32 MiB peaks were within 68 KiB. The acceptance gates were >80% reduction and
+<8 MiB growth respectively. `make test-stream-memory` separately checks a
+64 MiB copy under a test-only 64 MiB address-space limit, framed transforms,
+retained aliases, early results, errors and a 64 MiB single-invocation file
+scan under an explicit host grant. Baseline hit R204 for the large copy and
+scan. This is not a constant-memory guarantee for accumulating programs,
+whole-document JSON or unsupported [loop shapes](stdlib/stream.md#iteration-lifetimes).
+
+Copy executable SHA-256, baseline then candidate:
+`0d8d09c3bbbb6cbc0a3a7546c307debcc3b28488d79e4b5d027f086815cfe9c8`,
+`090cfa7e6fdb1bdfbf8b2a3ebf78bbf2ed8d75fb2a45718f228f77921818daa0`.
+Local raw sample record SHA-256:
+`1af731f94a8d6d3bfe96357f3230a87fed346b02af6295c70a7650afc4a698cd`.
+
 ## Agent documentation
+
+**Revision note:** The following study predates the restored rules and updated
+search. At `4749522`, the compact Markdown contains 286 signatures and two
+examples in 15,857 bytes (4,894 `o200k_base` tokens versus 14,718 for the newline-
+joined language, types and stdlib pages). These are static page counts, not a
+repeat of the authoring study. No new model-quality claim is made.
 
 On 2026-12-15 UTC we compared four ways to supply the Apodexis reference to
 GPT-6.3 Astra (medium effort, Codex 0.177.4). The [frozen protocol](../benchmarks/agent_docs/README.md)
