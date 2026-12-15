@@ -182,6 +182,47 @@ class MCP(unittest.TestCase):
             self.invalid('tools/call',dict(name='apodexis_'+tool,arguments=kw))
         self.assertTrue(self.client.call('find',query='hash')['matches'])
 
+    def test_intent_and_operand_ranking(self):
+        cases={
+            'dedupe':'unique', 'remove repeated values':'unique', 'eliminate duplicate items':'unique',
+            'read stdin':'cli_read', 'read standard input':'cli_read', 'write stdout':'cli_write',
+            'write bytes to standard output':'cli_write', 'write text to stdout':'cli_print',
+            'print to stderr':'cli_error', 'read a file':'fs_read', 'write a file':'fs_write',
+            'delete key from dictionary':'map_remove', 'read file chunk':'fs_read_chunk',
+            'encode UTF-8':'text_to_bytes', 'decode utf8 bytes':'bytes_to_text',
+            'starts with':'str_starts_with', 'split a string':'str_split', 'strip whitespace':'str_trim',
+            'convert json into typed records':'json_decode','select JSON pointer':'json_pointer',
+            'rotation between two vectors':'quat_from_to', 'rotate a vector':'quat_rotate',
+            'transpose a matrix':'mat_transpose', 'round half even':'decimal_round',
+            'dedupe dedupe dedupe':'unique', 'READ   STDIN!':'cli_read',
+        }
+        for query,name in cases.items():
+            with self.subTest(query=query):
+                hits=self.client.call('find',query=query,limit=1)['matches']
+                self.assertEqual([x['name'] for x in hits],[name])
+        for name in sorted(OPS):
+            with self.subTest(exact=name):
+                self.assertEqual(self.client.call('find',query=name,limit=1)['matches'],
+                                 self.client.call('lookup',name=name)['matches'])
+
+    def test_companion_families(self):
+        for query,primary,aux,op in [('query nested json','formats','text','str_starts_with'),
+                                    ('typed csv rows','csv','collections','sort_by'),
+                                    ('stream lines','stream','text','str_normalize'),
+                                    ('read stdin','effects','binary','bytes_to_text')]:
+            with self.subTest(query=query):
+                row,=self.client.call('find',query=query,limit=1)['matches']
+                self.assertTrue(row['uri'].endswith('/'+primary))
+                companion='apodexis://stdlib/'+aux
+                self.assertIn(companion,row['detail'])
+                def body(uri):return self.client.rpc('resources/read',{'uri':uri})['contents'][0]['text']
+                self.assertIn(companion,body(row['uri']))
+                self.assertIn(op,body(row['uri']))
+                self.assertIn('('+op+' ',body(companion))
+        hits=self.client.call('find',query='json pointer string prefix',limit=5)['matches']
+        self.assertIn('str_starts_with',[x['name'] for x in hits])
+        self.assertIn('json_pointer',[x['name'] for x in hits])
+
     def test_hints(self):
         for src,code,want in [('  R (sortBy xs rank)','N101','sort_by'),('  R (decimal_round "1.2" 2)','T101','mode'),
                               ('  (push xs 3)\n  R xs','P001','P out value'),('  L v []\n  R xs','T101','L v:[i64] []')]:

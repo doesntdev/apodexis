@@ -17,3 +17,5 @@ Examples:
 (table_decode Sale rows)
 (csv_decode Sale text)
 ```
+
+csv_parse, csv_decode, csv_select, table_decode: See apodexis://stdlib/collections for sort_by, group_by.

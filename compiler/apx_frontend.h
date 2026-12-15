@@ -108,7 +108,7 @@ ApxFunction *apx_find_function(ApxProgram *program, const char *name);
 int apx_builtin_opcode(const char *name);
 /* Borrowed static builtin documentation, never executable repair IDs. */
 typedef struct {
-    const char *name, *uri, *signature, *detail, *example, *aliases;
+    const char *name, *uri, *signature, *detail, *example, *aliases, *reference;
 } ApxDoc;
 size_t apx_find_docs(const char *query, int exact, size_t limit, const ApxDoc **out);
 /* Shared JSON ABI eligibility walk, also required by check-only json_decode. */

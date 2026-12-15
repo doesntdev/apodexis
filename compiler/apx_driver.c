@@ -662,7 +662,7 @@ static char *reference_result(ApxValue *args, int exact) {
         if (i) text(&b,",");
         text(&b,"{\"name\":");quote(&b,d->name);
         text(&b,",\"signature\":");quote(&b,d->signature);
-        text(&b,",\"detail\":");quote(&b,d->detail);
+        text(&b,",\"detail\":");quote(&b,d->reference);
         text(&b,",\"example\":");quote(&b,d->example);
         text(&b,",\"uri\":");quote(&b,d->uri);text(&b,"}");
     }

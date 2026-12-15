@@ -1,5 +1,5 @@
 /* Frontend-owned immutable help. Never use a suggestion for name resolution. */
-#define APX_DOC(n, u, s, d, e, a) {n, u, s, d, e, a},
+#define APX_DOC(n, u, s, d, e, a, links) {n, u, s, d, e, a, d links},
 static const ApxDoc help_table[] = {
 #include "apx_reference.inc"
 };
@@ -117,31 +117,52 @@ size_t apx_find_docs(const char *q, int exact, size_t limit, const ApxDoc **out)
             out[0] = preferred;
         return preferred ? 1 : 0;
     }
+    /* Keep only distinct meaningful words. Two bytes plus one separator per
+     * word, except for the final separator: 86 slots cover 256 bytes. */
+    struct Term { const char *start; size_t length; } terms[86];
+    size_t count = 0;
+    for (const char *s = q; *s;) {
+        if (!word_char(*s)) {
+            ++s;
+            continue;
+        }
+        const char *start = s;
+        while (word_char(*s))
+            ++s;
+        size_t n = (size_t)(s - start);
+        if (n < 2 || has_word("by for to of the in with an from on and as into", start, n))
+            continue;
+        size_t k = 0;
+        for (; k < count; k++) {
+            if (terms[k].length != n)
+                continue;
+            size_t j = 0;
+            while (j < n && ascii_lower(terms[k].start[j]) == ascii_lower(start[j]))
+                ++j;
+            if (j == n)
+                break;
+        }
+        if (k == count)
+            terms[count++] = (struct Term){start, n};
+    }
     int scores[8] = {0};
     size_t used = 0;
     for (size_t i = 0; i < DOC_COUNT; i++) {
         const ApxDoc *d = &help_table[i];
         int score = d == preferred ? 100000 : 0;
-        const char *s = q;
-        while (*s) {
-            if (!word_char(*s)) {
-                s++;
-                continue;
-            }
-            size_t n = 0;
-            while (word_char(s[n]))
-                ++n;
-            if (n > 1 && !has_word("by for to of the in with a an from on and as", s, n)) {
-                if (has_word(d->name, s, n))
-                    score += 12;
-                if (has_word(d->aliases, s, n))
-                    score += 8;
-                if (has_word(strrchr(d->uri, '/') + 1, s, n))
-                    score += 3;
-                if (has_word(d->detail, s, n))
-                    score += 2;
-            }
-            s += n;
+        /* Count each term once, using its strongest evidence. Matching both
+         * the action and its operand beats repeating one in several fields. */
+        for (size_t j = 0; j < count; j++) {
+            const char *s = terms[j].start;
+            size_t n = terms[j].length;
+            if (has_word(d->name, s, n))
+                score += 12;
+            else if (has_word(d->aliases, s, n))
+                score += 10;
+            else if (has_word(strrchr(d->uri, '/') + 1, s, n))
+                score += 3;
+            else if (has_word(d->detail, s, n))
+                score += 2;
         }
         if (score <= 0)
             continue;

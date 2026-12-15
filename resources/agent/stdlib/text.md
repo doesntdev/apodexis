@@ -44,3 +44,5 @@ Examples:
 (str_normalize " A  B ") => "a b"
 (str_join ["a" "b"] ",") => "a,b"
 ```
+
+str_starts_with, str_split: See apodexis://stdlib/formats for json_pointer, json_pointer_get.

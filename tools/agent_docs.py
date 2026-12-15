@@ -89,17 +89,40 @@ EXAMPLES = {
 ALIAS = {
     'buf':'builders allocate buffer capacity', 'array_get':'arrays access lookup index safe',
     'group_by':'group records by field partition bucket categorize', 'index_by':'index records by key dictionary lookup',
-    'sort_by':'sort records by field order rank', 'unique':'remove duplicates deduplicate distinct dedup',
+    'sort_by':'sort records by field order rank', 'unique':'remove duplicates duplicate deduplicate distinct dedup dedupe repeated eliminate',
     'map_get':'lookup map key fetch', 'map_put':'insert update dictionary key', 'filter':'select rows predicate keep',
-    'decimal_round':'round money cents financial bankers rounding', 'decimal_total':'sum money currency total',
+    'decimal_round':'money cents financial bankers rounding half even', 'decimal_total':'sum money currency total',
     'str_normalize':'clean normalize whitespace lowercase spaces', 'str_join':'join strings separator concatenate',
     'sha256_text':'hash text string checksum digest', 'sha256':'hash bytes checksum digest',
     'csv_parse':'parse csv read spreadsheet', 'csv_decode':'typed csv rows convert schema',
     'date_add_months':'calendar months clamp', 'timestamp_parse':'parse iso utc time offset',
     'archive_zip_list':'list zip filenames', 'archive_gzip_decode':'decompress gunzip inflate',
     'stream_lines':'stream split lines chunk', 'stream_csv_records':'chunked quoted csv lines stream',
+    'str_starts_with':'string prefix begins', 'str_ends_with':'string suffix ends',
+    'str_trim':'strip whitespace spaces string', 'str_contains':'substring string includes',
+    'map_remove':'delete key dictionary erase', 'map_has':'dictionary key exists',
+    'cli_read':'stdin standard input console bytes binary', 'cli_write':'stdout standard output console bytes binary',
+    'cli_print':'stdout standard output console text write string', 'cli_error':'stderr standard print text diagnostics',
+    'fs_read':'file disk path load', 'fs_write':'file disk path save', 'fs_read_chunk':'file offset block incremental',
+    'text_to_bytes':'encode utf utf8 string', 'bytes_to_text':'decode utf utf8 string',
+    'quat_rotate':'vector quaternion', 'quat_from_to':'rotation between vectors direction quaternion',
+    'mat_transpose':'matrix', 'mat_mul':'multiply matrix matrices', 'mat_inverse':'invert matrix',
+    'json_decode':'convert typed records parse deserialize schema', 'json_encode':'serialize stringify',
     'json_pointer':'query nested json path select', 'sqlite_query':'database sql select',
-    'regex_search':'pattern search match position', 'str_split':'tokenize delimiter split',
+    'regex_search':'pattern search match position', 'str_split':'tokenize delimiter string',
+}
+
+
+# Targets are registry names, not hand-written paths. Keep navigation out of search scoring.
+RELATED = {
+    ('json_pointer','json_pointer_get','json_pointer_exists','json_members'): ('str_starts_with','str_split'),
+    ('csv_parse','csv_decode','csv_select','table_decode'): ('sort_by','group_by'),
+    ('stream_lines',): ('str_normalize','str_split'),
+    ('stream_csv_records',): ('csv_parse','csv_decode'),
+    ('cli_read','fs_read_chunk'): ('bytes_to_text','bytes_slice'),
+    ('cli_write',): ('text_to_bytes','bytes_join'),
+    ('bytes_to_text',): ('stream_lines','stream_csv_records'),
+    ('str_starts_with','str_split'): ('json_pointer','json_pointer_get'),
 }
 
 
@@ -153,6 +176,14 @@ def generate(entries,registry):
         rows.append((name,topic,sig,detail,EXAMPLES.get(name,''),ALIAS.get(name,'')))
     assert set(SPECIAL)|set(EXAMPLES)|set(ALIAS) <= {r[0] for r in rows}
     assert len({r[0] for r in rows})==len(entries) and set(FAMILIES)=={r[1] for r in rows}
+    topics={name:topic for name,topic,*_ in rows}
+    links={}
+    for sources,targets in RELATED.items():
+        dest=topics[targets[0]]
+        assert all(topics[t]==dest for t in targets)
+        for source in sources:
+            assert topics[source]!=dest and source not in links
+            links[source]=' See apodexis://stdlib/'+dest+' for '+', '.join(targets)+'.'
     result={}
     core=(DIR/'spec/core.md').read_text()
     index=['# Find a topic','', 'Read only the sections you need with `resources/read`. Prefix: `apodexis://stdlib/`.','']
@@ -175,6 +206,9 @@ def generate(entries,registry):
         examples=[ex for _,group,_,_,ex,_ in rows if group==topic and ex]
         lines+=['','Types and argument labels describe positions, not named arguments. Call with values as in the core guide.']
         if examples:lines+=['','Examples:','```text',*examples,'```']
+        for sources in RELATED:
+            names=[s for s in sources if topics[s]==topic]
+            if names:lines+=['',', '.join(names)+':'+links[names[0]]]
         result[DIR/'stdlib'/(topic+'.md')]='\n'.join(lines)+'\n'
     index+=['','Workflows under `apodexis://guide/`:']
     for k,desc in GUIDES.items():
@@ -186,7 +220,7 @@ def generate(entries,registry):
     files=['spec/core','spec/index','spec/compact']+['stdlib/'+k for k in FAMILIES]+['guide/'+k for k in GUIDES]
     inc=['/* Generated by tools/sync_stdlib.py. Define APX_DOC and/or APX_PAGE before inclusion. */','#ifdef APX_DOC']
     for name,topic,sig,detail,example,alias in rows:
-        values=(name,'apodexis://stdlib/'+topic,sig,detail,example,alias)
+        values=(name,'apodexis://stdlib/'+topic,sig,detail,example,alias,links.get(name,''))
         inc.append('APX_DOC('+', '.join(json.dumps(v,ensure_ascii=False) for v in values)+')')
     inc+=['#endif','#ifdef APX_PAGE']+['APX_PAGE("apodexis://'+k+'", "resources/agent/'+k+'.md")' for k in files]+['#endif']
     result[ROOT/'compiler/apx_reference.inc']='\n'.join(inc)+'\n'

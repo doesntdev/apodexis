@@ -36,3 +36,5 @@ Examples:
 (json_decode_fields Row text)
 (json_pointer document "/items/0")
 ```
+
+json_pointer, json_pointer_get, json_pointer_exists: See apodexis://stdlib/text for str_starts_with, str_split.

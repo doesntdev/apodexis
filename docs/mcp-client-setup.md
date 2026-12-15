@@ -155,7 +155,11 @@ Two read-only `tools/call` examples (params only):
 ```
 
 Exact spelling includes operators. Find ranks a close spelling first, then
-words in names, aliases, topics and descriptions; ties retain registry order.
+distinct words in names, aliases, topics and descriptions; ties retain registry order.
+Include both action and operand: `read stdin`, `read file chunk`, `write bytes to
+stdout` or `write text to stdout`. Some details and topic pages link to a companion
+family (for example, JSON Pointer selection and string prefix tests). These links
+do not affect ranking or grant access to an effect.
 It is a local English keyword index, not an embedding service. Lookups accept
 1–64 UTF-8 bytes; queries 1–256; neither accepts blank text or NUL. The default
 limit is 4; set 1–8. An empty `matches` list is an ordinary miss. Each entry

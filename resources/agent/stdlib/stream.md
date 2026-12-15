@@ -13,3 +13,7 @@ Examples:
 ```text
 (stream_lines "" "abc" false) => (ok ["abc"])
 ```
+
+stream_lines: See apodexis://stdlib/text for str_normalize, str_split.
+
+stream_csv_records: See apodexis://stdlib/csv for csv_parse, csv_decode.

@@ -60,3 +60,7 @@ Examples:
 ```text
 (base64_decode "YQ==") => (ok [97])
 ```
+
+json_members: See apodexis://stdlib/text for str_starts_with, str_split.
+
+bytes_to_text: See apodexis://stdlib/stream for stream_lines, stream_csv_records.
