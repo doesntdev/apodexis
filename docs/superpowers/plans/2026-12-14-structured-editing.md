@@ -26,7 +26,7 @@ Keep 13 default tools, the existing 7 library tools, the 65,536-byte source limi
 
 **Files:** `compiler/apx_frontend.c`, `compiler/apx_frontend.h`, `compiler/apx_edit.c`, `compiler/apx_edit.h`, `tests/test_edit.c`, `Makefile`.
 
-**Interfaces:** `apx_edit_index(const char *, ApxEditIndex **, char **)`, `apx_edit_apply(ApxEditIndex *, const ApxChange *, size_t, char **, char **)`, exact spans and resolved references. Root `main` must remain callable.
+**Interfaces:** `apx_edit_index(const char *, ApxEditIndex **, char **)`, `apx_edit_apply(ApxEditIndex *, const ApxChange *, size_t, char **, char **, ApxEditIndex **)`, exact spans and resolved references. Root `main` must remain callable.
 
 - [ ] Exercise `assert(!strcmp(candidate,expected))` for constructor, type marker, definition and call rewrites; reject fragment escape and ambiguous edits. Run `make test-edit` before implementation.
 - [ ] Implement compiler snapshot ownership, symbol boundaries, read and impact paths, and original-coordinate edits. Run `make test-edit` to green and commit.

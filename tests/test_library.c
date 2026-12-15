@@ -90,12 +90,14 @@ static Server start(int alias, int enabled) {
     assert(fputs("{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}\n", s.in) >= 0);
     v = get(get(rpc(&s, "tools/list", "{}"), "result"), "tools");
     size_t tool_count = len(v);
-    assert(tool_count == (enabled ? 20u : 13u));
+    assert(tool_count == (enabled ? 26u : 13u));
     if (enabled) {
-        const char *names[] = {"apodexis_save",         "apodexis_search", "apodexis_inspect",
-                               "apodexis_invoke_saved", "apodexis_update", "apodexis_diff",
-                               "apodexis_rollback"};
-        for (int i = 0; i < 7; i++) {
+        const char *names[] = {"apodexis_save",         "apodexis_search",  "apodexis_inspect",
+                               "apodexis_invoke_saved", "apodexis_update",  "apodexis_diff",
+                               "apodexis_rollback",     "apodexis_symbols", "apodexis_read_symbol",
+                               "apodexis_edit",         "apodexis_impact",  "apodexis_preview",
+                               "apodexis_commit_edit"};
+        for (int i = 0; i < 13; i++) {
             V *t = apx_json_item(v, 13 + i);
             assert(equal(t, "name", names[i]) && get(t, "inputSchema") && get(t, "outputSchema"));
         }
@@ -173,7 +175,7 @@ static void lifecycle(void) {
     stop(&s);
     s = start(1, 1);
     V *v = call(&s, "capabilities", "{}");
-    assert(len(get(v, "mcp_tools")) == 20 && num(get(v, "library"), "max_versions") == 1024);
+    assert(len(get(v, "mcp_tools")) == 26 && num(get(v, "library"), "max_versions") == 1024);
     v = call(&s, "search", "{}");
     assert(OK(v) && !len(get(v, "tools")));
     char *source = readfile("examples/config_validator.apx"),
@@ -421,6 +423,8 @@ static void integrity(void) {
         assert(OK(v) && equal(v, "source", inc));
         v = invoke(&s, "inc", 1, "4");
         assert(equal(v, "error", "incompatible_version"));
+        v = call(&s, "symbols", "{\"name\":\"inc\",\"version\":1}");
+        assert(equal(v, "error", "incompatible_version"));
         v = call(
             &s, "rollback",
             "{\"name\":\"inc\",\"expected_version\":3,\"target_version\":1,\"mutation_id\":\"old\"}");
@@ -499,6 +503,123 @@ static void uncertain_commit(void) {
     puts("library: failed directory sync, uncertain replay and durable confirmation PASS");
 }
 
+static const char demo[] = "M tweak\nF step x:i64->i64\n  R (+ x 1)\nF main n:i64->i64\n  R (step n)\nX "
+                           "one\n  A (= (main 1) 2)\n";
+#define PIN "\"name\":\"tweak\",\"version\":1"
+#define BASE "\"name\":\"tweak\",\"expected_version\":1"
+static V *stage(Server *s, const char *ops) {
+    return call(s, "edit", "{" BASE ",\"changes\":[%s]}", ops);
+}
+static V *preview(Server *s, const char *id) {
+    return call(s, "preview", "{" BASE ",\"edit_id\":\"%s\"}", id);
+}
+static V *commit_edit(Server *s, const char *id, const char *key) {
+    return call(s, "commit_edit", "{" BASE ",\"edit_id\":\"%s\",\"mutation_id\":\"%s\"}", id, key);
+}
+static char *draft_id(V *v) {
+    if (!OK(v))
+        fprintf(stderr, "edit rejected %s\n", str(v, "error"));
+    assert(OK(v) && str(v, "edit_id"));
+    return strdup(str(v, "edit_id"));
+}
+static void editing(void) {
+    Server s = start(1, 0);
+    invalid(&s, "symbols", "{" PIN "}");
+    stop(&s);
+    s = start(1, 1);
+    char *p = proposal("tweak", "initial-edit", 0, demo);
+    V *v = call(&s, "save", "%s", p);
+    free(p);
+    expect_version(v, 1);
+    v = call(&s, "symbols", "{" PIN ",\"limit\":1}");
+    assert(OK(v) && len(get(v, "symbols")) == 1);
+    V *sym = apx_json_item(get(v, "symbols"), 0);
+    assert(equal(sym, "name", "step") && num(sym, "start_line") == 2);
+    char *cursor = strdup(str(v, "next_cursor"));
+    v = call(&s, "symbols", "{" PIN ",\"limit\":1,\"cursor\":\"%s\"}", cursor);
+    free(cursor);
+    assert(equal(apx_json_item(get(v, "symbols"), 0), "name", "main"));
+    v = call(&s, "read_symbol", "{" PIN ",\"symbol\":\"main\"}");
+    assert(equal(v, "source", "F main n:i64->i64\n  R (step n)\n"));
+    assert(!strcmp(apx_json_string(apx_json_item(get(get(v, "symbol"), "dependencies"), 0)), "step"));
+    v = call(&s, "impact", "{" PIN ",\"symbol\":\"step\"}");
+    assert(num(v, "entrypoint_affected") && len(get(v, "affected_tests")) == 1 &&
+           len(get(v, "affected_functions")) == 2);
+    invalid(&s, "edit", "{" BASE ",\"changes\":[]}");
+    invalid(&s, "edit",
+            "{" BASE ",\"changes\":[{\"op\":\"remove\",\"symbol\":\"step\",\"path\":\"bad\"}]}");
+    invalid(&s, "edit", "{" BASE ",\"changes\":[{\"op\":\"remove\",\"symbol\":\"step\\u0000\"}]}");
+    v = stage(&s, "{\"op\":\"remove\",\"symbol\":\"step\"}");
+    assert(equal(v, "error", "invalid_candidate") && get(v, "diagnostic"));
+    v = stage(
+        &s,
+        "{\"op\":\"replace\",\"symbol\":\"step\",\"source\":\"F step x:i64->i64\\n  R (+ x 2)\\n\"}");
+    char *bad = draft_id(v);
+    v = preview(&s, bad);
+    assert(equal(v, "error", "verification_failed") && equal(v, "failed_test", "one"));
+    v = commit_edit(&s, bad, "bad-edit");
+    assert(equal(v, "error", "preview_required"));
+    free(bad);
+    v = stage(&s, "{\"op\":\"remove\",\"symbol\":\"one\"}");
+    bad = draft_id(v);
+    v = preview(&s, bad);
+    assert(equal(v, "error", "tests_required"));
+    free(bad);
+    const char *ops =
+        "{\"op\":\"replace\",\"symbol\":\"step\",\"source\":\"F step x:i64->i64\\n  R (+ x 2)\\n\"},"
+        "{\"op\":\"replace\",\"symbol\":\"one\",\"source\":\"X one\\n  A (= (main 1) 3)\\n\"},"
+        "{\"op\":\"add\",\"symbol\":\"two\",\"source\":\"X two\\n  A (= (main 2) 4)\\n\"}";
+    v = stage(&s, ops);
+    char *id = draft_id(v);
+    assert(len(get(v, "affected_tests")) == 2);
+    v = commit_edit(&s, id, "edit-1");
+    assert(equal(v, "error", "preview_required"));
+    v = preview(&s, id);
+    assert(OK(v) && num(v, "test_count") == 2 && !num(v, "contract_changed") &&
+           strstr(str(v, "added"), "X two"));
+    char *hash = strdup(str(v, "candidate_hash"));
+    v = call(&s, "inspect", "{\"name\":\"tweak\"}");
+    assert(equal(v, "source", demo) && len(get(v, "history")) == 1);
+    Server peer = start(0, 1);
+    v = preview(&peer, id);
+    assert(equal(v, "error", "draft_not_found"));
+    v = stage(&peer, "{\"op\":\"rename\",\"symbol\":\"step\",\"new_name\":\"move\"}");
+    char *other = draft_id(v);
+    v = preview(&peer, other);
+    assert(OK(v) && strstr(str(v, "added"), "(move n)"));
+    v = commit_edit(&s, id, "edit-1");
+    expect_version(v, 2);
+    assert(equal(get(v, "tool"), "source_text_hash", hash));
+    free(hash);
+    v = commit_edit(&peer, other, "edit-peer");
+    assert(equal(v, "error", "version_conflict"));
+    v = commit_edit(&peer, other, "edit-1");
+    assert(equal(v, "error", "mutation_conflict"));
+    free(other);
+    stop(&peer);
+    stop(&s);
+    s = start(0, 1);
+    v = commit_edit(&s, id, "edit-1");
+    expect_version(v, 2);
+    free(id);
+    v = invoke(&s, "tweak", 1, "41");
+    assert(num(get(v, "execution"), "output") == 42);
+    v = invoke(&s, "tweak", 2, "41");
+    assert(num(get(v, "execution"), "output") == 43);
+    v = call(&s, "inspect", "{\"name\":\"tweak\"}");
+    assert(len(get(v, "history")) == 2 && strstr(str(v, "source"), "X two"));
+    v = call(&s, "edit",
+             "{\"name\":\"tweak\",\"expected_version\":2,\"changes\":[{\"op\":\"replace\",\"symbol\":"
+             "\"main\",\"source\":\"F main value:i64->i64\\n  R (step value)\\n\"}]}");
+    id = draft_id(v);
+    v = call(&s, "preview", "{\"name\":\"tweak\",\"expected_version\":2,\"edit_id\":\"%s\"}", id);
+    assert(OK(v) && num(v, "contract_changed"));
+    free(id);
+    stop(&s);
+    puts("structured editing: real discovery, impact, staged proof, atomic commit, stale and replay "
+         "PASS");
+}
+
 int main(void) {
     signal(SIGPIPE, SIG_IGN);
     assert(getcwd(root, sizeof root) && strlen(root) < 4000);
@@ -510,6 +631,7 @@ int main(void) {
     restrictions();
     integrity();
     wire_limits();
+    editing();
     if (getenv("APX_TEST_FSYNC_DRIVER"))
         uncertain_commit();
     apx_json_reset();

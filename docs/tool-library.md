@@ -2,8 +2,9 @@
 
 Save an Apodexis program with its tests, then use it in another MCP session
 without sending the source again. A saved tool is addressed by **library,
-name and version**. `tools/list` adds seven library operations, not a new MCP
-method for every saved program.
+name and version**. `tools/list` adds seven persistent library operations and six
+[structured editing operations](structured-editing.md), not a new MCP method
+for every saved program.
 
 ## Enable for one workspace
 

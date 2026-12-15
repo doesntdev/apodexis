@@ -346,7 +346,10 @@ To save tools across sessions, start `bin/apx-mcp --library /absolute/private/di
 with an existing, dedicated directory owned by the server user (mode `0700`).
 This adds `apodexis_save`, `apodexis_search`, `apodexis_inspect`,
 `apodexis_invoke_saved`, `apodexis_update`, `apodexis_diff` and
-`apodexis_rollback`. Verified source and tests persist, not native executables
+`apodexis_rollback`. The same server also offers [structured editing](docs/structured-editing.md):
+`apodexis_symbols`, `apodexis_read_symbol`, `apodexis_edit`, `apodexis_impact`,
+`apodexis_preview` and `apodexis_commit_edit`. Preview runs the tests without
+publishing. Verified source and tests persist, not native executables
 or grants. See the [save, restart and invoke example](docs/tool-library.md).
 
 `apodexis_run` requires inline `source`, JSON `input` and a `limits` object.

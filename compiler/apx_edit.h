@@ -32,5 +32,5 @@ void apx_edit_free(ApxEditIndex *idx);
 int apx_edit_find(const ApxEditIndex *idx, const char *name);
 void apx_edit_impact(const ApxEditIndex *idx, unsigned char *selected);
 const char *apx_edit_apply(const ApxEditIndex *idx, const ApxChange *changes, size_t n, char **candidate,
-                           char **diag);
+                           char **diag, ApxEditIndex **result);
 #endif

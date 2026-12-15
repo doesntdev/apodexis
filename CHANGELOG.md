@@ -4,6 +4,13 @@ Public source-release changes are recorded here.
 
 ## Unreleased
 
+### Structured editing of saved tools
+
+- With `--library`, inspect named declarations and dependencies, stage batches
+  of top-level edits, preview test and contract changes, and atomically commit
+  the verified candidate. No additional host grants or storage migration.
+  See [the editing guide](docs/structured-editing.md).
+
 ### Persistent authoring tool library
 
 - Opt in with `apx-mcp --library DIR` or `apodexis mcp --library DIR` to save,

@@ -304,7 +304,9 @@ static const char *compose(const ApxEditIndex *idx, const ApxChange *c, size_t n
     return !strcmp(idx->source, out) ? "no_change" : NULL;
 }
 const char *apx_edit_apply(const ApxEditIndex *idx, const ApxChange *changes, size_t n, char **candidate,
-                           char **diag) {
+                           char **diag, ApxEditIndex **result) {
+    if (result)
+        *result = NULL;
     *candidate = NULL;
     *diag = NULL;
     if (!n || n > APX_EDIT_CHANGES)
@@ -321,7 +323,10 @@ const char *apx_edit_apply(const ApxEditIndex *idx, const ApxChange *changes, si
     ApxEditIndex *checked = NULL;
     if (!error)
         error = apx_edit_index(out, &checked, diag);
-    apx_edit_free(checked);
+    if (result)
+        *result = checked;
+    else
+        apx_edit_free(checked);
     if (error)
         free(out);
     else

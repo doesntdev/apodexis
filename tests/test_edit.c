@@ -20,7 +20,7 @@ static const char expected[] = "M example\r\n; Item and grab should stay here\r\
                                "X kept\r\n  A (= (main 1) 1)\r\n  A (= \"grab Item\" \"grab Item\")";
 static void reject(ApxEditIndex *idx, ApxChange c, const char *reason) {
     char *out = NULL, *diag = NULL;
-    const char *error = apx_edit_apply(idx, &c, 1, &out, &diag);
+    const char *error = apx_edit_apply(idx, &c, 1, &out, &diag, NULL);
     assert(error && !strcmp(error, reason) && !out);
     free(diag);
 }
@@ -41,12 +41,12 @@ int main(void) {
     ApxChange rename[] = {{"rename", "grab", "fetch", NULL},
                           {"rename", "Item", "Row", NULL},
                           {"rename", "one", "kept", NULL}};
-    assert(!apx_edit_apply(idx, rename, 3, &out, &diag) && !strcmp(out, expected));
+    assert(!apx_edit_apply(idx, rename, 3, &out, &diag, NULL) && !strcmp(out, expected));
     free(out);
     ApxChange batch[] = {{"remove", "parse", NULL, NULL},
                          {"add", "two", NULL, "X two\n  A (= (main 2) 2)\n"},
                          {"replace", "grab", NULL, "F grab x:Item->i64\n  R x.grab"}};
-    assert(!apx_edit_apply(idx, batch, 3, &out, &diag));
+    assert(!apx_edit_apply(idx, batch, 3, &out, &diag, NULL));
     assert(strstr(out, "X two\n") && !strstr(out, "F parse") && strstr(out, "R x.grab\n\r\n; leave"));
     free(out);
     reject(idx, (ApxChange){"remove", "grab", NULL, NULL}, "invalid_candidate");
@@ -61,7 +61,7 @@ int main(void) {
     reject(idx, (ApxChange){"add", "newname", NULL, "X other\n  A true"}, "invalid_fragment");
     reject(idx, (ApxChange){"remove", "missing", NULL, NULL}, "symbol_not_found");
     ApxChange duplicate[] = {rename[0], rename[0]};
-    assert(!strcmp(apx_edit_apply(idx, duplicate, 2, &out, &diag), "symbol_conflict"));
+    assert(!strcmp(apx_edit_apply(idx, duplicate, 2, &out, &diag, NULL), "symbol_conflict"));
     apx_edit_free(idx);
     puts("edit graph: exact spans, typed references, transitive impact, batch isolation and rejection "
          "PASS");

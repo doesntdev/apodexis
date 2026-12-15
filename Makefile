@@ -5,8 +5,8 @@ BUILD := .build
 QBE_SOURCE := third_party/qbe
 QBE := $(BUILD)/tools/qbe
 FRONTEND := compiler/apx_frontend.c compiler/apx_qbe.c compiler/apx_metadata.c compiler/apx_hash.c compiler/apx_unicode.c
-DRIVER_HELPERS := compiler/apx_library.c compiler/apx_library_mcp.c compiler/apx_modules.c compiler/apx_host.c compiler/apx_http.c compiler/apx_pqc.c compiler/apx_serve.c
-HEADERS := compiler/apx_library.h compiler/apx_serve.h compiler/apx_pqc.h compiler/apx_frontend.h compiler/apx_qbe.h compiler/apx_hash.h compiler/apx_unicode.h runtime/apx_runtime.h
+DRIVER_HELPERS := compiler/apx_edit.c compiler/apx_library.c compiler/apx_library_mcp.c compiler/apx_modules.c compiler/apx_host.c compiler/apx_http.c compiler/apx_pqc.c compiler/apx_serve.c
+HEADERS := compiler/apx_edit.h compiler/apx_library.h compiler/apx_serve.h compiler/apx_pqc.h compiler/apx_frontend.h compiler/apx_qbe.h compiler/apx_hash.h compiler/apx_unicode.h runtime/apx_runtime.h
 
 .PHONY: all toolchain test test-support test-memory test-sanitize smoke check clean dist
 all: $(BUILD)/tools/apx-http toolchain $(BUILD)/apx_runtime.o $(BUILD)/apx_start.o bin/apodexis bin/apx-mcp
@@ -75,7 +75,7 @@ $(BUILD)/test-edit: tests/test_edit.c $(FRONTEND) $(HEADERS) compiler/apx_edit.c
 	$(CC) $(CFLAGS) -Icompiler tests/test_edit.c compiler/apx_edit.c $(FRONTEND) -o $@
 
 .PHONY: test-library
-test-library: all test-library-store $(BUILD)/test-library $(BUILD)/library-fsync-driver
+test-library: all test-edit test-library-store $(BUILD)/test-library $(BUILD)/library-fsync-driver
 	APX_TEST_FSYNC_DRIVER=$(BUILD)/library-fsync-driver $(BUILD)/test-library
 
 $(BUILD)/library-fsync-driver: tests/test_library_fsync.c compiler/apx_driver.c $(FRONTEND) $(DRIVER_HELPERS) $(HEADERS) compiler/apx_modules.h compiler/apx_host.h compiler/apx_http.h $(BUILD)/apx_json.o
@@ -205,6 +205,8 @@ $(BUILD)/test-reference-programs: tests/test_reference_programs.c $(BUILD)/apx_j
 # distribution-root lookup intact and exercise the alias as well as `mcp`.
 .PHONY: test-library-sanitize
 test-library-sanitize: all $(BUILD)/test-library
+	$(CC) $(CFLAGS) $(SAN_FLAGS) -Icompiler tests/test_edit.c compiler/apx_edit.c $(FRONTEND) -o $(BUILD)/test-edit-sanitized
+	ASAN_OPTIONS=detect_leaks=1:abort_on_error=1 UBSAN_OPTIONS=halt_on_error=1 $(BUILD)/test-edit-sanitized
 	$(CC) $(CFLAGS) $(SAN_FLAGS) -DAPX_LIBRARY_ONLY tests/test_library_store.c compiler/apx_library.c compiler/apx_hash.c runtime/apx_runtime.c -Wl,--wrap=renameat -o $(BUILD)/test-library-store-sanitized
 	ASAN_OPTIONS=detect_leaks=1:abort_on_error=1 UBSAN_OPTIONS=halt_on_error=1 $(BUILD)/test-library-store-sanitized
 	$(CC) $(CFLAGS) $(SAN_FLAGS) -DAPX_LIBRARY_ONLY -Icompiler compiler/apx_driver.c $(FRONTEND) $(DRIVER_HELPERS) runtime/apx_runtime.c -o $(BUILD)/apx-library-sanitized
@@ -357,7 +359,7 @@ endif
 	cp -R resources examples fixtures $(BUILD)/dist/$(DIST_NAME)/
 	cp docs/binary-distribution.md $(BUILD)/dist/$(DIST_NAME)/README.md
 	mkdir -p $(BUILD)/dist/$(DIST_NAME)/docs
-	cp docs/tool-library.md docs/http-client.md docs/post-quantum.md docs/compiled-artifacts.md docs/config-validator.md docs/tool-serving.md docs/repo-brief.md $(BUILD)/dist/$(DIST_NAME)/docs/
+	cp docs/structured-editing.md docs/tool-library.md docs/http-client.md docs/post-quantum.md docs/compiled-artifacts.md docs/config-validator.md docs/tool-serving.md docs/repo-brief.md $(BUILD)/dist/$(DIST_NAME)/docs/
 	cp LICENSE THIRD_PARTY_NOTICES.md $(BUILD)/dist/$(DIST_NAME)/
 	cp third_party/qbe/LICENSE $(BUILD)/dist/$(DIST_NAME)/QBE-LICENSE
 	cp third_party/qbe/LICENSE $(BUILD)/dist/$(DIST_NAME)/third_party/qbe/LICENSE
@@ -369,7 +371,7 @@ test-library-dist: dist $(BUILD)/test-library
 	@set -eu; tmp=$$(mktemp -d "$(abspath $(BUILD))/library-dist.XXXXXX"); \
 	trap 'rm -rf -- "$$tmp"' EXIT; \
 	tar -xzf $(BUILD)/$(DIST_NAME).tar.gz -C "$$tmp"; \
-	cd "$$tmp/$(DIST_NAME)"; test -s docs/tool-library.md; \
+	cd "$$tmp/$(DIST_NAME)"; test -s docs/tool-library.md; test -s docs/structured-editing.md; \
 	APX_TEST_ALIAS=bin/apx-mcp APX_TEST_DRIVER=bin/apodexis "$(abspath $(BUILD))/test-library"
 
 .PHONY: dist-http

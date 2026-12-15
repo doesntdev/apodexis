@@ -31,7 +31,7 @@ const char *apx_library_publish(int fd, const ApxLibrary *lib, const char *sourc
 /* Compiler metadata uses the current request arena. Native execution records
  * are caller-owned; the library has no access to host policies or images. */
 typedef struct {
-    ApxValue *contract, *pseudocode;
+    ApxValue *contract, *pseudocode, *failed_test;
     unsigned tests;
     char text_hash[80];
 } ApxLibraryFacts;
@@ -44,4 +44,5 @@ typedef struct {
 char *apx_library_call(int fd, const char *op, ApxValue *args, ApxValue *descriptor,
                        const ApxLibraryDriver *driver);
 char *apx_library_error(const char *kind);
+void apx_library_drop_edits(void);
 #endif

@@ -318,7 +318,8 @@ static const char *resource_uris[]={"apodexis://spec/language","apodexis://spec/
 static int library_fd = -1;
 static const char *const library_names[] = {
     "apodexis_save",   "apodexis_search", "apodexis_inspect", "apodexis_invoke_saved",
-    "apodexis_update", "apodexis_diff",   "apodexis_rollback"};
+    "apodexis_update", "apodexis_diff",   "apodexis_rollback", "apodexis_symbols",
+    "apodexis_read_symbol", "apodexis_edit", "apodexis_impact", "apodexis_preview", "apodexis_commit_edit"};
 static int library_tool(const char *name) {
     if (library_fd < 0 || !name)
         return 0;
@@ -522,6 +523,13 @@ static const char *prepare_saved(const char *source, ApxValue *saved, ApxLibrary
     verify = operation("verify", source, "null", defaults());
     ApxValue *verdict = apx_json_parse(verify, strlen(verify));
     ApxValue *tests = apx_json_get(apx_json_get(verdict, "test"), "tests");
+    for (size_t i = 0; i < apx_json_length(tests); ++i) {
+        ApxValue *test = apx_json_item(tests, i);
+        if (!same_field(test, "status", "ok")) {
+            facts->failed_test = test;
+            goto done;
+        }
+    }
     if (!same_field(verdict, "status", "ok") ||
         !same_field(verdict, "source_text_hash", facts->text_hash) || apx_json_kind(tests) != 5)
         goto done;
@@ -530,9 +538,6 @@ static const char *prepare_saved(const char *source, ApxValue *saved, ApxLibrary
         error = "tests_required";
         goto done;
     }
-    for (unsigned i = 0; i < facts->tests; i++)
-        if (!same_field(apx_json_item(tests, i), "status", "ok"))
-            goto done;
     if (saved && facts->tests != apx_json_integer(apx_json_get(saved, "test_count")))
         goto done;
     error = "build_failed";
@@ -742,6 +747,7 @@ static int launch_mcp(int argc, char **argv) {
         return 64;
     }
     int code = mcp();
+    apx_library_drop_edits();
     stored_free(saved_image);
     saved_image = NULL;
     close(library_fd);
