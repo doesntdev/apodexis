@@ -109,6 +109,10 @@ int apx_builtin_opcode(const char *name);
 /* Shared JSON ABI eligibility walk, also required by check-only json_decode. */
 void apx_check_json_type(ApxContext *ctx, ApxProgram *program,
                          ApxType *type, ApxSpan span);
+/* Private read-only frontend snapshot. Never allocate through a returned
+ * context: its error frame expired when parsing returned. */
+ApxContext *apx_tree_open(const char *source, int check, ApxProgram **out, char **diagnostic);
+void apx_tree_close(ApxContext *tree);
 void apx_metadata_render(ApxContext *context, ApxProgram *program,
                           char **explain_out, char **contract_out, char **pseudocode_out);
 #endif

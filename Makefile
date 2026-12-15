@@ -66,6 +66,14 @@ check:
 	$(CC) $(CFLAGS) -fsyntax-only runtime/apx_runtime.c
 	$(CC) $(CFLAGS) -DAPX_LIBRARY_ONLY -fsyntax-only runtime/apx_runtime.c
 
+.PHONY: test-edit
+test-edit: $(BUILD)/test-edit
+	$(BUILD)/test-edit
+
+$(BUILD)/test-edit: tests/test_edit.c $(FRONTEND) $(HEADERS) compiler/apx_edit.c compiler/apx_edit.h
+	mkdir -p $(BUILD)
+	$(CC) $(CFLAGS) -Icompiler tests/test_edit.c compiler/apx_edit.c $(FRONTEND) -o $@
+
 .PHONY: test-library
 test-library: all test-library-store $(BUILD)/test-library $(BUILD)/library-fsync-driver
 	APX_TEST_FSYNC_DRIVER=$(BUILD)/library-fsync-driver $(BUILD)/test-library

@@ -1310,6 +1310,25 @@ char *apx_format_source(const char *source, char **diagnostic_out) {
     context_free(ctx); free(ctx); return out;
 }
 
+void apx_tree_close(ApxContext *tree) {
+    if (tree) { context_free(tree); free(tree); }
+}
+ApxContext *apx_tree_open(const char *source, int check, ApxProgram **out, char **diagnostic) {
+    ApxContext *volatile ctx = calloc(1, sizeof *ctx);
+    *out = NULL;
+    *diagnostic = NULL;
+    if (!ctx) return NULL;
+    if (setjmp(ctx->escape)) {
+        *diagnostic = diagnostic_json(ctx);
+        apx_tree_close(ctx);
+        return NULL;
+    }
+    source_check(ctx, source);
+    ApxProgram *p = parse_program(ctx);
+    if (check) check_program(ctx, p);
+    *out = p;
+    return ctx;
+}
 int apx_describe_source(const char *source,char **explain_out,char **contract_out,
                         char **pseudocode_out,char **diagnostic_out){
     ApxContext *volatile ctx=calloc(1,sizeof *ctx);volatile int result=1;
