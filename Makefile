@@ -67,6 +67,12 @@ check:
 	$(CC) $(CFLAGS) -fsyntax-only runtime/apx_runtime.c
 	$(CC) $(CFLAGS) -DAPX_LIBRARY_ONLY -fsyntax-only runtime/apx_runtime.c
 
+# Optional cross-version acceptance; not part of the compiler/runtime dependency set.
+.PHONY: test-stdlib-mcp
+test-stdlib-mcp: all
+	python3 -B tools/sync_stdlib.py
+	python3 -B tests/test_stdlib_integration.py $(if $(PREVIOUS_MCP),--previous "$(PREVIOUS_MCP)",)
+
 .PHONY: test-stdlib
 test-stdlib: test-collections
 	@set -eu; for source in examples/stdlib/*.apx; do \
