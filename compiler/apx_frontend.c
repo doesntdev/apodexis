@@ -171,7 +171,7 @@ static void utf8_put(ApxBuffer *b, unsigned v) {
 
 typedef struct Token { char *text; ApxSpan span; struct Token *next; } Token;
 typedef struct Line { char *text; unsigned indent; ApxSpan span; struct Line *next; } Line;
-typedef struct { ApxContext *ctx; Line *line; ApxType *returns; unsigned *serial; } Parser;
+typedef struct { ApxContext *ctx; Line *line; ApxType *returns; unsigned *serial; unsigned extra; } Parser;
 static void syntax_depth(ApxContext *ctx, unsigned depth, ApxSpan span) {
     if (depth > APX_MAX_DEPTH) apx_fail(ctx, "P001", "parse", "nesting_limit_exceeded", span, "syntax nesting exceeds maximum depth 64");
 }
@@ -416,9 +416,9 @@ static Line *source_lines(ApxContext *ctx) {
     }
     (void)line_number; return head;
 }
-#include "apx_compact.inc"
-
 static ApxStmt *parse_block(Parser *p, unsigned indent);
+static ApxStmt *inline_leaf(Parser *, Line *, Token *, unsigned);
+#include "apx_compact.inc"
 /* Parse an inline leaf with the ordinary statement grammar. The isolated
  * parser cannot consume another physical line or begin a second block. */
 static ApxStmt *inline_leaf(Parser *p, Line *line, Token *first, unsigned indent) {
@@ -433,10 +433,15 @@ static ApxStmt *inline_leaf(Parser *p, Line *line, Token *first, unsigned indent
     return out;
 }
 static ApxStmt *parse_block(Parser *p, unsigned indent) {
-    ApxStmt *head = NULL, **tail = &head; syntax_depth(p->ctx, indent / 2, no_span);
+    ApxStmt *head = NULL, **tail = &head; syntax_depth(p->ctx, indent / 2 + p->extra, no_span);
     while (p->line && p->line->indent >= indent) {
-        Line *l = p->line; ApxStmt *s; Token *tokens,*target=NULL; unsigned depth = indent / 2 - 1;
+        Line *l = p->line; ApxStmt *s; Token *tokens,*target=NULL; unsigned depth = indent / 2 - 1 + p->extra;
         if (l->indent != indent) apx_fail(p->ctx, "P003", "parse", "bad_indentation", l->span, "unexpected block indentation");
+        if (!strncmp(l->text,"L? ",3)) {
+            p->line = l->next;
+            *tail = guarded_binding(p,l,indent,depth);
+            return head;
+        }
         if (!l->text[0] || !strchr("LSPR?WECAZ", l->text[0]) || l->text[1] != ' ')
             apx_fail(p->ctx, "P001", "parse", "unexpected_token", l->span,
                      !strncmp(l->text,"(push ",6) ? "unknown statement. Use P out value or S out (push out value)." :
@@ -496,7 +501,7 @@ static ApxProgram *parse_program(ApxContext *ctx) {
     ApxProgram *program = apx_alloc(ctx, sizeof *program); Parser p;
     ApxDecl **dt = &program->types; ApxFunction **ft = &program->functions, **tt = &program->tests;
     Token *tokens, *name; unsigned function_index = 0, test_index = 0, serial = 0;
-    p.returns = NULL; p.serial = &serial;
+    p.returns = NULL; p.serial = &serial; p.extra = 0;
     p.ctx = ctx; p.line = source_lines(ctx);
     if (!p.line) apx_fail(ctx, "P001", "parse", "empty_source", no_span, "source is empty");
     if (p.line->indent) apx_fail(ctx, "P003", "parse", "bad_indentation", p.line->span, "module must start at column zero");

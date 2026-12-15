@@ -83,3 +83,55 @@ static ApxStmt *projection(Parser *p, ApxStmt *dest, Token *tokens, unsigned dep
     dest->expr = unary(p,"finish",variable(p,out,dest->span),outer);
     return head;
 }
+
+/* The tail of the current lexical block becomes the success arm. Track the
+ * hidden nesting explicitly; source spans still reference the authored bytes. */
+static ApxField *payload(Parser *p, char *name, ApxSpan span) {
+    ApxField *f = apx_alloc(p->ctx,sizeof *f);
+    f->name = name; f->span = span;
+    return f;
+}
+static ApxStmt *guarded_binding(Parser *p, Line *line, unsigned indent, unsigned depth) {
+    ApxContext *ctx = p->ctx;
+    Token *tokens = lex(ctx,line->text+3,line->span.start+3);
+    Token *name = take(ctx,&tokens);
+    require_ident(ctx,name->text,name->span);
+    if (tokens && tokens->span.start == name->span.end)
+        apx_fail(ctx,"P001","parse","unexpected_token",name->span,"expected space before guarded value");
+    ApxExpr *value = parse_expr(ctx,&tokens,depth);
+    int option = tokens && !strcmp(tokens->text,"none");
+    if (option) tokens = tokens->next;
+    else if (tokens) {
+        expect(ctx,&tokens,"else");
+        if (!tokens) apx_fail(ctx,"P001","parse","unexpected_token",line->span,"expected fallback after else");
+    }
+    syntax_depth(ctx,depth+3,line->span);
+    ApxStmt *match = statement(p,'C',NULL,value,line->span);
+    ApxArm *yes = apx_alloc(ctx,sizeof *yes), *no = apx_alloc(ctx,sizeof *no);
+    match->arms = yes; yes->next = no;
+    yes->span = no->span = line->span;
+    yes->name = option ? "some" : "ok"; no->name = option ? "none" : "err";
+    yes->bindings = payload(p,name->text,name->span);
+    if (tokens) {
+        if (strcmp(tokens->text,"R") && strcmp(tokens->text,"Z"))
+            apx_fail(ctx,"P001","parse","unexpected_token",tokens->span,"guard fallback must return or trap");
+        no->body = inline_leaf(p,line,tokens,indent+4);
+    } else {
+        ApxExpr *fallback;
+        if (option) {
+            fallback = apx_alloc(ctx,sizeof *fallback);
+            fallback->kind = APX_CALL_EXPR; fallback->text = "none"; fallback->span = line->span;
+        } else {
+            char *reason = fresh_name(p);
+            no->bindings = payload(p,reason,line->span);
+            fallback = unary(p,"err",variable(p,reason,line->span),depth+2);
+        }
+        no->body = statement(p,'R',NULL,fallback,line->span);
+    }
+    if (!p->line || p->line->indent != indent)
+        apx_fail(ctx,"P001","parse","unexpected_token",line->span,"guard needs a following statement at the same indentation");
+    p->extra += 2;
+    yes->body = parse_block(p,indent);
+    p->extra -= 2;
+    return match;
+}

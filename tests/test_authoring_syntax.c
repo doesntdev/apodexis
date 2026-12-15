@@ -116,4 +116,19 @@ static void projection_tests(void){
     error("M m\nF main xs:[i64]->[i64]\n  R [E x xs ? 1 : x]\n","T101","type_mismatch");
     error("M m\nF main xs:[i64]->[i64]\n  R [E x xs : (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 x))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))]\n","P001","nesting_limit_exceeded");
 }
-int main(void){projection_tests();inline_tests();postfix_tests();push_tests();inference_tests();printf("native compact authoring steps 1-3: %u assertions PASS\n",assertions);return 0;}
+static void binding_tests(void){
+    equivalent("M read\nF main text:str->i64\n  L? n (parse_i64 text) else R 0\n  R (+ n 1)\n",
+               "M read\nF main text:str->i64\n  C (parse_i64 text)\n    ok n\n      R (+ n 1)\n    err\n      R 0\n");
+    equivalent("M pass\nF main s:str->result i64 str\n  L? n (parse_i64 s)\n  R (ok n)\n",
+               "M pass\nF main s:str->result i64 str\n  C (parse_i64 s)\n    ok n\n      R (ok n)\n    err apxTmp0\n      R (err apxTmp0)\n");
+    equivalent("M find\nF main xs:[i64]->i64\n  L? n (array_get xs 0) none R 7\n  R n\n",
+               "M find\nF main xs:[i64]->i64\n  C (array_get xs 0)\n    some n\n      R n\n    none\n      R 7\n");
+    equivalent("M find\nF main xs:[i64]->option i64\n  L? n (array_get xs 0) none\n  R (some n)\n",
+               "M find\nF main xs:[i64]->option i64\n  C (array_get xs 0)\n    some n\n      R (some n)\n    none\n      R (none)\n");
+    error("M m\nF main->i64\n  L? x 5 else R 0\n  R x\n","T101","type_mismatch");
+    error("M m\nF main->i64\n  L? x (parse_i64 \"5\") else S x 1\n  R x\n","P001","unexpected_token");
+    error("M m\nF main->i64\n  L? x (parse_i64 \"5\") else R x\n  R x\n","N101","unknown_symbol");
+    error("M m\nF main->i64\n  L? x (parse_i64 \"5\") else R 0\n","P001","unexpected_token");
+    error("M m\nF main->i64\n  L? x0 (parse_i64 \"0\") else R 1\n  L? x1 (parse_i64 \"0\") else R 1\n  L? x2 (parse_i64 \"0\") else R 1\n  L? x3 (parse_i64 \"0\") else R 1\n  L? x4 (parse_i64 \"0\") else R 1\n  L? x5 (parse_i64 \"0\") else R 1\n  L? x6 (parse_i64 \"0\") else R 1\n  L? x7 (parse_i64 \"0\") else R 1\n  L? x8 (parse_i64 \"0\") else R 1\n  L? x9 (parse_i64 \"0\") else R 1\n  L? x10 (parse_i64 \"0\") else R 1\n  L? x11 (parse_i64 \"0\") else R 1\n  L? x12 (parse_i64 \"0\") else R 1\n  L? x13 (parse_i64 \"0\") else R 1\n  L? x14 (parse_i64 \"0\") else R 1\n  L? x15 (parse_i64 \"0\") else R 1\n  L? x16 (parse_i64 \"0\") else R 1\n  L? x17 (parse_i64 \"0\") else R 1\n  L? x18 (parse_i64 \"0\") else R 1\n  L? x19 (parse_i64 \"0\") else R 1\n  L? x20 (parse_i64 \"0\") else R 1\n  L? x21 (parse_i64 \"0\") else R 1\n  L? x22 (parse_i64 \"0\") else R 1\n  L? x23 (parse_i64 \"0\") else R 1\n  L? x24 (parse_i64 \"0\") else R 1\n  L? x25 (parse_i64 \"0\") else R 1\n  L? x26 (parse_i64 \"0\") else R 1\n  L? x27 (parse_i64 \"0\") else R 1\n  L? x28 (parse_i64 \"0\") else R 1\n  L? x29 (parse_i64 \"0\") else R 1\n  L? x30 (parse_i64 \"0\") else R 1\n  L? x31 (parse_i64 \"0\") else R 1\n  L? x32 (parse_i64 \"0\") else R 1\n  R 2\n","P001","nesting_limit_exceeded");
+}
+int main(void){binding_tests();projection_tests();inline_tests();postfix_tests();push_tests();inference_tests();printf("native compact authoring steps 1-3: %u assertions PASS\n",assertions);return 0;}
