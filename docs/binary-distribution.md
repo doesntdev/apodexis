@@ -228,8 +228,11 @@ never a language or MCP operation. Host observations/effects are not determinist
 
 Apodexis is experimental, not a certified sandbox or the sole boundary for
 hostile production code. The compiler, runtime, broker, QBE, distribution and
-operating system are trusted. No WASM/WASI, GPU, database adapter or language event loop
-is provided. Follow the project's
+operating system are trusted. No WASM/WASI, GPU or language event loop
+is provided. See `docs/stdlib/README.md` for the data operations. Only the
+optional SQLite profile includes `bin/apodexis-sqlite`; its read-only queries
+require a v4 operator policy. The default authoring server has no such grants.
+Follow the project's
 [security policy](https://github.com/doesntdev/apodexis/security/policy) for
 sensitive findings; do not post private data or exploit details publicly.
 

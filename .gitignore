@@ -1,6 +1,7 @@
 # Native build and distribution outputs.
 /.build/
 /bin/apodexis
+/bin/apodexis-sqlite
 /bin/apx-mcp
 /third_party/qbe/*.o
 /third_party/qbe/*/*.o

@@ -1,0 +1,43 @@
+M stream_count
+
+T Request struct
+  path:str
+  offset:i64
+  bytes:i64
+
+T Cursor struct
+  request:Request
+  carry:str
+  lines:i64
+
+T Page struct
+  offset:i64
+  carry:str
+  lines:i64
+  done:bool
+
+F consume cursor:Cursor chunk:str->result Page str
+  L final (= (# chunk) 0)
+  C (stream_lines cursor.carry chunk final)
+    err why
+      R (err why)
+    ok batch
+      L count_lines (+ cursor.lines (- (# batch) 1))
+      R (ok (Page offset=(+ cursor.request.offset (# chunk)) carry=batch[0] lines=count_lines done=final))
+
+F main cursor:Cursor->result Page str
+  C (fs_read_chunk (json_encode cursor.request))
+    ok chunk
+      R (consume cursor chunk)
+    err why
+      R (err why)
+
+X split_lines
+  L req (Request path="data.txt" offset=6 bytes=32)
+  L start (Cursor request=req carry="first\r" lines=0)
+  A (= (consume start "\nnext\nlast") (ok (Page offset=16 carry="last" lines=2 done=false)))
+  L end (Cursor request=(with req offset=16) carry="last" lines=2)
+  A (= (consume end "") (ok (Page offset=16 carry="" lines=3 done=true)))
+
+X no_implicit_access
+  A (= (main (Cursor request=(Request path="data.txt" offset=0 bytes=32) carry="" lines=0)) (err "capability_denied"))

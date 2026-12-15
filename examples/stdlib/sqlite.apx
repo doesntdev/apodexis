@@ -1,0 +1,6 @@
+M sqlite_example
+F main request:str->result str str
+  R (sqlite_query request)
+
+X denied_by_default
+  A (= (main "{}") (err "capability_denied"))

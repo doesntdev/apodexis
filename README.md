@@ -54,20 +54,30 @@ than with established languages without a suitable comparison.
 | Native compilation | Source → C frontend → QBE IL → assembly → native ELF. No interpreter or JIT fallback. |
 | Language | Functions, structs, arrays, typed string-keyed maps, conditionals, loops, option/result values and matching, local builders, assertions and traps. |
 | Authoring | Checked `row.field` and `rows[index]` reads, inferred unambiguous locals, and `P` builder writeback. Arithmetic and ordinary calls remain prefix expressions. |
-| Pure libraries | Unicode-scalar string operations, strict numeric conversions, immutable maps, array updates, record-copy updates and typed JSON decoding. |
+| Pure libraries | Stable sorting, indexing, grouping, named filters, typed CSV/JSON, date and decimal operations, regex, bytes, SHA-256, archives, XML/YAML profiles and incremental framing. |
 | Modules | Explicit imports/exports, sibling-file CLI resolution and inline MCP bundles. |
 | Testing | `X` source tests; combined format/check/test verification; native conformance, regression and sandbox tests. |
 | Agent tooling | Local stdio MCP discovery, language resources, structured checking, guarded canonical repairs, execution, contracts and pseudocode. |
 | Compiled tools | Default authoring MCP: session-scoped sealed handles. Separate `apodexis serve --manifest`: named reviewed tools, generated typed schemas, fixed operator grants/limits, fresh calls and cancellation. No result memoization. |
-| Host capabilities | Policy-controlled files, environment, clock, entropy and native HTTP(S), including required hybrid-PQ HTTPS. Denied by default. |
+| Host capabilities | Policy-controlled files, environment, clock, entropy and native HTTP(S), including required hybrid-PQ HTTPS. CLI-only v4 profiles for bounded file reads or optional read-only SQLite. Denied by default. |
 | Application encryption | Optional ML-KEM-768/CMS authenticated encryption through named operator key grants; typed seal/open and operator-only key generation. |
 
 Important limits remain. There is no browser/WASM target, GPU backend, HTTP
-listener, database adapter, language-level event loop, package registry, LSP, general function
+listener, general-purpose SQL interface, language-level event loop, package registry, LSP, general function
 value or arbitrary host callback. General user-enum construction and
 direct option/result and enum JSON inputs are not implemented (tagged option/result
 map payloads are supported). The compiler's C API is not a
 promise of a packaged, stable application-embedding library.
+
+## Data processing
+
+The [standard library guide](docs/stdlib/README.md) links each family to its
+tested programs. To turn CSV text into an array of checked structs and filter
+it by a named function, see [typed sales](examples/stdlib/typed_csv.apx).
+The [indexed row diff](examples/stdlib/rowdiff_indexed.apx) detects duplicate
+keys without scanning every pair of rows. These operations work in saved tools
+without host permissions. Database queries and chunk reads are separate
+operator-granted effects, not new authoring MCP permissions.
 
 ## Initial setup
 

@@ -6,7 +6,7 @@ QBE_SOURCE := third_party/qbe
 QBE := $(BUILD)/tools/qbe
 FRONTEND := compiler/apx_frontend.c compiler/apx_qbe.c compiler/apx_metadata.c compiler/apx_hash.c compiler/apx_unicode.c
 DRIVER_HELPERS := compiler/apx_edit.c compiler/apx_library.c compiler/apx_library_mcp.c compiler/apx_modules.c compiler/apx_host.c compiler/apx_http.c compiler/apx_pqc.c compiler/apx_serve.c
-STDLIB := compiler/apx_chunks.inc $(wildcard runtime/stdlib/*.def runtime/stdlib/*.h runtime/stdlib/*.inc)
+STDLIB := compiler/apx_chunks.inc compiler/apx_hash.c compiler/apx_hash.h $(wildcard runtime/stdlib/*.def runtime/stdlib/*.h runtime/stdlib/*.inc)
 HEADERS := $(STDLIB) compiler/apx_stdlib.inc compiler/apx_edit.h compiler/apx_library.h compiler/apx_serve.h compiler/apx_pqc.h compiler/apx_frontend.h compiler/apx_qbe.h compiler/apx_hash.h compiler/apx_unicode.h runtime/apx_runtime.h
 
 .PHONY: all toolchain test test-support test-memory test-sanitize smoke check clean dist
@@ -49,6 +49,21 @@ bin/apodexis: compiler/apx_driver.c $(FRONTEND) $(DRIVER_HELPERS) compiler/apx_m
 bin/apx-mcp: bin/apodexis
 	cp bin/apodexis bin/apx-mcp
 
+# Optional trusted broker only. Guest programs and the default CLI stay libc-only.
+.PHONY: sqlite test-sqlite dist-sqlite test-data
+sqlite: all bin/apodexis-sqlite
+test-sqlite: sqlite
+	python3 -B tests/test_sqlite_profile.py
+dist-sqlite:
+	$(MAKE) DIST_PROFILE=sqlite dist
+test-data: test-stdlib-mcp
+	python3 -B tests/test_data_interop.py
+	python3 -B tests/test_streaming.py
+
+bin/apodexis-sqlite: compiler/apx_driver.c compiler/apx_sqlite.inc $(FRONTEND) $(DRIVER_HELPERS) compiler/apx_modules.h compiler/apx_host.h compiler/apx_http.h $(HEADERS) $(BUILD)/apx_json.o
+	mkdir -p bin
+	$(CC) $(CFLAGS) -DAPX_SQLITE -Icompiler compiler/apx_driver.c $(FRONTEND) $(DRIVER_HELPERS) $(BUILD)/apx_json.o -lsqlite3 -o $@
+
 $(BUILD)/test-support: tests/test_support.c compiler/apx_hash.c compiler/apx_hash.h $(BUILD)/apx_json.o
 	$(CC) $(CFLAGS) tests/test_support.c compiler/apx_hash.c $(BUILD)/apx_json.o -o $@
 
@@ -73,8 +88,13 @@ test-stdlib-mcp: all
 	python3 -B tools/sync_stdlib.py
 	python3 -B tests/test_stdlib_integration.py $(if $(PREVIOUS_MCP),--previous "$(PREVIOUS_MCP)",)
 
+$(BUILD)/test-stdlib-runtime: tests/test_stdlib_runtime.c runtime/apx_runtime.c runtime/apx_runtime.h $(STDLIB)
+	mkdir -p $(BUILD)
+	$(CC) $(CFLAGS) tests/test_stdlib_runtime.c -o $@
+
 .PHONY: test-stdlib
-test-stdlib: test-collections
+test-stdlib: test-collections $(BUILD)/test-stdlib-runtime
+	$(BUILD)/test-stdlib-runtime
 	@set -eu; for source in examples/stdlib/*.apx; do \
 	  case "$$source" in */collections.apx|*/rowdiff_indexed.apx) continue;; esac; \
 	  printf 'Testing %s\n' "$$source"; bin/apodexis test "$$source" --json; \
@@ -236,6 +256,8 @@ test-library-sanitize: all $(BUILD)/test-library
 	APX_TEST_ALIAS="$$tmp/apx-mcp" APX_TEST_DRIVER=$(BUILD)/apx-library-sanitized $(BUILD)/test-library
 
 test-sanitize: all test-library-sanitize
+	$(CC) $(CFLAGS) $(SAN_FLAGS) tests/test_stdlib_runtime.c -o $(BUILD)/test-stdlib-runtime-san
+	ASAN_OPTIONS=detect_leaks=1:abort_on_error=1 UBSAN_OPTIONS=halt_on_error=1 $(BUILD)/test-stdlib-runtime-san
 	$(CC) $(CFLAGS) -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -Icompiler tests/test_native_json.c $(FRONTEND) -o $(BUILD)/test-native-json-sanitized
 	ASAN_OPTIONS=detect_leaks=1:abort_on_error=1 UBSAN_OPTIONS=halt_on_error=1 $(BUILD)/test-native-json-sanitized
 	$(CC) $(CFLAGS) -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -Icompiler tests/test_native_calls.c $(FRONTEND) -o $(BUILD)/test-native-calls-sanitized
@@ -358,10 +380,17 @@ smoke: test
 # Relocatable native distribution: no C/Python/Rust source needed by consumers.
 DIST_PROFILE ?= plain
 DIST_NAME := apodexis-linux-amd64$(if $(filter tls,$(DIST_PROFILE)),-http,$(if $(filter pqc,$(DIST_PROFILE)),-pqc,))
+ifeq ($(DIST_PROFILE),sqlite)
+DIST_NAME := apodexis-linux-amd64-sqlite
+dist: sqlite
+endif
 dist: all
 	rm -rf $(BUILD)/dist/$(DIST_NAME)
 	mkdir -p $(BUILD)/dist/$(DIST_NAME)/bin $(BUILD)/dist/$(DIST_NAME)/.build/tools $(BUILD)/dist/$(DIST_NAME)/third_party/qbe
 	cp bin/apodexis bin/apx-mcp $(BUILD)/dist/$(DIST_NAME)/bin/
+ifeq ($(DIST_PROFILE),sqlite)
+	cp bin/apodexis-sqlite $(BUILD)/dist/$(DIST_NAME)/bin/
+endif
 	cp $(QBE) $(BUILD)/dist/$(DIST_NAME)/.build/tools/qbe
 	cp $(BUILD)/tools/apx-http $(BUILD)/dist/$(DIST_NAME)/.build/tools/apx-http
 ifneq ($(filter tls pqc,$(DIST_PROFILE)),)
@@ -446,5 +475,5 @@ dist-pqc: pqc http-tls third_party/OPENSSL-LICENSE third_party/openssl-pqc-prove
 
 clean:
 	rm -rf $(BUILD)
-	rm -f bin/apodexis bin/apx-mcp
+	rm -f bin/apodexis bin/apx-mcp bin/apodexis-sqlite
 	$(MAKE) -C $(QBE_SOURCE) clean

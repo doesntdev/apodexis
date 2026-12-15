@@ -441,7 +441,7 @@ cross-language qualification remain separate measurements.
   frames. Cancellation does not interrupt an in-flight worker. Use a finite
   client tool timeout around 130 seconds, separate from connection/startup
   timeouts; see [client setup](mcp-client-setup.md).
-- **Applications:** no WASM/WASI or GPU target, HTTP listener, database adapter,
+- **Applications:** no WASM/WASI or GPU target, HTTP listener, general SQL interface,
   event loop, general function values, package registry or arbitrary host
   callbacks. Response examples transform data rather than serving requests.
 

@@ -28,8 +28,8 @@ Local implementation and verification, including native tests, sanitizer checks,
 
 **Interfaces:** preserve `apx_builtin` / `apx_builtin3`, add a checked extension table and compiler-only argument roles.
 
-- [ ] Show an unsupported collection call with the previous binary, then exercise sorting, filtering, checked extrema, indexed/grouped records, fast map construction, aliasing and errors in native tests, including editor and import paths.
-- [ ] Run `make test-collections` with independent expected outputs before committing.
+- [x] Show an unsupported collection call with the previous binary, then exercise sorting, filtering, checked extrema, indexed/grouped records, fast map construction, aliasing and errors in native tests, including editor and import paths.
+- [x] Run `make test-collections` with independent expected outputs before committing.
 
 ### Task 2: Table, calendar, text, math, byte and format primitives
 
@@ -37,8 +37,8 @@ Local implementation and verification, including native tests, sanitizer checks,
 
 **Interfaces:** `static ApxValue *std_GROUP(int,ApxValue*,ApxValue*,ApxValue*)`, deterministic `APX_OP` registry. Operator-free paths.
 
-- [ ] Integrate one bounded module per family. Verify examples, boundary and refusal cases and repeated native invocation. Confirm real serialization and external interoperability for encodings/archives.
-- [ ] Run `make test-stdlib` and verify every advertised family and catalog entry.
+- [x] Integrate one bounded module per family. Verify examples, boundary and refusal cases and repeated native invocation. Confirm real serialization and external interoperability for encodings/archives.
+- [x] Run `make test-stdlib` and verify every advertised family and catalog entry.
 
 ### Task 3: Broker and delivery
 
@@ -46,5 +46,5 @@ Local implementation and verification, including native tests, sanitizer checks,
 
 **Interfaces:** operator-only SQLite profile, default-denied chunk and database effects, existing CLI/MCP plus additive resources.
 
-- [ ] Verify ordinary execution refuses both effects and explicitly authorized fixtures succeed. Verify a bounded incremental report across real chunks and operator-pinned SQLite operations.
-- [ ] Run clean `make all check test`, `make test-sanitize`, package and relocated `make test-library-dist`. Smoke actual Hermes and saved tools. Review and land on local main. Report blocked gates separately.
+- [x] Verify ordinary execution refuses both effects and explicitly authorized fixtures succeed. Verify a bounded incremental report across real chunks and operator-pinned SQLite operations.
+- [x] Run clean `make all check test`, `make test-sanitize`, package and relocated `make test-library-dist`. Smoke actual Hermes and saved tools. Review and land on local main. Report blocked gates separately.

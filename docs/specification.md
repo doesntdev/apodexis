@@ -66,9 +66,12 @@ host-file edits. Apply current repair objects unchanged with the exact
 ## Implemented boundaries
 
 The native target is Linux x86-64/glibc through C99 and QBE 1.3. There is no
-WASM/WASI or GPU backend, HTTP listener, database adapter, language event loop, general
+WASM/WASI or GPU backend, HTTP listener, language event loop, general
 function value, arbitrary host callback or package registry. Request/response
-examples construct data; they do not host websites.
+examples construct data; they do not host websites. Named `filter` predicates
+are statically bound, not general function values. See the [extended standard
+library](stdlib/README.md) for data operations and the CLI-only read-only
+SQLite profile.
 
 User-enum declarations and runtime encoding do not establish general custom-enum
 construction/execution support. Option/result values work within native functions

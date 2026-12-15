@@ -8968,6 +8968,726 @@
       "opcode": 71
     },
     {
+      "name": "csv_decode",
+      "category": "pure-library",
+      "summary": "(csv_decode Row text) -> result [Row] str; strict rectangular CSV, checked header mapping and scalar columns.",
+      "opcode": 72
+    },
+    {
+      "name": "csv_parse",
+      "category": "pure-library",
+      "summary": "(csv_parse text) -> result [[str]] str; strict rectangular CSV with RFC-style quoted fields",
+      "opcode": 80
+    },
+    {
+      "name": "csv_encode",
+      "category": "pure-library",
+      "summary": "(csv_encode rows) -> result str str; deterministic CSV encoding",
+      "opcode": 81
+    },
+    {
+      "name": "csv_select",
+      "category": "pure-library",
+      "summary": "(csv_select rows headers) -> result [[str]] str; select unique header columns",
+      "opcode": 82
+    },
+    {
+      "name": "date_parse",
+      "category": "pure-library",
+      "summary": "(date_parse text) -> result i64 str; Gregorian YYYY-MM-DD to days since 1970-01-01",
+      "opcode": 100
+    },
+    {
+      "name": "date_format",
+      "category": "pure-library",
+      "summary": "(date_format days) -> result str str; canonical YYYY-MM-DD",
+      "opcode": 101
+    },
+    {
+      "name": "date_add_days",
+      "category": "pure-library",
+      "summary": "(date_add_days days amount) -> result i64 str; checked day addition",
+      "opcode": 102
+    },
+    {
+      "name": "date_add_months",
+      "category": "pure-library",
+      "summary": "(date_add_months days amount) -> result i64 str; clamp to the last day of the target month",
+      "opcode": 103
+    },
+    {
+      "name": "date_diff_days",
+      "category": "pure-library",
+      "summary": "(date_diff_days left right) -> result i64 str; left minus right",
+      "opcode": 104
+    },
+    {
+      "name": "date_weekday",
+      "category": "pure-library",
+      "summary": "(date_weekday days) -> result i64 str; Monday=1 through Sunday=7",
+      "opcode": 105
+    },
+    {
+      "name": "date_is_leap_year",
+      "category": "pure-library",
+      "summary": "(date_is_leap_year year) -> result bool str; Gregorian year 1..9999",
+      "opcode": 106
+    },
+    {
+      "name": "timestamp_parse",
+      "category": "pure-library",
+      "summary": "(timestamp_parse text) -> result i64 str; ISO timestamp with explicit offset or Z to Unix seconds",
+      "opcode": 107
+    },
+    {
+      "name": "timestamp_format",
+      "category": "pure-library",
+      "summary": "(timestamp_format seconds) -> result str str; UTC with Z",
+      "opcode": 108
+    },
+    {
+      "name": "timestamp_date",
+      "category": "pure-library",
+      "summary": "(timestamp_date seconds) -> result i64 str; UTC day since epoch",
+      "opcode": 109
+    },
+    {
+      "name": "date_at_utc",
+      "category": "pure-library",
+      "summary": "(date_at_utc days) -> result i64 str; UTC midnight, Unix seconds",
+      "opcode": 110
+    },
+    {
+      "name": "timestamp_add_seconds",
+      "category": "pure-library",
+      "summary": "(timestamp_add_seconds seconds amount) -> result i64 str",
+      "opcode": 111
+    },
+    {
+      "name": "timestamp_diff_seconds",
+      "category": "pure-library",
+      "summary": "(timestamp_diff_seconds left right) -> result i64 str; left minus right",
+      "opcode": 112
+    },
+    {
+      "name": "timestamp_parse_offset",
+      "category": "pure-library",
+      "summary": "(timestamp_parse_offset text) -> result i64 str; explicit numeric ISO offset required",
+      "opcode": 113
+    },
+    {
+      "name": "duration_parse",
+      "category": "pure-library",
+      "summary": "(duration_parse text) -> result i64 str; ISO whole seconds",
+      "opcode": 114
+    },
+    {
+      "name": "duration_format",
+      "category": "pure-library",
+      "summary": "(duration_format seconds) -> result str str; signed ISO duration",
+      "opcode": 115
+    },
+    {
+      "name": "timestamp_add_duration",
+      "category": "pure-library",
+      "summary": "(timestamp_add_duration timestamp seconds) -> result i64 str",
+      "opcode": 116
+    },
+    {
+      "name": "date_month_length",
+      "category": "pure-library",
+      "summary": "(date_month_length year month) -> result i64 str; days in month",
+      "opcode": 117
+    },
+    {
+      "name": "timestamp_parts",
+      "category": "pure-library",
+      "summary": "(timestamp_parts seconds) -> result [i64] str; UTC year, month, day, hour, minute, second",
+      "opcode": 118
+    },
+    {
+      "name": "date_from_parts",
+      "category": "pure-library",
+      "summary": "(date_from_parts year month day) -> result i64 str; days since epoch",
+      "opcode": 119
+    },
+    {
+      "name": "regex_match",
+      "category": "pure-library",
+      "summary": "(regex_match pattern text) -> result bool str; deterministic regular subset, full-string match",
+      "opcode": 120
+    },
+    {
+      "name": "regex_search",
+      "category": "pure-library",
+      "summary": "(regex_search pattern text) -> result i64 str; byte offset of first match or -1",
+      "opcode": 121
+    },
+    {
+      "name": "str_format",
+      "category": "pure-library",
+      "summary": "(str_format template [str]) -> result str str; sequential {} placeholders, {{ and }} escapes",
+      "opcode": 122
+    },
+    {
+      "name": "str_normalize",
+      "category": "pure-library",
+      "summary": "(str_normalize text) -> str; ASCII lowercase and collapse/trim ASCII whitespace",
+      "opcode": 123
+    },
+    {
+      "name": "str_join",
+      "category": "pure-library",
+      "summary": "(str_join [str] separator) -> str",
+      "opcode": 124
+    },
+    {
+      "name": "str_starts_with",
+      "category": "pure-library",
+      "summary": "(str_starts_with text prefix) -> bool",
+      "opcode": 125
+    },
+    {
+      "name": "str_ends_with",
+      "category": "pure-library",
+      "summary": "(str_ends_with text suffix) -> bool",
+      "opcode": 126
+    },
+    {
+      "name": "str_contains",
+      "category": "pure-library",
+      "summary": "(str_contains text needle) -> bool; empty needle is present",
+      "opcode": 127
+    },
+    {
+      "name": "str_repeat",
+      "category": "pure-library",
+      "summary": "(str_repeat text count) -> str; count must be nonnegative",
+      "opcode": 128
+    },
+    {
+      "name": "str_pad_left",
+      "category": "pure-library",
+      "summary": "(str_pad_left text width) -> str; pads with ASCII spaces",
+      "opcode": 129
+    },
+    {
+      "name": "str_pad_right",
+      "category": "pure-library",
+      "summary": "(str_pad_right text width) -> str; pads with ASCII spaces",
+      "opcode": 130
+    },
+    {
+      "name": "str_reverse",
+      "category": "pure-library",
+      "summary": "(str_reverse text) -> str; reverses Unicode scalar values",
+      "opcode": 131
+    },
+    {
+      "name": "str_count",
+      "category": "pure-library",
+      "summary": "(str_count text) -> i64; Unicode scalar count",
+      "opcode": 132
+    },
+    {
+      "name": "str_replace_first",
+      "category": "pure-library",
+      "summary": "(str_replace_first text needle replacement) -> str; first non-overlapping byte match",
+      "opcode": 133
+    },
+    {
+      "name": "str_replace_all",
+      "category": "pure-library",
+      "summary": "(str_replace_all text needle replacement) -> str; all non-overlapping matches",
+      "opcode": 134
+    },
+    {
+      "name": "str_slug_ascii",
+      "category": "pure-library",
+      "summary": "(str_slug_ascii text) -> str; lowercase ASCII alphanumerics separated by single dashes",
+      "opcode": 135
+    },
+    {
+      "name": "str_is_ascii",
+      "category": "pure-library",
+      "summary": "(str_is_ascii text) -> bool",
+      "opcode": 136
+    },
+    {
+      "name": "str_hex_encode",
+      "category": "pure-library",
+      "summary": "(str_hex_encode text) -> str; lowercase hex of UTF-8 bytes",
+      "opcode": 137
+    },
+    {
+      "name": "str_hex_decode",
+      "category": "pure-library",
+      "summary": "(str_hex_decode hex) -> result str str; accepts either hex case",
+      "opcode": 138
+    },
+    {
+      "name": "decimal_add",
+      "category": "pure-library",
+      "summary": "(decimal_add left right scale) -> fixed-scale exact sum",
+      "opcode": 140
+    },
+    {
+      "name": "decimal_sub",
+      "category": "pure-library",
+      "summary": "(decimal_sub left right scale) -> fixed-scale exact difference",
+      "opcode": 141
+    },
+    {
+      "name": "decimal_mul",
+      "category": "pure-library",
+      "summary": "(decimal_mul left right scale) -> fixed-scale product",
+      "opcode": 142
+    },
+    {
+      "name": "decimal_div",
+      "category": "pure-library",
+      "summary": "(decimal_div numerator denominator scale) -> truncated quotient",
+      "opcode": 143
+    },
+    {
+      "name": "decimal_round",
+      "category": "pure-library",
+      "summary": "(decimal_round value scale mode) -> rounded fixed-scale decimal",
+      "opcode": 144
+    },
+    {
+      "name": "decimal_sqrt",
+      "category": "pure-library",
+      "summary": "(decimal_sqrt value scale mode) -> rounded nonnegative square root",
+      "opcode": 145
+    },
+    {
+      "name": "decimal_pow",
+      "category": "pure-library",
+      "summary": "(decimal_pow value exponent scale) -> fixed-scale integer power; exponent 0..18",
+      "opcode": 146
+    },
+    {
+      "name": "decimal_mean",
+      "category": "pure-library",
+      "summary": "(decimal_mean values scale mode) -> rounded arithmetic mean",
+      "opcode": 147
+    },
+    {
+      "name": "decimal_variance",
+      "category": "pure-library",
+      "summary": "(decimal_variance values scale mode) -> population variance",
+      "opcode": 148
+    },
+    {
+      "name": "decimal_stddev",
+      "category": "pure-library",
+      "summary": "(decimal_stddev values scale mode) -> population standard deviation",
+      "opcode": 149
+    },
+    {
+      "name": "decimal_median",
+      "category": "pure-library",
+      "summary": "(decimal_median values scale) -> median",
+      "opcode": 150
+    },
+    {
+      "name": "decimal_range",
+      "category": "pure-library",
+      "summary": "(decimal_range values scale) -> max minus min",
+      "opcode": 151
+    },
+    {
+      "name": "decimal_compare",
+      "category": "pure-library",
+      "summary": "(decimal_compare left right) -> -1, 0, or 1",
+      "opcode": 152
+    },
+    {
+      "name": "decimal_abs",
+      "category": "pure-library",
+      "summary": "(decimal_abs value scale) -> absolute value",
+      "opcode": 153
+    },
+    {
+      "name": "decimal_negate",
+      "category": "pure-library",
+      "summary": "(decimal_negate value scale) -> negated value",
+      "opcode": 154
+    },
+    {
+      "name": "decimal_quantize",
+      "category": "pure-library",
+      "summary": "(decimal_quantize value scale mode) -> fixed-scale decimal",
+      "opcode": 155
+    },
+    {
+      "name": "decimal_percent",
+      "category": "pure-library",
+      "summary": "(decimal_percent value percent scale) -> value times percent / 100",
+      "opcode": 156
+    },
+    {
+      "name": "decimal_clamp",
+      "category": "pure-library",
+      "summary": "(decimal_clamp value lower upper) -> value bounded inclusively",
+      "opcode": 157
+    },
+    {
+      "name": "decimal_reciprocal",
+      "category": "pure-library",
+      "summary": "(decimal_reciprocal value scale mode) -> 1 / value",
+      "opcode": 158
+    },
+    {
+      "name": "decimal_square",
+      "category": "pure-library",
+      "summary": "(decimal_square value scale) -> fixed-scale square",
+      "opcode": 159
+    },
+    {
+      "name": "decimal_cube",
+      "category": "pure-library",
+      "summary": "(decimal_cube value scale) -> fixed-scale cube",
+      "opcode": 160
+    },
+    {
+      "name": "decimal_total",
+      "category": "pure-library",
+      "summary": "(decimal_total values scale) -> fixed-scale total",
+      "opcode": 161
+    },
+    {
+      "name": "decimal_mean_abs_deviation",
+      "category": "pure-library",
+      "summary": "(decimal_mean_abs_deviation values scale mode) -> mean absolute deviation from mean",
+      "opcode": 162
+    },
+    {
+      "name": "decimal_sample_variance",
+      "category": "pure-library",
+      "summary": "(decimal_sample_variance values scale mode) -> unbiased sample variance",
+      "opcode": 163
+    },
+    {
+      "name": "decimal_quantize_mode",
+      "category": "pure-library",
+      "summary": "(decimal_quantize_mode value scale mode) -> fixed-scale decimal using explicit rounding",
+      "opcode": 164
+    },
+    {
+      "name": "decimal_sign",
+      "category": "pure-library",
+      "summary": "(decimal_sign value) -> -1, 0, or 1",
+      "opcode": 165
+    },
+    {
+      "name": "decimal_is_zero",
+      "category": "pure-library",
+      "summary": "(decimal_is_zero value scale) -> exact zero predicate",
+      "opcode": 166
+    },
+    {
+      "name": "decimal_sum",
+      "category": "pure-library",
+      "summary": "(decimal_sum values scale) -> fixed-scale total alias",
+      "opcode": 167
+    },
+    {
+      "name": "decimal_is_negative",
+      "category": "pure-library",
+      "summary": "(decimal_is_negative value) -> sign predicate",
+      "opcode": 168
+    },
+    {
+      "name": "decimal_hypot",
+      "category": "pure-library",
+      "summary": "(decimal_hypot x y scale) -> sqrt(x*x + y*y)",
+      "opcode": 169
+    },
+    {
+      "name": "bytes_check",
+      "category": "pure-library",
+      "summary": "(bytes_check bytes) -> result [i64] str; validate every byte is in 0..255",
+      "opcode": 170
+    },
+    {
+      "name": "bytes_length",
+      "category": "pure-library",
+      "summary": "(bytes_length bytes) -> result i64 str; checked byte count",
+      "opcode": 171
+    },
+    {
+      "name": "bytes_concat",
+      "category": "pure-library",
+      "summary": "(bytes_concat left right) -> result [i64] str; concatenate bytes",
+      "opcode": 172
+    },
+    {
+      "name": "bytes_slice",
+      "category": "pure-library",
+      "summary": "(bytes_slice bytes start count) -> result [i64] str; checked zero-based slice",
+      "opcode": 173
+    },
+    {
+      "name": "text_to_bytes",
+      "category": "pure-library",
+      "summary": "(text_to_bytes text) -> [i64]; UTF-8 encode text",
+      "opcode": 174
+    },
+    {
+      "name": "bytes_to_text",
+      "category": "pure-library",
+      "summary": "(bytes_to_text bytes) -> result str str; require valid UTF-8",
+      "opcode": 175
+    },
+    {
+      "name": "base64_encode",
+      "category": "pure-library",
+      "summary": "(base64_encode bytes) -> result str str; canonical padded RFC 4648 standard alphabet",
+      "opcode": 176
+    },
+    {
+      "name": "base64_decode",
+      "category": "pure-library",
+      "summary": "(base64_decode text) -> result [i64] str; require canonical padded RFC 4648 spelling",
+      "opcode": 177
+    },
+    {
+      "name": "hex_encode",
+      "category": "pure-library",
+      "summary": "(hex_encode bytes) -> result str str; lowercase hexadecimal",
+      "opcode": 178
+    },
+    {
+      "name": "hex_decode",
+      "category": "pure-library",
+      "summary": "(hex_decode text) -> result [i64] str; require even-length lowercase hexadecimal",
+      "opcode": 179
+    },
+    {
+      "name": "sha256",
+      "category": "pure-library",
+      "summary": "(sha256 bytes) -> str; lowercase SHA-256 digest of raw bytes",
+      "opcode": 180
+    },
+    {
+      "name": "sha256_text",
+      "category": "pure-library",
+      "summary": "(sha256_text text) -> str; lowercase SHA-256 digest of UTF-8 bytes",
+      "opcode": 181
+    },
+    {
+      "name": "sha256_join",
+      "category": "pure-library",
+      "summary": "(sha256_join left right) -> str; digest of raw left bytes followed by raw right bytes",
+      "opcode": 182
+    },
+    {
+      "name": "bytes_equal",
+      "category": "pure-library",
+      "summary": "(bytes_equal left right) -> result bool str; bytewise equality",
+      "opcode": 183
+    },
+    {
+      "name": "bytes_compare",
+      "category": "pure-library",
+      "summary": "(bytes_compare left right) -> result i64 str; unsigned lexicographic order -1/0/1",
+      "opcode": 184
+    },
+    {
+      "name": "bytes_find",
+      "category": "pure-library",
+      "summary": "(bytes_find bytes needle) -> result i64 str; first offset or -1",
+      "opcode": 185
+    },
+    {
+      "name": "bytes_reverse",
+      "category": "pure-library",
+      "summary": "(bytes_reverse bytes) -> result [i64] str; reverse byte order",
+      "opcode": 186
+    },
+    {
+      "name": "bytes_repeat",
+      "category": "pure-library",
+      "summary": "(bytes_repeat bytes count) -> result [i64] str; repeat zero or more times",
+      "opcode": 187
+    },
+    {
+      "name": "bytes_xor",
+      "category": "pure-library",
+      "summary": "(bytes_xor left right) -> result [i64] str; XOR equal-length byte arrays",
+      "opcode": 188
+    },
+    {
+      "name": "bytes_pad",
+      "category": "pure-library",
+      "summary": "(bytes_pad bytes target pad_byte) -> result [i64] str; right-pad without truncation",
+      "opcode": 189
+    },
+    {
+      "name": "xml_decode",
+      "category": "pure-library",
+      "summary": "(xml_decode text) -> result str str; bounded XML tree encoded as compact JSON",
+      "opcode": 190
+    },
+    {
+      "name": "yaml_decode",
+      "category": "pure-library",
+      "summary": "(yaml_decode text) -> result str str; bounded flat YAML mapping encoded as compact JSON",
+      "opcode": 191
+    },
+    {
+      "name": "xml_escape",
+      "category": "pure-library",
+      "summary": "(xml_escape text) -> str; XML text and attribute escaping",
+      "opcode": 192
+    },
+    {
+      "name": "xml_unescape",
+      "category": "pure-library",
+      "summary": "(xml_unescape text) -> result str str; decode five predefined XML entities",
+      "opcode": 193
+    },
+    {
+      "name": "json_pointer",
+      "category": "pure-library",
+      "summary": "(json_pointer document pointer) -> result str str; RFC 6901 query returning compact JSON",
+      "opcode": 194
+    },
+    {
+      "name": "yaml_quote",
+      "category": "pure-library",
+      "summary": "(yaml_quote text) -> str; quote text as a YAML string scalar",
+      "opcode": 195
+    },
+    {
+      "name": "xml_valid",
+      "category": "pure-library",
+      "summary": "(xml_valid text) -> bool; XML subset validity check",
+      "opcode": 196
+    },
+    {
+      "name": "yaml_valid",
+      "category": "pure-library",
+      "summary": "(yaml_valid text) -> bool; supported YAML subset validity check",
+      "opcode": 197
+    },
+    {
+      "name": "json_pointer_exists",
+      "category": "pure-library",
+      "summary": "(json_pointer_exists document pointer) -> bool; true iff selection succeeds",
+      "opcode": 198
+    },
+    {
+      "name": "xml_text_decode",
+      "category": "pure-library",
+      "summary": "(xml_text_decode text) -> result str str; predefined XML entity decoding",
+      "opcode": 199
+    },
+    {
+      "name": "xml_name",
+      "category": "pure-library",
+      "summary": "(xml_name text) -> result str str; validate and return an XML name token",
+      "opcode": 200
+    },
+    {
+      "name": "yaml_parse",
+      "category": "pure-library",
+      "summary": "(yaml_parse text) -> result str str; parse supported flat YAML mapping",
+      "opcode": 201
+    },
+    {
+      "name": "xml_attribute_escape",
+      "category": "pure-library",
+      "summary": "(xml_attribute_escape text) -> str; escape XML attribute text",
+      "opcode": 202
+    },
+    {
+      "name": "xml_entity_decode",
+      "category": "pure-library",
+      "summary": "(xml_entity_decode text) -> result str str; decode predefined entities only",
+      "opcode": 203
+    },
+    {
+      "name": "json_pointer_get",
+      "category": "pure-library",
+      "summary": "(json_pointer_get document pointer) -> result str str; RFC 6901 query",
+      "opcode": 204
+    },
+    {
+      "name": "utf8_valid",
+      "category": "pure-library",
+      "summary": "(utf8_valid text) -> bool; validate UTF-8 bytes",
+      "opcode": 205
+    },
+    {
+      "name": "format_bytes",
+      "category": "pure-library",
+      "summary": "(format_bytes text) -> i64; UTF-8 byte length",
+      "opcode": 206
+    },
+    {
+      "name": "format_input_fits",
+      "category": "pure-library",
+      "summary": "(format_input_fits text) -> bool; check parser byte limit",
+      "opcode": 207
+    },
+    {
+      "name": "yaml_text_escape",
+      "category": "pure-library",
+      "summary": "(yaml_text_escape text) -> str; quote text as a YAML string scalar",
+      "opcode": 208
+    },
+    {
+      "name": "yaml_decode_compact",
+      "category": "pure-library",
+      "summary": "(yaml_decode_compact text) -> result str str; supported flat YAML mapping to JSON",
+      "opcode": 209
+    },
+    {
+      "name": "archive_gzip_encode",
+      "category": "pure-library",
+      "summary": "(archive_gzip_encode bytes) -> result [i64] str; one gzip member",
+      "opcode": 210
+    },
+    {
+      "name": "archive_gzip_decode",
+      "category": "pure-library",
+      "summary": "(archive_gzip_decode bytes) -> result [i64] str; validate gzip header, DEFLATE, CRC32 and ISIZE",
+      "opcode": 211
+    },
+    {
+      "name": "archive_zip_create",
+      "category": "pure-library",
+      "summary": "(archive_zip_create bytes name) -> result [i64] str; one named file",
+      "opcode": 212
+    },
+    {
+      "name": "archive_zip_list",
+      "category": "pure-library",
+      "summary": "(archive_zip_list bytes) -> result [str] str; safe archive entry names",
+      "opcode": 213
+    },
+    {
+      "name": "archive_zip_get",
+      "category": "pure-library",
+      "summary": "(archive_zip_get bytes name) -> result [i64] str; read a stored or DEFLATE entry in memory",
+      "opcode": 214
+    },
+    {
+      "name": "stream_lines",
+      "category": "pure-library",
+      "summary": "(stream_lines carry chunk final) -> result [str] str; incremental UTF-8 LF/CRLF framing, result array is [carry, complete lines]",
+      "opcode": 230
+    },
+    {
+      "name": "stream_csv_records",
+      "category": "pure-library",
+      "summary": "(stream_csv_records carry chunk final) -> result [str] str; quote-aware CSV record framing preserving raw record text",
+      "opcode": 231
+    },
+    {
       "name": "sqlite_query",
       "category": "host-effect",
       "summary": "(sqlite_query request) -> result str str; optional SQLite CLI, v4 named statement grant only. No SQL or database paths from the caller.",

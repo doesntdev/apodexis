@@ -319,6 +319,150 @@ Memory, output, depth and fuel exhaustion are terminal even for result-returning
 ### Table
 
 - `table_decode`: (table_decode Row rows) -> result [Row] str; header plus [[str]] cells. Flat struct, exact names, checked scalar parsing.
+- `csv_decode`: (csv_decode Row text) -> result [Row] str; strict rectangular CSV, checked header mapping and scalar columns.
+
+### Csv
+
+- `csv_parse`: (csv_parse text) -> result [[str]] str; strict rectangular CSV with RFC-style quoted fields
+- `csv_encode`: (csv_encode rows) -> result str str; deterministic CSV encoding
+- `csv_select`: (csv_select rows headers) -> result [[str]] str; select unique header columns
+
+### Dates
+
+- `date_parse`: (date_parse text) -> result i64 str; Gregorian YYYY-MM-DD to days since 1970-01-01
+- `date_format`: (date_format days) -> result str str; canonical YYYY-MM-DD
+- `date_add_days`: (date_add_days days amount) -> result i64 str; checked day addition
+- `date_add_months`: (date_add_months days amount) -> result i64 str; clamp to the last day of the target month
+- `date_diff_days`: (date_diff_days left right) -> result i64 str; left minus right
+- `date_weekday`: (date_weekday days) -> result i64 str; Monday=1 through Sunday=7
+- `date_is_leap_year`: (date_is_leap_year year) -> result bool str; Gregorian year 1..9999
+- `timestamp_parse`: (timestamp_parse text) -> result i64 str; ISO timestamp with explicit offset or Z to Unix seconds
+- `timestamp_format`: (timestamp_format seconds) -> result str str; UTC with Z
+- `timestamp_date`: (timestamp_date seconds) -> result i64 str; UTC day since epoch
+- `date_at_utc`: (date_at_utc days) -> result i64 str; UTC midnight, Unix seconds
+- `timestamp_add_seconds`: (timestamp_add_seconds seconds amount) -> result i64 str
+- `timestamp_diff_seconds`: (timestamp_diff_seconds left right) -> result i64 str; left minus right
+- `timestamp_parse_offset`: (timestamp_parse_offset text) -> result i64 str; explicit numeric ISO offset required
+- `duration_parse`: (duration_parse text) -> result i64 str; ISO whole seconds
+- `duration_format`: (duration_format seconds) -> result str str; signed ISO duration
+- `timestamp_add_duration`: (timestamp_add_duration timestamp seconds) -> result i64 str
+- `date_month_length`: (date_month_length year month) -> result i64 str; days in month
+- `timestamp_parts`: (timestamp_parts seconds) -> result [i64] str; UTC year, month, day, hour, minute, second
+- `date_from_parts`: (date_from_parts year month day) -> result i64 str; days since epoch
+
+### Text
+
+- `regex_match`: (regex_match pattern text) -> result bool str; deterministic regular subset, full-string match
+- `regex_search`: (regex_search pattern text) -> result i64 str; byte offset of first match or -1
+- `str_format`: (str_format template [str]) -> result str str; sequential {} placeholders, {{ and }} escapes
+- `str_normalize`: (str_normalize text) -> str; ASCII lowercase and collapse/trim ASCII whitespace
+- `str_join`: (str_join [str] separator) -> str
+- `str_starts_with`: (str_starts_with text prefix) -> bool
+- `str_ends_with`: (str_ends_with text suffix) -> bool
+- `str_contains`: (str_contains text needle) -> bool; empty needle is present
+- `str_repeat`: (str_repeat text count) -> str; count must be nonnegative
+- `str_pad_left`: (str_pad_left text width) -> str; pads with ASCII spaces
+- `str_pad_right`: (str_pad_right text width) -> str; pads with ASCII spaces
+- `str_reverse`: (str_reverse text) -> str; reverses Unicode scalar values
+- `str_count`: (str_count text) -> i64; Unicode scalar count
+- `str_replace_first`: (str_replace_first text needle replacement) -> str; first non-overlapping byte match
+- `str_replace_all`: (str_replace_all text needle replacement) -> str; all non-overlapping matches
+- `str_slug_ascii`: (str_slug_ascii text) -> str; lowercase ASCII alphanumerics separated by single dashes
+- `str_is_ascii`: (str_is_ascii text) -> bool
+- `str_hex_encode`: (str_hex_encode text) -> str; lowercase hex of UTF-8 bytes
+- `str_hex_decode`: (str_hex_decode hex) -> result str str; accepts either hex case
+
+### Math
+
+- `decimal_add`: (decimal_add left right scale) -> fixed-scale exact sum
+- `decimal_sub`: (decimal_sub left right scale) -> fixed-scale exact difference
+- `decimal_mul`: (decimal_mul left right scale) -> fixed-scale product
+- `decimal_div`: (decimal_div numerator denominator scale) -> truncated quotient
+- `decimal_round`: (decimal_round value scale mode) -> rounded fixed-scale decimal
+- `decimal_sqrt`: (decimal_sqrt value scale mode) -> rounded nonnegative square root
+- `decimal_pow`: (decimal_pow value exponent scale) -> fixed-scale integer power; exponent 0..18
+- `decimal_mean`: (decimal_mean values scale mode) -> rounded arithmetic mean
+- `decimal_variance`: (decimal_variance values scale mode) -> population variance
+- `decimal_stddev`: (decimal_stddev values scale mode) -> population standard deviation
+- `decimal_median`: (decimal_median values scale) -> median
+- `decimal_range`: (decimal_range values scale) -> max minus min
+- `decimal_compare`: (decimal_compare left right) -> -1, 0, or 1
+- `decimal_abs`: (decimal_abs value scale) -> absolute value
+- `decimal_negate`: (decimal_negate value scale) -> negated value
+- `decimal_quantize`: (decimal_quantize value scale mode) -> fixed-scale decimal
+- `decimal_percent`: (decimal_percent value percent scale) -> value times percent / 100
+- `decimal_clamp`: (decimal_clamp value lower upper) -> value bounded inclusively
+- `decimal_reciprocal`: (decimal_reciprocal value scale mode) -> 1 / value
+- `decimal_square`: (decimal_square value scale) -> fixed-scale square
+- `decimal_cube`: (decimal_cube value scale) -> fixed-scale cube
+- `decimal_total`: (decimal_total values scale) -> fixed-scale total
+- `decimal_mean_abs_deviation`: (decimal_mean_abs_deviation values scale mode) -> mean absolute deviation from mean
+- `decimal_sample_variance`: (decimal_sample_variance values scale mode) -> unbiased sample variance
+- `decimal_quantize_mode`: (decimal_quantize_mode value scale mode) -> fixed-scale decimal using explicit rounding
+- `decimal_sign`: (decimal_sign value) -> -1, 0, or 1
+- `decimal_is_zero`: (decimal_is_zero value scale) -> exact zero predicate
+- `decimal_sum`: (decimal_sum values scale) -> fixed-scale total alias
+- `decimal_is_negative`: (decimal_is_negative value) -> sign predicate
+- `decimal_hypot`: (decimal_hypot x y scale) -> sqrt(x*x + y*y)
+
+### Binary
+
+- `bytes_check`: (bytes_check bytes) -> result [i64] str; validate every byte is in 0..255
+- `bytes_length`: (bytes_length bytes) -> result i64 str; checked byte count
+- `bytes_concat`: (bytes_concat left right) -> result [i64] str; concatenate bytes
+- `bytes_slice`: (bytes_slice bytes start count) -> result [i64] str; checked zero-based slice
+- `text_to_bytes`: (text_to_bytes text) -> [i64]; UTF-8 encode text
+- `bytes_to_text`: (bytes_to_text bytes) -> result str str; require valid UTF-8
+- `base64_encode`: (base64_encode bytes) -> result str str; canonical padded RFC 4648 standard alphabet
+- `base64_decode`: (base64_decode text) -> result [i64] str; require canonical padded RFC 4648 spelling
+- `hex_encode`: (hex_encode bytes) -> result str str; lowercase hexadecimal
+- `hex_decode`: (hex_decode text) -> result [i64] str; require even-length lowercase hexadecimal
+- `sha256`: (sha256 bytes) -> str; lowercase SHA-256 digest of raw bytes
+- `sha256_text`: (sha256_text text) -> str; lowercase SHA-256 digest of UTF-8 bytes
+- `sha256_join`: (sha256_join left right) -> str; digest of raw left bytes followed by raw right bytes
+- `bytes_equal`: (bytes_equal left right) -> result bool str; bytewise equality
+- `bytes_compare`: (bytes_compare left right) -> result i64 str; unsigned lexicographic order -1/0/1
+- `bytes_find`: (bytes_find bytes needle) -> result i64 str; first offset or -1
+- `bytes_reverse`: (bytes_reverse bytes) -> result [i64] str; reverse byte order
+- `bytes_repeat`: (bytes_repeat bytes count) -> result [i64] str; repeat zero or more times
+- `bytes_xor`: (bytes_xor left right) -> result [i64] str; XOR equal-length byte arrays
+- `bytes_pad`: (bytes_pad bytes target pad_byte) -> result [i64] str; right-pad without truncation
+
+### Formats
+
+- `xml_decode`: (xml_decode text) -> result str str; bounded XML tree encoded as compact JSON
+- `yaml_decode`: (yaml_decode text) -> result str str; bounded flat YAML mapping encoded as compact JSON
+- `xml_escape`: (xml_escape text) -> str; XML text and attribute escaping
+- `xml_unescape`: (xml_unescape text) -> result str str; decode five predefined XML entities
+- `json_pointer`: (json_pointer document pointer) -> result str str; RFC 6901 query returning compact JSON
+- `yaml_quote`: (yaml_quote text) -> str; quote text as a YAML string scalar
+- `xml_valid`: (xml_valid text) -> bool; XML subset validity check
+- `yaml_valid`: (yaml_valid text) -> bool; supported YAML subset validity check
+- `json_pointer_exists`: (json_pointer_exists document pointer) -> bool; true iff selection succeeds
+- `xml_text_decode`: (xml_text_decode text) -> result str str; predefined XML entity decoding
+- `xml_name`: (xml_name text) -> result str str; validate and return an XML name token
+- `yaml_parse`: (yaml_parse text) -> result str str; parse supported flat YAML mapping
+- `xml_attribute_escape`: (xml_attribute_escape text) -> str; escape XML attribute text
+- `xml_entity_decode`: (xml_entity_decode text) -> result str str; decode predefined entities only
+- `json_pointer_get`: (json_pointer_get document pointer) -> result str str; RFC 6901 query
+- `utf8_valid`: (utf8_valid text) -> bool; validate UTF-8 bytes
+- `format_bytes`: (format_bytes text) -> i64; UTF-8 byte length
+- `format_input_fits`: (format_input_fits text) -> bool; check parser byte limit
+- `yaml_text_escape`: (yaml_text_escape text) -> str; quote text as a YAML string scalar
+- `yaml_decode_compact`: (yaml_decode_compact text) -> result str str; supported flat YAML mapping to JSON
+
+### Archive
+
+- `archive_gzip_encode`: (archive_gzip_encode bytes) -> result [i64] str; one gzip member
+- `archive_gzip_decode`: (archive_gzip_decode bytes) -> result [i64] str; validate gzip header, DEFLATE, CRC32 and ISIZE
+- `archive_zip_create`: (archive_zip_create bytes name) -> result [i64] str; one named file
+- `archive_zip_list`: (archive_zip_list bytes) -> result [str] str; safe archive entry names
+- `archive_zip_get`: (archive_zip_get bytes name) -> result [i64] str; read a stored or DEFLATE entry in memory
+
+### Stream
+
+- `stream_lines`: (stream_lines carry chunk final) -> result [str] str; incremental UTF-8 LF/CRLF framing, result array is [carry, complete lines]
+- `stream_csv_records`: (stream_csv_records carry chunk final) -> result [str] str; quote-aware CSV record framing preserving raw record text
 
 ### Host
 

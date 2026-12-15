@@ -1,6 +1,7 @@
 """Optional real-process acceptance; the compiler and default tests are Python-free."""
 import argparse
 import contextlib
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -77,7 +78,9 @@ def exercise(app, old_binary, directory):
             if 58 <= code < 1000 or code >= 1010:
                 assert '`' + op['name'] + '`' in guide, op
         programs = sorted((app/'examples/stdlib').glob('*.apx'))
-        assert {'collections','rowdiff_indexed','table','read_chunks'} <= {p.stem for p in programs}
+        required = {'collections', 'rowdiff_indexed', 'table', 'read_chunks', 'typed_csv', 'csv',
+                    'dates', 'text', 'math', 'binary', 'formats', 'sqlite', 'archive', 'stream', 'stream_count'}
+        assert required <= {p.stem for p in programs}
         total = 0
         for p in programs:
             source = p.read_text()
@@ -108,8 +111,29 @@ def exercise(app, old_binary, directory):
             assert client.run('collections',v,[row]) == {'blue':[row]}
         assert client.run('table',1,[['ratio','key','amount','enabled'],['0.5','x','-2','true']]) == {
             'tag':'ok','value':[dict(ratio=0.5,key='x',amount=-2,enabled=True)]}
-        assert client.run('read_chunks',1,dict(path='x',offset=0,bytes=4)) == {'tag':'err','error':'capability_denied'}
-        print('MCP: source compatibility, typed rows, static rename, restart and denied reads PASS')
+        def checked(name, data):
+            result = client.run(name, 1, data)
+            assert result['tag'] == 'ok', (name, result)
+            return result['value']
+
+        assert checked('rowdiff_indexed', dict(before=[], after=[dict(id='x', hash='1')])) == {
+            'added': ['x'], 'removed': [], 'changed': []}
+        assert checked('csv', 'score,name,other\n9,Ada,ignored') == 'name,score\nAda,9'
+        assert checked('typed_csv', 'units,id,price,active\n2,a,0.5,true\n7,b,1,false') == [
+            dict(id='a', units=2, price=0.5, active=True)]
+        assert checked('dates', '1970-01-01T00:30:00+01:00') == '1969-12-31T23:30:00Z'
+        assert client.run('text', 1, None) == 'hello world: alpha, beta'
+        assert client.run('math', 1, ['-1.50', '3.01']) == '1.51'
+        assert checked('binary', [97, 0, 98]) == 'YQBi'
+        assert json.loads(checked('formats', '<r><a>1</a></r>'))['children'][0]['text'] == '1'
+        assert checked('archive', list(gzip.compress(b'abc', mtime=0))) == [97, 98, 99]
+        assert checked('stream', 'a\r\nb') == ['', 'a', 'b']
+        denied = {'tag': 'err', 'error': 'capability_denied'}
+        req = dict(path='x', offset=0, bytes=4)
+        assert client.run('read_chunks', 1, req) == denied
+        assert client.run('stream_count', 1, dict(request=req, carry='', lines=0)) == denied
+        assert client.run('sqlite', 1, '{}') == denied
+        print('MCP: source compatibility, every example after restart, static rename and denied effects PASS')
 
 
 if __name__ == '__main__':

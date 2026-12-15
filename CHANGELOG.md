@@ -4,6 +4,17 @@ Public source-release changes are recorded here.
 
 ## Unreleased
 
+### Native data standard library
+
+- Added deterministic collection operations and local map construction,
+  including static `filter` calls that participate in import and edit resolution.
+- Added typed tables and CSV, Gregorian dates and timestamps, bounded regex,
+  decimal math and statistics, checked bytes, SHA-256, XML/YAML profiles,
+  JSON Pointer, gzip, ZIP and incremental record framing.
+- Added separate v4 CLI policies for bounded UTF-8 file reads and optional
+  read-only SQLite. No new mandatory external library or authoring grants.
+  See [the guide and applications](docs/stdlib/README.md).
+
 ### Structured editing of saved tools
 
 - With `--library`, inspect named declarations and dependencies, stage batches

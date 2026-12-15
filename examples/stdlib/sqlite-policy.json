@@ -1,0 +1,16 @@
+{
+  "schema": "apodexis.host_policy.v4",
+  "sqlite": {
+    "path": "/absolute/operator-owned/path/to/apodexis.sqlite",
+    "queries": [
+      {
+        "name": "by_id",
+        "sql": "SELECT id, label FROM sample WHERE id = :id",
+        "params": [
+          { "name": "id", "type": "int" }
+        ],
+        "max_rows": 1
+      }
+    ]
+  }
+}
