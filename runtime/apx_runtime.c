@@ -1116,6 +1116,15 @@ static int sandbox(void){
         BPF_JUMP(BPF_JMP|BPF_JSET|BPF_K,MAP_ANONYMOUS,0,1),
         BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_ALLOW),
         BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_ERRNO|EPERM),
+#ifdef APX_TCP_SERVER
+        /* One bootstrap receive from the supervisor. Before guest entry fd 3
+         * is closed permanently: no allowed operation can allocate a new fd. */
+        BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,__NR_recvmsg,0,4),
+        BPF_STMT(BPF_LD|BPF_W|BPF_ABS,offsetof(struct seccomp_data,args[0])),
+        BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,3,0,1),
+        BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_ALLOW),
+        BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_ERRNO|EPERM),
+#endif
         ALLOW_SYSCALL(__NR_close),ALLOW_SYSCALL(__NR_brk),
         ALLOW_SYSCALL(__NR_munmap),ALLOW_SYSCALL(__NR_mremap),ALLOW_SYSCALL(__NR_madvise),
         ALLOW_SYSCALL(__NR_rt_sigaction),ALLOW_SYSCALL(__NR_rt_sigprocmask),

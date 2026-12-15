@@ -32,6 +32,14 @@ for the handler after `--`; they cannot change the grant. Never pass secrets.
 | `--max-input-bytes` | 1048576 | 1–8388608 |
 | `--max-output-bytes` | 1048576 | 1–8388608 |
 
+Before reporting readiness, the supervisor starts `--workers` isolated,
+resource-limited processes. Each is already filtered and waits for a single
+assignment on a private Unix socket. Only the supervisor holds the listener.
+It sends two references to the same accepted stream; the worker closes its
+bootstrap socket before any guest code runs. The only bootstrap receive is
+restricted to descriptor 3, which is then permanently absent. No client
+shares a used process: replace each worker after completion, timeout or trap.
+
 The single-threaded parent waits for socket readiness, child exits and stop
 signals. At capacity it stops accepting until a slot is free; queued clients
 can still wait in the kernel backlog. The wall deadline starts at acceptance,

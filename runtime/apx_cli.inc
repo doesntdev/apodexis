@@ -1,20 +1,7 @@
 /* Only `build --cli` defines this absolute symbol. Neither argv nor a saved
  * MCP program can switch the ABI of an existing worker image. */
 extern const char apx_cli_profile __attribute__((weak));
-static int app_execute(int argc, char **argv) {
-    if (syscall(SYS_close_range, 3u, ~0u, 0))
-        return 71;
-#ifdef APX_TCP_SERVER
-    if (!apx_worker_limits()) return 71;
-    fuel_limit = 10000000;
-#else
-    apx_local_resources();
-    fuel_limit = UINT64_MAX;
-#endif
-    if (!sandbox()) {
-        fputs("cannot install native restrictions\n", stderr);
-        return 70;
-    }
+static int app_run(int argc, char **argv) {
     console_active = 1;
     if (setjmp(escape)) {
         fprintf(stderr, "%s: ", error_code);
@@ -35,6 +22,22 @@ static int app_execute(int argc, char **argv) {
         apx_trap("CLI status outside 0..255");
     reset_memory();
     return console_failed && !status ? 74 : (int)status;
+}
+static int app_execute(int argc, char **argv) {
+    if (syscall(SYS_close_range, 3u, ~0u, 0))
+        return 71;
+#ifdef APX_TCP_SERVER
+    if (!apx_worker_limits()) return 71;
+    fuel_limit = 10000000;
+#else
+    apx_local_resources();
+    fuel_limit = UINT64_MAX;
+#endif
+    if (!sandbox()) {
+        fputs("cannot install native restrictions\n", stderr);
+        return 70;
+    }
+    return app_run(argc, argv);
 }
 /* Publish the anonymous inode only on success. Never replace user data;
  * the application gets no descriptor for the output directory. */

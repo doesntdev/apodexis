@@ -15,7 +15,7 @@ struct TcpGrant {
 };
 struct TcpJob {
     pid_t pid;
-    int stream;
+    int stream, control, ready;
     int64_t deadline;
 };
 
@@ -70,16 +70,69 @@ static int64_t tcp_now(void) {
     return (int64_t)t.tv_sec * 1000 + t.tv_nsec / 1000000;
 }
 
-static void tcp_worker(int client, int sink, pid_t owner, const struct TcpGrant *g) {
+/* Only the supervisor can send this one record. Both rights refer to
+ * the same stream. The kernel fills the two holes at 0 and 1 atomically
+ * with respect to this single-threaded child. Never pass a listener. */
+union TcpRights { struct cmsghdr align; unsigned char data[CMSG_SPACE(2 * sizeof(int))]; };
+static int tcp_assign(int channel, int stream) {
+    char token = 'C';
+    struct iovec one = {&token, 1};
+    union TcpRights rights = {0};
+    struct msghdr message = {.msg_iov = &one, .msg_iovlen = 1,
+        .msg_control = rights.data, .msg_controllen = sizeof rights.data};
+    struct cmsghdr *c = CMSG_FIRSTHDR(&message);
+    int fds[2] = {stream, stream};
+    c->cmsg_level = SOL_SOCKET;
+    c->cmsg_type = SCM_RIGHTS;
+    c->cmsg_len = CMSG_LEN(sizeof fds);
+    memcpy(CMSG_DATA(c), fds, sizeof fds);
+    return sendmsg(channel, &message, MSG_NOSIGNAL | MSG_DONTWAIT) == 1;
+}
+
+static void tcp_worker(int channel, int sink, pid_t owner, const struct TcpGrant *g) {
     if (prctl(PR_SET_PDEATHSIG, SIGKILL) || getppid() != owner ||
-        dup2(client, 0) < 0 || dup2(client, 1) < 0 || dup2(sink, 2) < 0) _exit(71);
+        dup2(sink, 2) < 0 || dup2(channel, 3) < 0 || dup2(channel, 1) < 0 ||
+        close(0) || syscall(SYS_close_range, 4u, ~0u, 0) || !apx_worker_limits()) _exit(71);
     tcp_in_left = g->input;
     tcp_out_left = g->output;
-    /* app_execute drops every other descriptor before sandbox and entry. */
-    _exit(app_execute(g->argc, g->argv));
+    fuel_limit = 10000000;
+    if (!sandbox() || write(1, "R", 1) != 1 || close(1)) _exit(71);
+    char token = 0;
+    struct iovec one = {&token, 1};
+    union TcpRights rights = {0};
+    struct msghdr message = {.msg_iov = &one, .msg_iovlen = 1,
+        .msg_control = rights.data, .msg_controllen = sizeof rights.data};
+    ssize_t n = recvmsg(3, &message, MSG_CMSG_CLOEXEC);
+    if (close(3) || n != 1 || token != 'C' || (message.msg_flags & (MSG_CTRUNC | MSG_TRUNC))) _exit(71);
+    struct cmsghdr *c = CMSG_FIRSTHDR(&message);
+    int fds[2];
+    if (!c || c->cmsg_level != SOL_SOCKET || c->cmsg_type != SCM_RIGHTS ||
+        c->cmsg_len != CMSG_LEN(sizeof fds) || CMSG_NXTHDR(&message, c)) _exit(71);
+    memcpy(fds, CMSG_DATA(c), sizeof fds);
+    if (fds[0] != 0 || fds[1] != 1) _exit(71);
+    _exit(app_run(g->argc, g->argv));
+}
+
+static int tcp_prepare(struct TcpJob *j, int sink, pid_t owner, const struct TcpGrant *g) {
+    int pair[2];
+    if (socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0, pair)) return 0;
+    pid_t pid = fork();
+    if (!pid) tcp_worker(pair[1], sink, owner, g);
+    close(pair[1]);
+    if (pid < 0) { close(pair[0]); return 0; }
+    *j = (struct TcpJob){.pid = pid, .stream = -1, .control = pair[0]};
+    return 1;
+}
+
+static int tcp_ready(struct TcpJob *j) {
+    char signal;
+    if (recv(j->control, &signal, 1, MSG_DONTWAIT) != 1 || signal != 'R') return 0;
+    j->ready = 1;
+    return 1;
 }
 
 static void tcp_finish(struct TcpJob *job) {
+    if (job->stream < 0) { close(job->control); job->pid = 0; return; }
     /* An immediate close with unread data can reset an already sent reply.
      * The owner retains one descriptor until worker exit. Send FIN first and
      * discard only already-queued bytes, with a fixed work bound. Never wait
@@ -110,23 +163,28 @@ static int tcp_dispatch(int listener, int sigfd, int sink, const struct TcpGrant
         if (now < 0) return 71;
         int timeout = -1;
         struct TcpJob *slot = NULL;
+        struct pollfd waiters[TCP_SLOTS + 2] = {{sigfd, POLLIN, 0}, {listener, POLLIN, 0}};
+        unsigned n = 2;
+        struct TcpJob *starting[TCP_SLOTS];
         for (unsigned i = 0; i < g->workers; i++) {
             struct TcpJob *j = &jobs[i];
-            if (j->pid) {
-                pid_t done = waitpid(j->pid, NULL, WNOHANG);
-                if (done == j->pid) tcp_finish(j);
-                else if (done < 0 && errno != EINTR) {
-                    if (errno == ECHILD) tcp_finish(j);
-                    return 71;
-                } else if (j->deadline <= now) tcp_reap(j);
-            }
-            if (!j->pid) slot = j;
+            pid_t done = waitpid(j->pid, NULL, WNOHANG);
+            if (done == j->pid) {
+                if (!j->ready) { tcp_finish(j); return 71; }
+                tcp_finish(j);
+            } else if (done < 0 && errno != EINTR) {
+                if (errno == ECHILD) tcp_finish(j);
+                return 71;
+            } else if (j->stream >= 0 && j->deadline <= now) tcp_reap(j);
+            if (!j->pid && !tcp_prepare(j, sink, owner, g)) return 71;
+            if (!j->ready) {
+                starting[n-2] = j;
+                waiters[n++] = (struct pollfd){j->control, POLLIN, 0};
+            } else if (j->stream < 0) slot = j;
             else if (timeout < 0 || j->deadline - now < timeout) timeout = (int)(j->deadline - now);
         }
-        /* When full, leave connections on the bounded kernel backlog. No
-         * accept loop spins waiting for capacity, and no user-space queue. */
-        struct pollfd waiters[] = {{sigfd, POLLIN, 0}, {slot ? listener : -1, POLLIN, 0}};
-        int ready = poll(waiters, 2, timeout);
+        if (!slot) waiters[1].fd = -1;
+        int ready = poll(waiters, n, timeout);
         if (ready < 0 && errno == EINTR) continue;
         if (ready < 0) return 71;
         if (!ready) continue;
@@ -136,7 +194,10 @@ static int tcp_dispatch(int listener, int sigfd, int sink, const struct TcpGrant
             if (sig.ssi_signo == SIGINT || sig.ssi_signo == SIGTERM) return 0;
             continue;
         }
-        if (!slot || !(waiters[1].revents & POLLIN)) return 71;
+        for (unsigned i = 2; i < n; i++)
+            if (waiters[i].revents && !tcp_ready(starting[i-2])) return 71;
+        if (!slot || !waiters[1].revents) continue;
+        if (!(waiters[1].revents & POLLIN)) return 71;
         int client = accept4(listener, NULL, NULL, SOCK_CLOEXEC);
         if (client < 0) {
             if (errno == EAGAIN || errno == ECONNABORTED || errno == EINTR) continue;
@@ -144,11 +205,15 @@ static int tcp_dispatch(int listener, int sigfd, int sink, const struct TcpGrant
         }
         now = tcp_now();
         if (now < 0) { close(client); return 71; }
-        pid_t pid = fork();
-        if (!pid) tcp_worker(client, sink, owner, g);
-        if (pid < 0) { close(client); return 71; }
+        if (!tcp_assign(slot->control, client)) {
+            tcp_reap(slot);
+            if (!tcp_prepare(slot, sink, owner, g)) { close(client); return 71; }
+            close(client);
+            continue;
+        }
+        close(slot->control);
+        slot->control = -1;
         slot->stream = client;
-        slot->pid = pid;
         slot->deadline = now + g->ms;
     }
 }
@@ -191,10 +256,18 @@ static int tcp_main(int argc, char **argv) {
         perror("loopback listener");
         return 71;
     }
-    if (printf("{\"address\":\"127.0.0.1\",\"port\":%u}\n", (unsigned)ntohs(addr.sin_port)) < 0 ||
-        fflush(stdout)) return 71;
     struct TcpJob jobs[TCP_SLOTS] = {{0}};
-    int code = tcp_dispatch(listener, sigfd, sink, &g, jobs);
+    int code = 71;
+    for (unsigned i = 0; i < g.workers; i++)
+        if (!tcp_prepare(&jobs[i], sink, getpid(), &g)) goto stop;
+    for (unsigned i = 0; i < g.workers; i++) {
+        struct pollfd startup[] = {{jobs[i].control, POLLIN, 0}, {sigfd, POLLIN, 0}};
+        if (poll(startup, 2, 3000) <= 0 || startup[1].revents || !tcp_ready(&jobs[i])) goto stop;
+    }
+    if (printf("{\"address\":\"127.0.0.1\",\"port\":%u}\n", (unsigned)ntohs(addr.sin_port)) < 0 ||
+        fflush(stdout)) goto stop;
+    code = tcp_dispatch(listener, sigfd, sink, &g, jobs);
+stop:
     close(listener);
     for (unsigned i = 0; i < g.workers; i++) tcp_reap(&jobs[i]);
     close(sigfd);

@@ -194,6 +194,49 @@ class Listener(unittest.TestCase):
         for i in range(257): (root/str(i)).touch()
         refused(root)
 
+    def children(self, p):
+        return set(map(int,Path(f'/proc/{p.pid}/task/{p.pid}/children').read_text().split()))
+
+    def test_ready_isolated_pool_single_use(self):
+        self.build('--server')
+        p=self.start('--workers','2')
+        before=self.children(p)
+        self.assertEqual(len(before),2,'no warm workers at readiness')
+        for pid in before:
+            status=Path(f'/proc/{pid}/status').read_text()
+            self.assertIn('Seccomp:\t2',status)
+            self.assertIn('NoNewPrivs:\t1',status)
+            self.assertEqual({f.name for f in Path(f'/proc/{pid}/fd').iterdir()},{'2','3'})
+        with self.connect() as a, self.connect() as b:
+            a.sendall(b'A'); b.sendall(b'B')
+            self.assertEqual((a.recv(1),b.recv(1)),(b'A',b'B'))
+            self.assertTrue(before <= self.children(p))
+            for pid in before:
+                self.assertEqual({f.name for f in Path(f'/proc/{pid}/fd').iterdir()},{'0','1','2'})
+            a.shutdown(socket.SHUT_WR);b.shutdown(socket.SHUT_WR)
+            self.assertEqual((receive(a),receive(b)),(b'',b''))
+        self.assertTrue(before.isdisjoint(self.children(p)))
+        self.assertEqual(self.echo(b'fresh'),b'fresh')
+        self.stop(p)
+        for pid in before:self.assertFalse(Path(f'/proc/{pid}').exists())
+
+    def test_warm_worker_death_and_parent_cleanup(self):
+        self.build('--server')
+        p=self.start('--workers','1')
+        before=self.children(p)
+        self.assertEqual(len(before),1)
+        pidfd=os.pidfd_open(next(iter(before)))
+        try:
+            import signal
+            signal.pidfd_send_signal(pidfd,signal.SIGKILL)
+            self.assertTrue(select.select([pidfd],[],[],2)[0])
+        finally:
+            os.close(pidfd)
+        self.assertEqual(self.echo(b'fresh'),b'fresh')
+        children=self.children(p)
+        self.stop(p)
+        for pid in children:self.assertFalse(Path(f'/proc/{pid}').exists())
+
     def test_busy_port_stop_reap_and_rebind(self):
         self.build('--server')
         p = self.start('--workers','1')
