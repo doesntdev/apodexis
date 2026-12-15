@@ -195,6 +195,11 @@ class MCP(unittest.TestCase):
             'rotation between two vectors':'quat_from_to', 'rotate a vector':'quat_rotate',
             'transpose a matrix':'mat_transpose', 'round half even':'decimal_round',
             'dedupe dedupe dedupe':'unique', 'READ   STDIN!':'cli_read',
+            'deduplicate array':'unique', 'drop duplicate values':'unique',
+            'write to stderr':'cli_error', 'write to standard error':'cli_error',
+            'convert bytes to text':'bytes_to_text', 'convert text into bytes':'text_to_bytes',
+            'split csv lines':'stream_csv_records','byte length of string':'#',
+            'read a file incrementally':'fs_read_chunk', 'case insensitive':'str_lower_ascii',
         }
         for query,name in cases.items():
             with self.subTest(query=query):
@@ -209,7 +214,8 @@ class MCP(unittest.TestCase):
         for query,primary,aux,op in [('query nested json','formats','text','str_starts_with'),
                                     ('typed csv rows','csv','collections','sort_by'),
                                     ('stream lines','stream','text','str_normalize'),
-                                    ('read stdin','effects','binary','bytes_to_text')]:
+                                    ('read stdin','effects','binary','bytes_to_text'),
+                                    ('read file chunk','effects','stream','stream_lines')]:
             with self.subTest(query=query):
                 row,=self.client.call('find',query=query,limit=1)['matches']
                 self.assertTrue(row['uri'].endswith('/'+primary))

@@ -155,7 +155,8 @@ Two read-only `tools/call` examples (params only):
 ```
 
 Exact spelling includes operators. Find ranks a close spelling first, then
-distinct words in names, aliases, topics and descriptions; ties retain registry order.
+distinct words in names, aliases, topics and descriptions. Matching name words
+in order helps distinguish conversions. Remaining ties retain registry order.
 Include both action and operand: `read stdin`, `read file chunk`, `write bytes to
 stdout` or `write text to stdout`. Some details and topic pages link to a companion
 family (for example, JSON Pointer selection and string prefix tests). These links

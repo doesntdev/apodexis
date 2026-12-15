@@ -22,6 +22,8 @@ Streams only in build --cli ([str] to i64); otherwise cli_read returns err, writ
 
 Types and argument labels describe positions, not named arguments. Call with values as in the core guide.
 
-cli_read, fs_read_chunk: See apodexis://stdlib/binary for bytes_to_text, bytes_slice.
+cli_read: See apodexis://stdlib/binary for bytes_to_text, bytes_slice.
+
+fs_read_chunk: See apodexis://stdlib/stream for stream_lines, stream_csv_records.
 
 cli_write: See apodexis://stdlib/binary for text_to_bytes, bytes_join.

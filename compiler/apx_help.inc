@@ -88,7 +88,7 @@ static const char *call_hint(ApxContext *ctx, const char *name, int arity) {
 
 /* Exact matches first, then intent terms, names, family and description.
  * Fixed input, corpus and top-k bounds. Equal scores stay in registry order. */
-static int has_word(const char *s, const char *word, size_t n) {
+static const char *after_word(const char *s, const char *word, size_t n) {
     while (*s) {
         if (!word_char(*s)) {
             ++s;
@@ -102,11 +102,11 @@ static int has_word(const char *s, const char *word, size_t n) {
             while (j < n && ascii_lower(s[j]) == ascii_lower(word[j]))
                 ++j;
             if (j == n)
-                return 1;
+                return s + i;
         }
         s += i;
     }
-    return 0;
+    return NULL;
 }
 size_t apx_find_docs(const char *q, int exact, size_t limit, const ApxDoc **out) {
     if (!q || !out || !limit || limit > 8 || strlen(q) > 256)
@@ -130,7 +130,7 @@ size_t apx_find_docs(const char *q, int exact, size_t limit, const ApxDoc **out)
         while (word_char(*s))
             ++s;
         size_t n = (size_t)(s - start);
-        if (n < 2 || has_word("by for to of the in with an from on and as into", start, n))
+        if (n < 2 || after_word("by for to of the in with an from on and as into", start, n))
             continue;
         size_t k = 0;
         for (; k < count; k++) {
@@ -152,16 +152,23 @@ size_t apx_find_docs(const char *q, int exact, size_t limit, const ApxDoc **out)
         int score = d == preferred ? 100000 : 0;
         /* Count each term once, using its strongest evidence. Matching both
          * the action and its operand beats repeating one in several fields. */
+        const char *suffix = d->name;
         for (size_t j = 0; j < count; j++) {
             const char *s = terms[j].start;
             size_t n = terms[j].length;
-            if (has_word(d->name, s, n))
+            const char *next = after_word(suffix, s, n);
+            if (next) {
+                /* Break directional ties (text_to_bytes vs bytes_to_text)
+                 * without outweighing a stronger action or operand match. */
+                score += suffix == d->name ? 12 : 13;
+                suffix = next;
+            } else if (after_word(d->name, s, n))
                 score += 12;
-            else if (has_word(d->aliases, s, n))
+            else if (after_word(d->aliases, s, n))
                 score += 10;
-            else if (has_word(strrchr(d->uri, '/') + 1, s, n))
+            else if (after_word(strrchr(d->uri, '/') + 1, s, n))
                 score += 3;
-            else if (has_word(d->detail, s, n))
+            else if (after_word(d->detail, s, n))
                 score += 2;
         }
         if (score <= 0)
