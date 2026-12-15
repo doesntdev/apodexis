@@ -1,0 +1,14 @@
+# Phase 4: GPT-6.3 Astra authoring study
+
+Measure how often an agent delivers a correct reusable tool and what it spends doing so. Use **only gpt-6.3-astra** on the existing ChatGPT-authenticated Codex route. No alternate model, key fallback, automated judge, local inference, publication, profile changes or writes to real saved tools. All prompts are synthetic tasks plus language documentation or small starter modules. Retain evidence privately.
+
+## Approaches
+
+Repeating a single old task would measure one task and confound compiler, guidance and model. Comparing handwritten runtime kernels would not measure authoring. Instead, freeze a paired multi-task study. Treat advertised hosted model identity as distinct from an unseen server build. Use fresh contexts and rotate language order; repetitions are not seeded deterministic samples.
+
+## Protocol
+
+- Eight new authoring tasks plus four maintenance tasks, each repeated three times in current Apodexis, Python and JavaScript. Also run the previous Apodexis release on four compatible tasks three times. 108 primary plus 12 previous-release trials. Use the same target contracts across languages. Include both targeted replacements of existing helpers and independent full rewrites for matched targets; distinguish editing mode from language effects.
+- Pin the exact native installations at 927a861 and 3cdb1c0. Provide the language, types and library guides from each respective server, not solved examples. Frozen prompts include public examples; do not expose hidden cases, peer answers, results or project files. No model-selected tools. Model submits source via a single structured field. The controller exercises native MCP, including edits on temporary libraries, and sandboxed Python and Node. No model-generated shell, dependency installs, host grants or inherited data.
+- Up to three source proposals per trial; feed back only public diagnostics. Lock the first public pass, score unseen data twice without repair; count only exact, deterministic outputs. Separate syntax/check, public failures, incorrect locked programs, delivery, infrastructure, first-attempt and final outcomes. Preserve interruptions; never replace a scored outcome or count absent trials as failures. Never use tool acceptance alone as success.
+- Record model usage including failed attempts, cached input and output, source bytes, attempts, latency and runtime resources. Input tokens are descriptive. Compare call boundaries explicitly; interpreter startup and sandbox setup are not core performance. Include counts by task and per success; no pooled winner or dollar conversion. A tie does not establish an advantage. Pin the protocol, prompts, schedule, fixture oracles, environment and acceptance rules before scoring. Require a complete evidence audit and repeatable offline report. No historical results count toward this study.
