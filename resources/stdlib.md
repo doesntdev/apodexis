@@ -564,3 +564,4 @@ Decimal scale 0..9. Modes: 0 truncate, 1 nearest ties away, 2 nearest ties to ev
 - `cli_write`: (cli_write bytes) -> i64; CLI output, returns 0 on success
 - `cli_print`: (cli_print text) -> i64; CLI text stdout, returns 0 on success
 - `cli_error`: (cli_error text) -> i64; CLI text stderr, returns 0 on success
+- `asset_read`: (asset_read key) -> result [i64] str; exact key in --server --asset-root snapshot; otherwise denied

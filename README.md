@@ -87,7 +87,8 @@ standalone binary filter. Run `./copy --help` or pipe bytes through it. See
 
 For a [loopback TCP server](docs/stdlib/tcp.md), build the same program with
 `--server` instead of `--cli`. The operator must explicitly bind 127.0.0.1.
-Each connection runs an isolated byte-stream handler. `make test-tcp-server`
+Each connection runs an isolated byte-stream handler. An optional `--asset-root`
+provides a read-only startup snapshot via `asset_read`. `make test-tcp-server`
 checks the separate profile. No HTTP parsing is built into the listener.
 
 ## Initial setup

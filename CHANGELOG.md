@@ -4,6 +4,8 @@ Public source-release changes are recorded here.
 
 ## Unreleased
 
+- `asset_read` can read an operator-selected, bounded binary snapshot in TCP programs. No filesystem permissions are added to workers.
+
 - `build --server` links a dedicated loopback TCP supervisor with bounded, isolated stream workers. See [startup and limits](docs/stdlib/tcp.md). The default JSON target, CLI streams and MCP remain separate.
 
 ### Agent reference and stream lifetimes

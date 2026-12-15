@@ -34,7 +34,7 @@ RULES = {
     'formats': 'Pass types unquoted. json_decode_fields ignores extras. JSON Pointer: ~ becomes ~0, / becomes ~1. Decode selected JSON text. XML subset; flat YAML maps.',
     'archive': 'In memory only; single gzip member, safe relative ZIP names. 8 MiB and expansion limits.',
     'stream': 'UTF-8 LF/CRLF: item 0 is next carry, then complete records. Flush final=true. CSV keeps quoted newlines.',
-    'effects': 'Streams: build --cli or --server (loopback TCP), [str] to i64. Otherwise cli_read returns err, writers 77. Other host calls need operator grants.',
+    'effects': 'Streams: build --cli or --server (loopback TCP), [str] to i64. Otherwise cli_read returns err, writers 77. asset_read needs --server --asset-root. Other host calls need operator grants.',
 }
 EXTRA = {
     'basic': 'Checked indexing and builder capacity trap.',
@@ -103,6 +103,7 @@ ALIAS = {
     'str_lower_ascii':'case insensitive lowercase', 'str_upper_ascii':'uppercase capitals',
     'str_trim':'strip whitespace spaces string', 'str_contains':'substring string includes',
     'map_remove':'delete key dictionary erase', 'map_has':'dictionary key exists',
+    'asset_read':'static assets public snapshot resource binary',
     'cli_read':'stdin standard input console bytes binary', 'cli_write':'stdout standard output console bytes binary',
     'cli_print':'stdout standard output console text write string', 'cli_error':'stderr standard print text diagnostics write',
     'fs_read':'file disk path load', 'fs_write':'file disk path save', 'fs_read_chunk':'file offset block incremental incrementally',

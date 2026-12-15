@@ -9,6 +9,7 @@
 enum { TCP_SLOTS = 32, TCP_BYTE_LIMIT = 8388608 };
 struct TcpGrant {
     unsigned port, workers, ms, input, output;
+    const char *asset_root;
     int argc;
     char **argv;
 };
@@ -45,6 +46,11 @@ static int tcp_options(int argc, char **argv, struct TcpGrant *g) {
             for (int j = 0; j < g->argc; j++)
                 if (!valid_utf8((unsigned char *)g->argv[j], strlen(g->argv[j]))) return 0;
             break;
+        }
+        if (!strcmp(argv[i], "--asset-root")) {
+            if (g->asset_root || i + 1 == argc || !*argv[i + 1]) return 0;
+            g->asset_root = argv[i + 1];
+            continue;
         }
         size_t j = 0;
         while (j < count && strcmp(argv[i], opts[j].name)) ++j;
@@ -150,7 +156,7 @@ static int tcp_dispatch(int listener, int sigfd, int sink, const struct TcpGrant
 static int tcp_main(int argc, char **argv) {
     struct TcpGrant g = {.workers = 4, .ms = 5000, .input = 1048576, .output = 1048576};
     if (!tcp_options(argc, argv, &g)) {
-        fputs("Usage: SERVER --bind 127.0.0.1 --port 0|1024..65535 [--workers N] "
+        fputs("Usage: SERVER --bind 127.0.0.1 --port 0|1024..65535 [--asset-root DIR] [--workers N] "
               "[--timeout-ms N] [--max-input-bytes N] [--max-output-bytes N] [-- ARGS...]\n", stderr);
         return 64;
     }
@@ -159,6 +165,10 @@ static int tcp_main(int argc, char **argv) {
     for (int fd = 0; fd < 3; fd++) if (fcntl(fd, F_GETFD) < 0) return 71;
     struct rlimit no_core = {0, 0};
     if (syscall(SYS_close_range, 3u, ~0u, 0) || setrlimit(RLIMIT_CORE, &no_core)) return 71;
+    if (g.asset_root && !asset_load(g.asset_root)) {
+        fputs("cannot load asset root: use a dedicated directory of regular files\n", stderr);
+        return 64;
+    }
     sigset_t signals;
     sigemptyset(&signals);
     sigaddset(&signals, SIGINT);

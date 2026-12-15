@@ -18,6 +18,10 @@ Only explicit launch flags authorize binding. A worker cannot bind or connect;
 it receives one client stream with a deadline and limits. Loopback clients
 are not trusted. Do not proxy this development profile to the public Internet.
 
+`--asset-root` is an optional TCP startup grant, not live disk access. Give it
+only a stable, operator-controlled directory of public files. The full snapshot
+is available to the authored program. Its HTTP mount is not an access boundary.
+
 ## Scope
 
 Treat source, JSON input, inline module bundles and MCP requests as untrusted.

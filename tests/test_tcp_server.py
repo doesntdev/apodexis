@@ -121,6 +121,79 @@ class Listener(unittest.TestCase):
             with self.subTest(flag=flag):
                 self.build(flag,'1','--server',status=64)
 
+    def test_asset_snapshot(self):
+        self.src.write_text('M assets\nF main args:[str]->i64\n  C (asset_read args[0])\n    err why\n      R (cli_print why)\n    ok data\n      R (cli_write data)\nX ungranted\n  A (= (asset_read "file.bin") (err "capability_denied"))\n')
+        self.build('--server')
+        root = self.folder/'public'
+        (root/'data').mkdir(parents=True)
+        file = root/'data/file.bin'
+        blob = bytes(range(256))*2048
+        file.write_bytes(blob)
+        def read(name, grant=True):
+            options = ['--asset-root',str(root)] if grant else []
+            p = self.start(*options,'--',name)
+            with self.connect() as client:
+                got = receive(client)
+            self.stop(p)
+            return got
+        self.assertEqual(read('data/file.bin',False),b'capability_denied')
+        p=self.start('--asset-root',str(root),'--','data/file.bin')
+        file.write_bytes(b'changed after launch')
+        with self.connect() as client:
+            self.assertTrue(receive(client)==blob)
+        self.stop(p)
+        self.assertEqual(read('data/file.bin'),b'changed after launch')
+        for key in ['file.bin','/data/file.bin','../echo.apx','data/../echo.apx','data//file.bin']:
+            self.assertEqual(read(key),b'asset_not_found')
+        result=sp.run([APX,'test',self.src,'--json'],capture_output=True,timeout=8)
+        self.assertEqual(result.returncode,0,result.stdout[:300])
+        cli=self.folder/'cli'
+        sp.run([APX,'build',self.src,'--cli','-o',cli],capture_output=True,check=True,timeout=8)
+        self.assertEqual(sp.check_output([cli,'data/file.bin'],cwd=root),b'capability_denied')
+
+    def test_unsafe_assets_fail_before_bind(self):
+        self.build('--server')
+        root=self.folder/'public'
+        root.mkdir()
+        def refused(folder,*extra):
+            r=sp.run([self.exe,'--bind',LOOP,'--port','0','--asset-root',folder,*extra],
+                     capture_output=True, timeout=3)
+            self.assertEqual((r.returncode,r.stdout),(64,b''))
+        alias=self.folder/'alias'
+        alias.symlink_to(root, target_is_directory=True)
+        refused(alias)
+        refused(root,'--asset-root',root)
+        refused(self.folder/'missing')
+        for op in ('symlink','hardlink','fifo','hidden','oversize','symlink_dir'):
+            with self.subTest(op=op):
+                node=root/('.hidden' if op=='hidden' else 'file')
+                if op=='symlink':node.symlink_to(self.src)
+                if op=='hardlink':os.link(self.src,node)
+                if op=='fifo':os.mkfifo(node)
+                if op=='hidden':node.write_text('private')
+                if op=='oversize':node.write_bytes(b'x'*524289)
+                if op=='symlink_dir':node.symlink_to(self.folder,target_is_directory=True)
+                refused(root)
+                node.unlink()
+        nested=root
+        for _ in range(8):
+            nested=nested/'nested'
+            nested.mkdir()
+        self.stop(self.start('--asset-root', root))
+        (nested/'too_deep').mkdir()
+        refused(root)
+        (nested/'too_deep').rmdir()
+        while nested!=root:
+            nested.rmdir()
+            nested=nested.parent
+        for i in range(16): (root/str(i)).write_bytes(b'x'*524288)
+        self.stop(self.start('--asset-root', root))
+        (root/'extra').write_bytes(b'x')
+        refused(root)
+        (root/'extra').unlink()
+        for i in range(257): (root/str(i)).touch()
+        refused(root)
+
     def test_busy_port_stop_reap_and_rebind(self):
         self.build('--server')
         p = self.start('--workers','1')

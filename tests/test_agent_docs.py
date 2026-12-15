@@ -124,6 +124,14 @@ class MCP(unittest.TestCase):
                     self.assertNotIn('Suggested:',diag['message'])
         self.assertEqual(self.client.call('check',source='M helper\nF split s:str->str\n  R s\nF main s:str->str\n  R (split s)\n')['status'],'ok')
 
+    def test_asset_read_cannot_access_server_files(self):
+        src='M isolated\nF main key:str->result [i64] str\n  R (asset_read key)\n'
+        answer=self.client.call('run',source=src,input='README.md',
+                                limits=dict(fuel=10000,max_input_bytes=1024,max_output_bytes=1024))
+        self.assertEqual(answer['output'],{'tag':'err','error':'capability_denied'})
+        row,=self.client.call('lookup',name='asset_read')['matches']
+        self.assertIn('--asset-root',row['detail'])
+
     def test_lookup(self):
         tools=self.client.rpc('tools/list',{})['tools']
         self.assertSetEqual({t['name'] for t in tools},{t['name'] for t in CATALOG['tools']})

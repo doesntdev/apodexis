@@ -386,7 +386,7 @@ UTF-8 LF/CRLF: item 0 is next carry, then complete records. Flush final=true. CS
 ```
 
 ## effects
-Streams: build --cli or --server (loopback TCP), [str] to i64. Otherwise cli_read returns err, writers 77. Other host calls need operator grants.
+Streams: build --cli or --server (loopback TCP), [str] to i64. Otherwise cli_read returns err, writers 77. asset_read needs --server --asset-root. Other host calls need operator grants.
 ```text
 (fs_read relative_path:str) -> result str str
 (fs_write relative_path:str contents:str) -> result i64 str
@@ -403,4 +403,5 @@ Streams: build --cli or --server (loopback TCP), [str] to i64. Otherwise cli_rea
 (cli_write [i64]) -> i64
 (cli_print str) -> i64
 (cli_error str) -> i64
+(asset_read str) -> result [i64] str
 ```

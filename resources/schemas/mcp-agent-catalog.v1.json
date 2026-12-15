@@ -10466,6 +10466,12 @@
       "category": "host-effect",
       "summary": "(cli_error text) -> i64; CLI text stderr, returns 0 on success",
       "opcode": 1023
+    },
+    {
+      "name": "asset_read",
+      "category": "host-effect",
+      "summary": "(asset_read key) -> result [i64] str; exact key in --server --asset-root snapshot; otherwise denied",
+      "opcode": 1024
     }
   ],
   "protocol_schemas": [

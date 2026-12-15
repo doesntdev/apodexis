@@ -59,3 +59,23 @@ authentication. Other local users and browser pages may reach a local port;
 keep private data and privileged actions off unauthenticated routes. No shared
 application state, generic socket handles, public binding or HTTP conformance
 is implied. From a source checkout run `make test-tcp-server` (Python 3).
+
+## Optional read-only asset snapshot
+
+`--asset-root DIR` on the server executable grants its program access to every
+regular file in a dedicated public directory. Keep credentials and private
+files elsewhere. The operator must control the tree and keep it stable during
+startup. A worker calls `(asset_read "images/mark.svg")` for a
+`result [i64] str`. A missing or non-exact key returns `asset_not_found`;
+without the grant (including ordinary CLI, JSON, tests and MCP) the result is
+`capability_denied`. This is not a path API. HTTP routing, MIME selection and
+public mount rules belong to the application.
+
+The supervisor reads bytes before binding and closes all file and directory
+handles. Files are immutable for the lifetime of the process, not live-reloaded.
+Restart to pick up edits. Limits: 256 entries including directories, eight levels
+of nested directories, 511 bytes per relative key, 512 KiB per file, 8 MiB total.
+Components use ASCII letters, numbers, underscores, dots and dashes with no
+leading dot. Hidden entries, links, nested mounts, non-regular files, unreadable
+files and exceeded limits fail startup. Requires Linux openat2 and /proc/self/fd.
+The worker's syscall policy and normal output and memory budgets still apply.

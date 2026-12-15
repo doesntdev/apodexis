@@ -5,6 +5,7 @@ static int console_failed;
 #ifdef APX_TCP_SERVER
 /* Per-connection copies, never shared by siblings. Charge a whole write before
  * any bytes are sent, including writes spanning multiple conversion blocks. */
+#include "assets.inc"
 static size_t tcp_in_left, tcp_out_left;
 static int tcp_reserve_output(size_t n) {
     if (n > tcp_out_left) {
@@ -31,6 +32,13 @@ static int console_send(int fd, const void *data, size_t n) {
     return 0;
 }
 static ApxValue *console_op(int op, ApxValue *a) {
+    if (op == APX_OP_asset_read) {
+#ifdef APX_TCP_SERVER
+        return asset_read(a);
+#else
+        return host_error("capability_denied");
+#endif
+    }
     if (!console_active)
         return op == APX_OP_cli_read ? host_error("capability_denied") : apx_int(77);
     if (op == APX_OP_cli_read) {

@@ -1,6 +1,6 @@
 ## effects
 
-Streams: build --cli or --server (loopback TCP), [str] to i64. Otherwise cli_read returns err, writers 77. Other host calls need operator grants. Authoring MCP and source tests deny host access. See apodexis://guide/effects for CLI/serving distinctions.
+Streams: build --cli or --server (loopback TCP), [str] to i64. Otherwise cli_read returns err, writers 77. asset_read needs --server --asset-root. Other host calls need operator grants. Authoring MCP and source tests deny host access. See apodexis://guide/effects for CLI/serving distinctions.
 
 ```text
 (fs_read relative_path:str) -> result str str  ; UTF-8 file read under explicit read root. Denied in authoring MCP
@@ -18,6 +18,7 @@ Streams: build --cli or --server (loopback TCP), [str] to i64. Otherwise cli_rea
 (cli_write [i64]) -> i64  ; CLI output, returns 0 on success Denied in authoring MCP
 (cli_print str) -> i64  ; CLI text stdout, returns 0 on success Denied in authoring MCP
 (cli_error str) -> i64  ; CLI text stderr, returns 0 on success Denied in authoring MCP
+(asset_read str) -> result [i64] str
 ```
 
 Types and argument labels describe positions, not named arguments. Call with values as in the core guide.

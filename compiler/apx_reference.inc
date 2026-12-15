@@ -286,6 +286,7 @@ APX_DOC("cli_read", "apodexis://stdlib/effects", "(cli_read count:i64) -> result
 APX_DOC("cli_write", "apodexis://stdlib/effects", "(cli_write [i64]) -> i64", "(cli_write bytes) -> i64; CLI output, returns 0 on success Denied in authoring MCP.", "", "stdout standard output console bytes binary", " See apodexis://stdlib/binary for text_to_bytes, bytes_join.")
 APX_DOC("cli_print", "apodexis://stdlib/effects", "(cli_print str) -> i64", "(cli_print text) -> i64; CLI text stdout, returns 0 on success Denied in authoring MCP.", "", "stdout standard output console text write string", "")
 APX_DOC("cli_error", "apodexis://stdlib/effects", "(cli_error str) -> i64", "(cli_error text) -> i64; CLI text stderr, returns 0 on success Denied in authoring MCP.", "", "stderr standard print text diagnostics write", "")
+APX_DOC("asset_read", "apodexis://stdlib/effects", "(asset_read str) -> result [i64] str", "(asset_read key) -> result [i64] str; exact key in --server --asset-root snapshot; otherwise denied Denied in authoring MCP.", "", "static assets public snapshot resource binary", "")
 #endif
 #ifdef APX_PAGE
 APX_PAGE("apodexis://spec/core", "resources/agent/spec/core.md")

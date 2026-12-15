@@ -600,7 +600,7 @@ static int host_fd=-1;
 static ApxValue *console_op(int op,ApxValue *a);
 static ApxValue *host_builtin(int32_t op,ApxValue *a,ApxValue *b);
 ApxValue *apx_builtin(int32_t op, ApxValue *a, ApxValue *b) {
-    if(op>=APX_OP_cli_read&&op<=APX_OP_cli_error)return console_op(op,a);
+    if(op>=APX_OP_cli_read&&op<=APX_OP_asset_read)return console_op(op,a);
     if(op>=1001&&op<=1011)return host_builtin(op,a,b);
     if(op>=58 && op<1000)return std_dispatch(op,a,b,NULL);
     if(op==56)return language_json_encode(a);

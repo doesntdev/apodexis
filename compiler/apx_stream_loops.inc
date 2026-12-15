@@ -5,7 +5,7 @@ static int stream_expr(Emitter *owner, ApxExpr *e) {
     if (e->function && owner->streams[e->function->index]) return 1;
     switch (e->opcode) {
     case APX_OP_cli_read: case APX_OP_cli_write: case APX_OP_cli_print: case APX_OP_cli_error:
-    case APX_OP_fs_read_chunk: case APX_OP_stream_lines: case APX_OP_stream_csv_records:
+    case APX_OP_asset_read: case APX_OP_fs_read_chunk: case APX_OP_stream_lines: case APX_OP_stream_csv_records:
         return 1;
     }
     for (ApxArg *a = e->args; a; a = a->next)
