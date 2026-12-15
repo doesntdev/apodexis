@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Functions and bindings · Apodexis</title>
+<meta name="description" content="A function’s parameter and return types are explicit. Local types can usually be inferred. Use small named helpers to make nested calls easier to read.">
+<link rel="canonical" href="https://apodexis.dev/spec/functions.html">
+<meta property="og:title" content="Functions and bindings · Apodexis">
+<meta property="og:description" content="A function’s parameter and return types are explicit. Local types can usually be inferred. Use small named helpers to make nested calls easier to read.">
+<meta property="og:url" content="https://apodexis.dev/spec/functions.html">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://apodexis.dev/assets/social.png">
+<meta property="og:image:alt" content="Apodexis, a language for humans and agents, with a pixel art desktop computer">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="/assets/space.woff2" crossorigin>
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/site.css?v=2">
+<script src="/site.js" defer></script>
+<link rel="stylesheet" href="/guide.css">
+<script defer src="/guide.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+<a class="brand" href="/"><img src="/favicon.svg?v=2" alt="" width="36" height="25">Apodexis</a>
+<nav aria-label="Main"><a href="/#playground">Playground</a><a href="/spec/" aria-current="page">Language spec</a><a href="/#benchmarks">Benchmarks</a></nav>
+<div class="actions"><button class="icon" id="theme" aria-label="Toggle color theme" title="Toggle color theme"><svg class="moon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg><svg class="sun" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></svg></button>
+<a class="git" href="https://github.com/doesntdev/apodexis" aria-label="Apodexis on GitHub"><svg class="github" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.15c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .8Z"/></svg><span>GitHub</span></a></div>
+</div></header>
+<main class="manual wrap" id="main">
+<aside>
+<div class="find">
+<div class="field"><svg class="search" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6"/></svg><input type="search" id="query" placeholder="Search the spec" aria-label="Search chapters and built-ins" autocomplete="off" spellcheck="false" maxlength="100"><kbd>/</kbd></div>
+<button id="toggle" aria-controls="chapters" aria-expanded="false">Chapters <span aria-hidden="true">⌄</span></button>
+<div id="matches" hidden><p role="status"></p><div></div></div>
+</div>
+<nav id="chapters" aria-label="Chapters">
+<strong>Start here</strong>
+<a href="/spec/">Language specification</a>
+<a href="/spec/first-program.html">Your first program</a>
+<strong>Language</strong>
+<a href="/spec/syntax.html">Syntax and layout</a>
+<a aria-current="page" href="/spec/functions.html">Functions and bindings</a>
+<a href="/spec/types.html">Types and operators</a>
+<a href="/spec/control-flow.html">Conditions and loops</a>
+<strong>Values</strong>
+<a href="/spec/text.html">Strings and Unicode</a>
+<a href="/spec/arrays.html">Arrays and builders</a>
+<a href="/spec/records.html">Structs and maps</a>
+<a href="/spec/variants.html">Options and results</a>
+<strong>Interfaces</strong>
+<a href="/spec/json.html">JSON input and output</a>
+<a href="/spec/modules.html">Modules and imports</a>
+<strong>Toolchain</strong>
+<a href="/spec/testing.html">Tests and diagnostics</a>
+<a href="/spec/effects.html">Permissions and limits</a>
+<a href="/spec/native.html">Native programs</a>
+<a href="/spec/agents.html">Agent tools and MCP</a>
+<strong>Reference</strong>
+<a href="/spec/library.html">Standard library</a>
+<strong>Standard library</strong>
+<a href="/spec/library-basic.html">Operators and values</a>
+<a href="/spec/library-collections.html">Collections</a>
+<a href="/spec/library-text.html">Text</a>
+<a href="/spec/library-math.html">Math and geometry</a>
+<a href="/spec/library-csv.html">CSV</a>
+<a href="/spec/library-dates.html">Dates and time</a>
+<a href="/spec/library-binary.html">Bytes and encoding</a>
+<a href="/spec/library-formats.html">Data formats</a>
+<a href="/spec/library-archive.html">Archives</a>
+<a href="/spec/library-stream.html">Streaming</a>
+<a href="/spec/library-effects.html">Host operations</a>
+</nav></aside>
+<article>
+<div class="crumb"><a href="/spec/">Language spec</a> / Language</div>
+<h1>Functions and bindings</h1>
+<p>A function’s parameter and return types are explicit. Local types can usually be inferred. Use small named helpers to make nested calls easier to read.</p>
+<h2 id="declarations-and-calls">Declarations and calls</h2>
+<div class="codebox"><div>Apodexis<button class="icon" data-copy="code-219" aria-label="Copy code"><svg class="copy" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button></div><pre id="code-219"><code>M square
+
+F square_of n:i64-&gt;i64
+  R (* n n)
+
+F main n:i64-&gt;i64
+  R (square_of n)
+
+X negative
+  A (= (square_of -4) 16)
+</code></pre></div>
+<p><a href="/?example=square#playground">Open square.apx in the playground →</a></p>
+<p><code>square_of</code> has one <code>i64</code> parameter and returns an <code>i64</code>. Its caller supplies arguments by position. A helper can take several parameters: <code>F add x:i64 y:i64-&gt;i64</code> is called as <code>(add 2 3)</code>. A zero-argument function uses <code>F answer-&gt;i64</code> and <code>(answer)</code>.</p>
+<p>A normal JSON program exposes one <code>main</code> with zero or one parameter. Group multiple inputs in a <a href="records.html">struct</a>. Helpers need not follow the entrypoint restriction. Every function path must return a value or deliberately trap. There are no closures or general function values.</p>
+<h2 id="local-names">Local names</h2>
+<p><code>L count 0</code> creates a binding and infers its type. <code>L count:i64 0</code> is explicit. Use annotations where the value is ambiguous: <code>L labels:[str] []</code> or <code>L owner:option str (none)</code>. Without an expected type, an empty list does not tell the compiler its element type.</p>
+<p><code>S count (+ count 1)</code> rebinds the name to a new value of the same type. You cannot assign a string to an integer name or shadow an active local. An older alias keeps its original value. See <a href="records.html#updates">value updates</a>.</p>
+<h2 id="calls-versus-statements">Calls versus statements</h2>
+<p><code>(square_of n)</code> computes a value. Use <code>R (square_of n)</code> to return it or <code>L area (square_of n)</code> to keep it. A line containing only the call is not a statement. For sharing helpers across files, see <a href="modules.html">modules</a>.</p>
+<nav class="pager" aria-label="Adjacent articles"><a href="/spec/syntax.html"><small>← Previous</small>Syntax and layout</a><a href="/spec/types.html"><small>Next →</small>Types and operators</a></nav>
+</article>
+<nav class="contents" aria-label="On this page"><strong>On this page</strong><a href="#declarations-and-calls">Declarations and calls</a><a href="#local-names">Local names</a><a href="#calls-versus-statements">Calls versus statements</a></nav>
+</main>
+<footer><div class="wrap"><a class="brand" href="/"><img src="/favicon.svg?v=2" alt="" width="29" height="21">Apodexis</a>
+<span>Experimental · 0.1.11</span><a href="https://github.com/doesntdev/apodexis/blob/main/LICENSE">MIT license</a>
+<a href="/spec/">Language spec</a><a href="https://github.com/doesntdev/apodexis">GitHub ↗</a><a href="#top">Back to top ↑</a></div></footer>
+</body>
+</html>

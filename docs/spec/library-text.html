@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text · Apodexis</title>
+<meta name="description" content="str_char, str_slice, str_find use Unicode scalar positions; # and padding use UTF-8 bytes. regex_search: byte offset or -1. ASCII case/space. Empty split delimiters trap.">
+<link rel="canonical" href="https://apodexis.dev/spec/library-text.html">
+<meta property="og:title" content="Text · Apodexis">
+<meta property="og:description" content="str_char, str_slice, str_find use Unicode scalar positions; # and padding use UTF-8 bytes. regex_search: byte offset or -1. ASCII case/space. Empty split delimiters trap.">
+<meta property="og:url" content="https://apodexis.dev/spec/library-text.html">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://apodexis.dev/assets/social.png">
+<meta property="og:image:alt" content="Apodexis, a language for humans and agents, with a pixel art desktop computer">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="/assets/space.woff2" crossorigin>
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/site.css?v=2">
+<script src="/site.js" defer></script>
+<link rel="stylesheet" href="/guide.css">
+<script defer src="/guide.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+<a class="brand" href="/"><img src="/favicon.svg?v=2" alt="" width="36" height="25">Apodexis</a>
+<nav aria-label="Main"><a href="/#playground">Playground</a><a href="/spec/" aria-current="page">Language spec</a><a href="/#benchmarks">Benchmarks</a></nav>
+<div class="actions"><button class="icon" id="theme" aria-label="Toggle color theme" title="Toggle color theme"><svg class="moon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg><svg class="sun" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></svg></button>
+<a class="git" href="https://github.com/doesntdev/apodexis" aria-label="Apodexis on GitHub"><svg class="github" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.15c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .8Z"/></svg><span>GitHub</span></a></div>
+</div></header>
+<main class="manual wrap" id="main">
+<aside>
+<div class="find">
+<div class="field"><svg class="search" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6"/></svg><input type="search" id="query" placeholder="Search the spec" aria-label="Search chapters and built-ins" autocomplete="off" spellcheck="false" maxlength="100"><kbd>/</kbd></div>
+<button id="toggle" aria-controls="chapters" aria-expanded="false">Chapters <span aria-hidden="true">⌄</span></button>
+<div id="matches" hidden><p role="status"></p><div></div></div>
+</div>
+<nav id="chapters" aria-label="Chapters">
+<strong>Start here</strong>
+<a href="/spec/">Language specification</a>
+<a href="/spec/first-program.html">Your first program</a>
+<strong>Language</strong>
+<a href="/spec/syntax.html">Syntax and layout</a>
+<a href="/spec/functions.html">Functions and bindings</a>
+<a href="/spec/types.html">Types and operators</a>
+<a href="/spec/control-flow.html">Conditions and loops</a>
+<strong>Values</strong>
+<a href="/spec/text.html">Strings and Unicode</a>
+<a href="/spec/arrays.html">Arrays and builders</a>
+<a href="/spec/records.html">Structs and maps</a>
+<a href="/spec/variants.html">Options and results</a>
+<strong>Interfaces</strong>
+<a href="/spec/json.html">JSON input and output</a>
+<a href="/spec/modules.html">Modules and imports</a>
+<strong>Toolchain</strong>
+<a href="/spec/testing.html">Tests and diagnostics</a>
+<a href="/spec/effects.html">Permissions and limits</a>
+<a href="/spec/native.html">Native programs</a>
+<a href="/spec/agents.html">Agent tools and MCP</a>
+<strong>Reference</strong>
+<a href="/spec/library.html">Standard library</a>
+<strong>Standard library</strong>
+<a href="/spec/library-basic.html">Operators and values</a>
+<a href="/spec/library-collections.html">Collections</a>
+<a aria-current="page" href="/spec/library-text.html">Text</a>
+<a href="/spec/library-math.html">Math and geometry</a>
+<a href="/spec/library-csv.html">CSV</a>
+<a href="/spec/library-dates.html">Dates and time</a>
+<a href="/spec/library-binary.html">Bytes and encoding</a>
+<a href="/spec/library-formats.html">Data formats</a>
+<a href="/spec/library-archive.html">Archives</a>
+<a href="/spec/library-stream.html">Streaming</a>
+<a href="/spec/library-effects.html">Host operations</a>
+</nav></aside>
+<article>
+<div class="crumb"><a href="/spec/">Language spec</a> / <a href="library.html">Standard library</a></div>
+<h1>Text</h1>
+<p>str_char, str_slice, str_find use Unicode scalar positions; # and padding use UTF-8 bytes. regex_search: byte offset or -1. ASCII case/space. Empty split delimiters trap.</p>
+<section class="entry" id="fn-str_chars"><h2><a href="#fn-str_chars">str_chars</a></h2><code>(str_chars str) -&gt; i64</code><p>Unicode scalar count.</p></section>
+<section class="entry" id="fn-str_char"><h2><a href="#fn-str_char">str_char</a></h2><code>(str_char str i64) -&gt; option str</code><p>Unicode scalar index, none when out of bounds.</p></section>
+<section class="entry" id="fn-str_slice"><h2><a href="#fn-str_slice">str_slice</a></h2><code>(str_slice str start:i64 count:i64) -&gt; str</code><p>Unicode scalar slice, checked bounds.</p></section>
+<section class="entry" id="fn-str_find"><h2><a href="#fn-str_find">str_find</a></h2><code>(str_find str str) -&gt; option i64</code><p>first match in scalar units, empty needle matches zero.</p></section>
+<section class="entry" id="fn-str_split"><h2><a href="#fn-str_split">str_split</a></h2><code>(str_split str delimiter:str) -&gt; [str]</code><p>preserve empty segments.</p></section>
+<section class="entry" id="fn-str_trim"><h2><a href="#fn-str_trim">str_trim</a></h2><code>(str_trim str) -&gt; str</code><p>trim ASCII whitespace.</p></section>
+<section class="entry" id="fn-str_replace"><h2><a href="#fn-str_replace">str_replace</a></h2><code>(str_replace str needle:str replacement:str) -&gt; str</code><p>all non-overlapping matches.</p></section>
+<section class="entry" id="fn-str_lower_ascii"><h2><a href="#fn-str_lower_ascii">str_lower_ascii</a></h2><code>(str_lower_ascii str) -&gt; str</code><p>ASCII lowercase only.</p></section>
+<section class="entry" id="fn-str_upper_ascii"><h2><a href="#fn-str_upper_ascii">str_upper_ascii</a></h2><code>(str_upper_ascii str) -&gt; str</code><p>ASCII uppercase only.</p></section>
+<section class="entry" id="fn-parse_i64"><h2><a href="#fn-parse_i64">parse_i64</a></h2><code>(parse_i64 str) -&gt; result i64 str</code><p>strict complete signed decimal with checked range.</p></section>
+<section class="entry" id="fn-parse_f64"><h2><a href="#fn-parse_f64">parse_f64</a></h2><code>(parse_f64 str) -&gt; result f64 str</code><p>strict complete finite decimal/exponent, finite underflow accepted.</p></section>
+<section class="entry" id="fn-str_i64"><h2><a href="#fn-str_i64">str_i64</a></h2><code>(str_i64 i64) -&gt; str</code><p>decimal formatting.</p></section>
+<section class="entry" id="fn-str_f64"><h2><a href="#fn-str_f64">str_f64</a></h2><code>(str_f64 f64) -&gt; str</code><p>finite round-trip formatting.</p></section>
+<section class="entry" id="fn-regex_match"><h2><a href="#fn-regex_match">regex_match</a></h2><code>(regex_match pattern:str str) -&gt; result bool str</code><p>deterministic regular subset, full-string match</p></section>
+<section class="entry" id="fn-regex_search"><h2><a href="#fn-regex_search">regex_search</a></h2><code>(regex_search pattern:str str) -&gt; result i64 str</code><p>byte offset of first match or -1</p></section>
+<section class="entry" id="fn-str_format"><h2><a href="#fn-str_format">str_format</a></h2><code>(str_format str [str]) -&gt; result str str</code><p>sequential {} placeholders, {{ and }} escapes</p></section>
+<section class="entry" id="fn-str_normalize"><h2><a href="#fn-str_normalize">str_normalize</a></h2><code>(str_normalize str) -&gt; str</code><p>ASCII lowercase and collapse/trim ASCII whitespace</p></section>
+<section class="entry" id="fn-str_join"><h2><a href="#fn-str_join">str_join</a></h2><code>(str_join [str] separator:str) -&gt; str</code><p>Join the strings with the separator between them. An empty list gives an empty string.</p></section>
+<section class="entry" id="fn-str_starts_with"><h2><a href="#fn-str_starts_with">str_starts_with</a></h2><code>(str_starts_with str str) -&gt; bool</code><p>Test a byte-exact prefix. The empty prefix always matches.</p></section>
+<section class="entry" id="fn-str_ends_with"><h2><a href="#fn-str_ends_with">str_ends_with</a></h2><code>(str_ends_with str str) -&gt; bool</code><p>Test a byte-exact suffix. The empty suffix always matches.</p></section>
+<section class="entry" id="fn-str_contains"><h2><a href="#fn-str_contains">str_contains</a></h2><code>(str_contains str needle:str) -&gt; bool</code><p>empty needle is present</p></section>
+<section class="entry" id="fn-str_repeat"><h2><a href="#fn-str_repeat">str_repeat</a></h2><code>(str_repeat str count:i64) -&gt; str</code><p>count must be nonnegative</p></section>
+<section class="entry" id="fn-str_pad_left"><h2><a href="#fn-str_pad_left">str_pad_left</a></h2><code>(str_pad_left str width:i64) -&gt; str</code><p>pads with ASCII spaces</p></section>
+<section class="entry" id="fn-str_pad_right"><h2><a href="#fn-str_pad_right">str_pad_right</a></h2><code>(str_pad_right str width:i64) -&gt; str</code><p>pads with ASCII spaces</p></section>
+<section class="entry" id="fn-str_reverse"><h2><a href="#fn-str_reverse">str_reverse</a></h2><code>(str_reverse str) -&gt; str</code><p>reverses Unicode scalar values</p></section>
+<section class="entry" id="fn-str_count"><h2><a href="#fn-str_count">str_count</a></h2><code>(str_count str) -&gt; i64</code><p>Unicode scalar count</p></section>
+<section class="entry" id="fn-str_replace_first"><h2><a href="#fn-str_replace_first">str_replace_first</a></h2><code>(str_replace_first str needle:str replacement:str) -&gt; str</code><p>first non-overlapping byte match</p></section>
+<section class="entry" id="fn-str_replace_all"><h2><a href="#fn-str_replace_all">str_replace_all</a></h2><code>(str_replace_all str needle:str replacement:str) -&gt; str</code><p>all non-overlapping matches</p></section>
+<section class="entry" id="fn-str_slug_ascii"><h2><a href="#fn-str_slug_ascii">str_slug_ascii</a></h2><code>(str_slug_ascii str) -&gt; str</code><p>lowercase ASCII alphanumerics separated by single dashes</p></section>
+<section class="entry" id="fn-str_is_ascii"><h2><a href="#fn-str_is_ascii">str_is_ascii</a></h2><code>(str_is_ascii str) -&gt; bool</code><p>True if every byte is below 128.</p></section>
+<section class="entry" id="fn-str_hex_encode"><h2><a href="#fn-str_hex_encode">str_hex_encode</a></h2><code>(str_hex_encode str) -&gt; str</code><p>lowercase hex of UTF-8 bytes</p></section>
+<section class="entry" id="fn-str_hex_decode"><h2><a href="#fn-str_hex_decode">str_hex_decode</a></h2><code>(str_hex_decode str) -&gt; result str str</code><p>accepts either hex case</p></section>
+<nav class="pager" aria-label="Adjacent articles"><a href="/spec/library-collections.html"><small>← Previous</small>Collections</a><a href="/spec/library-math.html"><small>Next →</small>Math and geometry</a></nav>
+</article>
+<nav class="contents" aria-label="On this page"></nav>
+</main>
+<footer><div class="wrap"><a class="brand" href="/"><img src="/favicon.svg?v=2" alt="" width="29" height="21">Apodexis</a>
+<span>Experimental · 0.1.11</span><a href="https://github.com/doesntdev/apodexis/blob/main/LICENSE">MIT license</a>
+<a href="/spec/">Language spec</a><a href="https://github.com/doesntdev/apodexis">GitHub ↗</a><a href="#top">Back to top ↑</a></div></footer>
+</body>
+</html>

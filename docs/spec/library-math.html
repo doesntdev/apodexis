@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math and geometry · Apodexis</title>
+<meta name="description" content="Decimal strings: scale 0..9. Modes: 0 truncate, 1 nearest ties away, 2 nearest ties to even, 3 floor. Exact arithmetic requires representable inputs. Overflow traps. Multiply/divide truncate. Radians, row-major matrices, xyzw quaternions.">
+<link rel="canonical" href="https://apodexis.dev/spec/library-math.html">
+<meta property="og:title" content="Math and geometry · Apodexis">
+<meta property="og:description" content="Decimal strings: scale 0..9. Modes: 0 truncate, 1 nearest ties away, 2 nearest ties to even, 3 floor. Exact arithmetic requires representable inputs. Overflow traps. Multiply/divide truncate. Radians, row-major matrices, xyzw quaternions.">
+<meta property="og:url" content="https://apodexis.dev/spec/library-math.html">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://apodexis.dev/assets/social.png">
+<meta property="og:image:alt" content="Apodexis, a language for humans and agents, with a pixel art desktop computer">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="/assets/space.woff2" crossorigin>
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/site.css?v=2">
+<script src="/site.js" defer></script>
+<link rel="stylesheet" href="/guide.css">
+<script defer src="/guide.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+<a class="brand" href="/"><img src="/favicon.svg?v=2" alt="" width="36" height="25">Apodexis</a>
+<nav aria-label="Main"><a href="/#playground">Playground</a><a href="/spec/" aria-current="page">Language spec</a><a href="/#benchmarks">Benchmarks</a></nav>
+<div class="actions"><button class="icon" id="theme" aria-label="Toggle color theme" title="Toggle color theme"><svg class="moon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg><svg class="sun" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></svg></button>
+<a class="git" href="https://github.com/doesntdev/apodexis" aria-label="Apodexis on GitHub"><svg class="github" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.15c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .8Z"/></svg><span>GitHub</span></a></div>
+</div></header>
+<main class="manual wrap" id="main">
+<aside>
+<div class="find">
+<div class="field"><svg class="search" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6"/></svg><input type="search" id="query" placeholder="Search the spec" aria-label="Search chapters and built-ins" autocomplete="off" spellcheck="false" maxlength="100"><kbd>/</kbd></div>
+<button id="toggle" aria-controls="chapters" aria-expanded="false">Chapters <span aria-hidden="true">⌄</span></button>
+<div id="matches" hidden><p role="status"></p><div></div></div>
+</div>
+<nav id="chapters" aria-label="Chapters">
+<strong>Start here</strong>
+<a href="/spec/">Language specification</a>
+<a href="/spec/first-program.html">Your first program</a>
+<strong>Language</strong>
+<a href="/spec/syntax.html">Syntax and layout</a>
+<a href="/spec/functions.html">Functions and bindings</a>
+<a href="/spec/types.html">Types and operators</a>
+<a href="/spec/control-flow.html">Conditions and loops</a>
+<strong>Values</strong>
+<a href="/spec/text.html">Strings and Unicode</a>
+<a href="/spec/arrays.html">Arrays and builders</a>
+<a href="/spec/records.html">Structs and maps</a>
+<a href="/spec/variants.html">Options and results</a>
+<strong>Interfaces</strong>
+<a href="/spec/json.html">JSON input and output</a>
+<a href="/spec/modules.html">Modules and imports</a>
+<strong>Toolchain</strong>
+<a href="/spec/testing.html">Tests and diagnostics</a>
+<a href="/spec/effects.html">Permissions and limits</a>
+<a href="/spec/native.html">Native programs</a>
+<a href="/spec/agents.html">Agent tools and MCP</a>
+<strong>Reference</strong>
+<a href="/spec/library.html">Standard library</a>
+<strong>Standard library</strong>
+<a href="/spec/library-basic.html">Operators and values</a>
+<a href="/spec/library-collections.html">Collections</a>
+<a href="/spec/library-text.html">Text</a>
+<a aria-current="page" href="/spec/library-math.html">Math and geometry</a>
+<a href="/spec/library-csv.html">CSV</a>
+<a href="/spec/library-dates.html">Dates and time</a>
+<a href="/spec/library-binary.html">Bytes and encoding</a>
+<a href="/spec/library-formats.html">Data formats</a>
+<a href="/spec/library-archive.html">Archives</a>
+<a href="/spec/library-stream.html">Streaming</a>
+<a href="/spec/library-effects.html">Host operations</a>
+</nav></aside>
+<article>
+<div class="crumb"><a href="/spec/">Language spec</a> / <a href="library.html">Standard library</a></div>
+<h1>Math and geometry</h1>
+<p>Decimal strings: scale 0..9. Modes: 0 truncate, 1 nearest ties away, 2 nearest ties to even, 3 floor. Exact arithmetic requires representable inputs. Overflow traps. Multiply/divide truncate. Radians, row-major matrices, xyzw quaternions.</p>
+<section class="entry" id="fn-decimal_add"><h2><a href="#fn-decimal_add">decimal_add</a></h2><code>(decimal_add str str scale:i64) -&gt; str</code><p>Exact addition at requested scale.</p></section>
+<section class="entry" id="fn-decimal_sub"><h2><a href="#fn-decimal_sub">decimal_sub</a></h2><code>(decimal_sub str str scale:i64) -&gt; str</code><p>Exact subtraction at requested scale.</p></section>
+<section class="entry" id="fn-decimal_mul"><h2><a href="#fn-decimal_mul">decimal_mul</a></h2><code>(decimal_mul str str scale:i64) -&gt; str</code><p>Product, truncated toward zero at requested scale.</p></section>
+<section class="entry" id="fn-decimal_div"><h2><a href="#fn-decimal_div">decimal_div</a></h2><code>(decimal_div str str scale:i64) -&gt; str</code><p>Quotient, truncated toward zero; zero denominator traps. Round separately with opcode 144 if needed.</p></section>
+<section class="entry" id="fn-decimal_round"><h2><a href="#fn-decimal_round">decimal_round</a></h2><code>(decimal_round str scale:i64 mode:i64) -&gt; str</code><p>Rescale a decimal with explicit rounding.</p></section>
+<section class="entry" id="fn-decimal_sqrt"><h2><a href="#fn-decimal_sqrt">decimal_sqrt</a></h2><code>(decimal_sqrt str scale:i64 mode:i64) -&gt; str</code><p>Nonnegative square root, rounded to scale; negative domain traps.</p></section>
+<section class="entry" id="fn-decimal_pow"><h2><a href="#fn-decimal_pow">decimal_pow</a></h2><code>(decimal_pow str exponent:i64 scale:i64) -&gt; str</code><p>Integer power, exponent 0..18; intermediates truncate toward zero.</p></section>
+<section class="entry" id="fn-decimal_mean"><h2><a href="#fn-decimal_mean">decimal_mean</a></h2><code>(decimal_mean [str] scale:i64 mode:i64) -&gt; str</code><p>Arithmetic mean.</p></section>
+<section class="entry" id="fn-decimal_variance"><h2><a href="#fn-decimal_variance">decimal_variance</a></h2><code>(decimal_variance [str] scale:i64 mode:i64) -&gt; str</code><p>Population variance.</p></section>
+<section class="entry" id="fn-decimal_stddev"><h2><a href="#fn-decimal_stddev">decimal_stddev</a></h2><code>(decimal_stddev [str] scale:i64 mode:i64) -&gt; str</code><p>Population standard deviation via integer square root.</p></section>
+<section class="entry" id="fn-decimal_median"><h2><a href="#fn-decimal_median">decimal_median</a></h2><code>(decimal_median [str] scale:i64) -&gt; str</code><p>Median; even-size midpoint truncates toward zero.</p></section>
+<section class="entry" id="fn-decimal_range"><h2><a href="#fn-decimal_range">decimal_range</a></h2><code>(decimal_range [str] scale:i64) -&gt; str</code><p>Largest minus smallest value.</p></section>
+<section class="entry" id="fn-decimal_compare"><h2><a href="#fn-decimal_compare">decimal_compare</a></h2><code>(decimal_compare str str) -&gt; i64</code><p>Returns -1, 0, or 1.</p></section>
+<section class="entry" id="fn-decimal_abs"><h2><a href="#fn-decimal_abs">decimal_abs</a></h2><code>(decimal_abs str scale:i64) -&gt; str</code><p>Absolute value.</p></section>
+<section class="entry" id="fn-decimal_negate"><h2><a href="#fn-decimal_negate">decimal_negate</a></h2><code>(decimal_negate str scale:i64) -&gt; str</code><p>Negation.</p></section>
+<section class="entry" id="fn-decimal_quantize"><h2><a href="#fn-decimal_quantize">decimal_quantize</a></h2><code>(decimal_quantize str scale:i64 mode:i64) -&gt; str</code><p>Explicit-mode rounding/rescaling (same semantics as 144).</p></section>
+<section class="entry" id="fn-decimal_percent"><h2><a href="#fn-decimal_percent">decimal_percent</a></h2><code>(decimal_percent str str scale:i64) -&gt; str</code><p>First value × percentage ÷ 100; truncated toward zero.</p></section>
+<section class="entry" id="fn-decimal_clamp"><h2><a href="#fn-decimal_clamp">decimal_clamp</a></h2><code>(decimal_clamp str str str) -&gt; str</code><p>Clamp to inclusive bounds; preserves the greatest input fractional precision.</p></section>
+<section class="entry" id="fn-decimal_reciprocal"><h2><a href="#fn-decimal_reciprocal">decimal_reciprocal</a></h2><code>(decimal_reciprocal str scale:i64 mode:i64) -&gt; str</code><p>1 ÷ value with explicit rounding.</p></section>
+<section class="entry" id="fn-decimal_square"><h2><a href="#fn-decimal_square">decimal_square</a></h2><code>(decimal_square str scale:i64) -&gt; str</code><p>Square at requested scale; truncated toward zero.</p></section>
+<section class="entry" id="fn-decimal_cube"><h2><a href="#fn-decimal_cube">decimal_cube</a></h2><code>(decimal_cube str scale:i64) -&gt; str</code><p>Cube at requested scale; truncated toward zero.</p></section>
+<section class="entry" id="fn-decimal_total"><h2><a href="#fn-decimal_total">decimal_total</a></h2><code>(decimal_total [str] scale:i64) -&gt; str</code><p>Bounded array total.</p></section>
+<section class="entry" id="fn-decimal_mean_abs_deviation"><h2><a href="#fn-decimal_mean_abs_deviation">decimal_mean_abs_deviation</a></h2><code>(decimal_mean_abs_deviation [str] scale:i64 mode:i64) -&gt; str</code><p>Mean absolute deviation from the exact mean, rounded once.</p></section>
+<section class="entry" id="fn-decimal_sample_variance"><h2><a href="#fn-decimal_sample_variance">decimal_sample_variance</a></h2><code>(decimal_sample_variance [str] scale:i64 mode:i64) -&gt; str</code><p>Sample variance with n−1 divisor; requires at least two values.</p></section>
+<section class="entry" id="fn-decimal_quantize_mode"><h2><a href="#fn-decimal_quantize_mode">decimal_quantize_mode</a></h2><code>(decimal_quantize_mode str scale:i64 mode:i64) -&gt; str</code><p>Explicit-mode rescaling (same semantics as 144).</p></section>
+<section class="entry" id="fn-decimal_sign"><h2><a href="#fn-decimal_sign">decimal_sign</a></h2><code>(decimal_sign str) -&gt; i64</code><p>Returns -1, 0, or 1.</p></section>
+<section class="entry" id="fn-decimal_is_zero"><h2><a href="#fn-decimal_is_zero">decimal_is_zero</a></h2><code>(decimal_is_zero str scale:i64) -&gt; bool</code><p>True when the decimal is zero.</p></section>
+<section class="entry" id="fn-decimal_sum"><h2><a href="#fn-decimal_sum">decimal_sum</a></h2><code>(decimal_sum [str] scale:i64) -&gt; str</code><p>Alias of decimal_total.</p></section>
+<section class="entry" id="fn-decimal_is_negative"><h2><a href="#fn-decimal_is_negative">decimal_is_negative</a></h2><code>(decimal_is_negative str) -&gt; bool</code><p>True for values below zero.</p></section>
+<section class="entry" id="fn-decimal_hypot"><h2><a href="#fn-decimal_hypot">decimal_hypot</a></h2><code>(decimal_hypot str str scale:i64) -&gt; str</code><p>sqrt(x²+y²), integer-root truncated at scale.</p></section>
+<section class="entry" id="fn-sin"><h2><a href="#fn-sin">sin</a></h2><code>(sin f64) -&gt; f64</code><p>radians for angular operations; finite result required</p></section>
+<section class="entry" id="fn-cos"><h2><a href="#fn-cos">cos</a></h2><code>(cos f64) -&gt; f64</code><p>radians for angular operations; finite result required</p></section>
+<section class="entry" id="fn-tan"><h2><a href="#fn-tan">tan</a></h2><code>(tan f64) -&gt; f64</code><p>radians for angular operations; finite result required</p></section>
+<section class="entry" id="fn-asin"><h2><a href="#fn-asin">asin</a></h2><code>(asin f64) -&gt; f64</code><p>radians for angular operations; finite result required</p></section>
+<section class="entry" id="fn-acos"><h2><a href="#fn-acos">acos</a></h2><code>(acos f64) -&gt; f64</code><p>radians for angular operations; finite result required</p></section>
+<section class="entry" id="fn-atan"><h2><a href="#fn-atan">atan</a></h2><code>(atan f64) -&gt; f64</code><p>radians for angular operations; finite result required</p></section>
+<section class="entry" id="fn-sqrt"><h2><a href="#fn-sqrt">sqrt</a></h2><code>(sqrt f64) -&gt; f64</code><p>radians for angular operations; finite result required</p></section>
+<section class="entry" id="fn-cbrt"><h2><a href="#fn-cbrt">cbrt</a></h2><code>(cbrt f64) -&gt; f64</code><p>radians for angular operations; finite result required</p></section>
+<section class="entry" id="fn-fabs"><h2><a href="#fn-fabs">fabs</a></h2><code>(fabs f64) -&gt; f64</code><p>radians for angular operations; finite result required</p></section>
+<section class="entry" id="fn-exp"><h2><a href="#fn-exp">exp</a></h2><code>(exp f64) -&gt; f64</code><p>radians for angular operations; finite result required</p></section>
+<section class="entry" id="fn-exp2"><h2><a href="#fn-exp2">exp2</a></h2><code>(exp2 f64) -&gt; f64</code><p>radians for angular operations; finite result required</p></section>
+<section class="entry" id="fn-log"><h2><a href="#fn-log">log</a></h2><code>(log f64) -&gt; f64</code><p>radians for angular operations; finite result required</p></section>
+<section class="entry" id="fn-log2"><h2><a href="#fn-log2">log2</a></h2><code>(log2 f64) -&gt; f64</code><p>radians for angular operations; finite result required</p></section>
+<section class="entry" id="fn-log10"><h2><a href="#fn-log10">log10</a></h2><code>(log10 f64) -&gt; f64</code><p>radians for angular operations; finite result required</p></section>
+<section class="entry" id="fn-floor"><h2><a href="#fn-floor">floor</a></h2><code>(floor f64) -&gt; f64</code><p>radians for angular operations; finite result required</p></section>
+<section class="entry" id="fn-ceil"><h2><a href="#fn-ceil">ceil</a></h2><code>(ceil f64) -&gt; f64</code><p>radians for angular operations; finite result required</p></section>
+<section class="entry" id="fn-round"><h2><a href="#fn-round">round</a></h2><code>(round f64) -&gt; f64</code><p>radians for angular operations; finite result required</p></section>
+<section class="entry" id="fn-trunc"><h2><a href="#fn-trunc">trunc</a></h2><code>(trunc f64) -&gt; f64</code><p>radians for angular operations; finite result required</p></section>
+<section class="entry" id="fn-sinh"><h2><a href="#fn-sinh">sinh</a></h2><code>(sinh f64) -&gt; f64</code><p>radians for angular operations; finite result required</p></section>
+<section class="entry" id="fn-cosh"><h2><a href="#fn-cosh">cosh</a></h2><code>(cosh f64) -&gt; f64</code><p>radians for angular operations; finite result required</p></section>
+<section class="entry" id="fn-tanh"><h2><a href="#fn-tanh">tanh</a></h2><code>(tanh f64) -&gt; f64</code><p>radians for angular operations; finite result required</p></section>
+<section class="entry" id="fn-atan2"><h2><a href="#fn-atan2">atan2</a></h2><code>(atan2 f64 f64) -&gt; f64</code><p>radians, atan2(y,x)</p></section>
+<section class="entry" id="fn-pow"><h2><a href="#fn-pow">pow</a></h2><code>(pow f64 f64) -&gt; f64</code><p>finite result required</p></section>
+<section class="entry" id="fn-hypot"><h2><a href="#fn-hypot">hypot</a></h2><code>(hypot f64 f64) -&gt; f64</code><p>finite result required</p></section>
+<section class="entry" id="fn-fmod"><h2><a href="#fn-fmod">fmod</a></h2><code>(fmod f64 f64) -&gt; f64</code><p>finite result required</p></section>
+<section class="entry" id="fn-fmin"><h2><a href="#fn-fmin">fmin</a></h2><code>(fmin f64 f64) -&gt; f64</code><p>finite result required</p></section>
+<section class="entry" id="fn-fmax"><h2><a href="#fn-fmax">fmax</a></h2><code>(fmax f64 f64) -&gt; f64</code><p>finite result required</p></section>
+<section class="entry" id="fn-clamp"><h2><a href="#fn-clamp">clamp</a></h2><code>(clamp f64 f64 f64) -&gt; f64</code><p>inclusive, ordered bounds</p></section>
+<section class="entry" id="fn-lerp"><h2><a href="#fn-lerp">lerp</a></h2><code>(lerp f64 f64 f64) -&gt; f64</code><p>linear interpolation</p></section>
+<section class="entry" id="fn-is_finite"><h2><a href="#fn-is_finite">is_finite</a></h2><code>(is_finite f64) -&gt; bool</code><p>finite predicate</p></section>
+<section class="entry" id="fn-vec_add"><h2><a href="#fn-vec_add">vec_add</a></h2><code>(vec_add [f64] [f64]) -&gt; [f64]</code><p>component sum</p></section>
+<section class="entry" id="fn-vec_sub"><h2><a href="#fn-vec_sub">vec_sub</a></h2><code>(vec_sub [f64] [f64]) -&gt; [f64]</code><p>component difference</p></section>
+<section class="entry" id="fn-vec_dot"><h2><a href="#fn-vec_dot">vec_dot</a></h2><code>(vec_dot [f64] [f64]) -&gt; f64</code><p>inner product</p></section>
+<section class="entry" id="fn-vec_distance"><h2><a href="#fn-vec_distance">vec_distance</a></h2><code>(vec_distance [f64] [f64]) -&gt; f64</code><p>Euclidean distance</p></section>
+<section class="entry" id="fn-vec_len"><h2><a href="#fn-vec_len">vec_len</a></h2><code>(vec_len [f64]) -&gt; f64</code><p>Euclidean length</p></section>
+<section class="entry" id="fn-vec_unit"><h2><a href="#fn-vec_unit">vec_unit</a></h2><code>(vec_unit [f64]) -&gt; [f64]</code><p>nonzero unit direction</p></section>
+<section class="entry" id="fn-vec_scale"><h2><a href="#fn-vec_scale">vec_scale</a></h2><code>(vec_scale [f64] f64) -&gt; [f64]</code><p>multiply by scalar</p></section>
+<section class="entry" id="fn-vec_cross"><h2><a href="#fn-vec_cross">vec_cross</a></h2><code>(vec_cross [f64] [f64]) -&gt; [f64]</code><p>right handed 3D cross product</p></section>
+<section class="entry" id="fn-mat_identity"><h2><a href="#fn-mat_identity">mat_identity</a></h2><code>(mat_identity i64) -&gt; [[f64]]</code><p>square identity</p></section>
+<section class="entry" id="fn-mat_transpose"><h2><a href="#fn-mat_transpose">mat_transpose</a></h2><code>(mat_transpose [[f64]]) -&gt; [[f64]]</code><p>rows become columns</p></section>
+<section class="entry" id="fn-mat_mul"><h2><a href="#fn-mat_mul">mat_mul</a></h2><code>(mat_mul [[f64]] [[f64]]) -&gt; [[f64]]</code><p>row-major product</p></section>
+<section class="entry" id="fn-mat_vec"><h2><a href="#fn-mat_vec">mat_vec</a></h2><code>(mat_vec [[f64]] [f64]) -&gt; [f64]</code><p>matrix times column vector</p></section>
+<section class="entry" id="fn-mat_inverse"><h2><a href="#fn-mat_inverse">mat_inverse</a></h2><code>(mat_inverse [[f64]]) -&gt; [[f64]]</code><p>square, pivoted Gauss-Jordan inverse</p></section>
+<section class="entry" id="fn-quat_axis"><h2><a href="#fn-quat_axis">quat_axis</a></h2><code>(quat_axis [f64] f64) -&gt; [f64]</code><p>unit rotation about nonzero 3D axis in radians</p></section>
+<section class="entry" id="fn-quat_euler"><h2><a href="#fn-quat_euler">quat_euler</a></h2><code>(quat_euler [f64]) -&gt; [f64]</code><p>radians; apply X then Y then Z</p></section>
+<section class="entry" id="fn-quat_from_to"><h2><a href="#fn-quat_from_to">quat_from_to</a></h2><code>(quat_from_to [f64] [f64]) -&gt; [f64]</code><p>shortest rotation between directions</p></section>
+<section class="entry" id="fn-quat_mul"><h2><a href="#fn-quat_mul">quat_mul</a></h2><code>(quat_mul [f64] [f64]) -&gt; [f64]</code><p>Hamilton product xyzw</p></section>
+<section class="entry" id="fn-quat_inv"><h2><a href="#fn-quat_inv">quat_inv</a></h2><code>(quat_inv [f64]) -&gt; [f64]</code><p>inverse of nonzero quaternion</p></section>
+<section class="entry" id="fn-quat_rotate"><h2><a href="#fn-quat_rotate">quat_rotate</a></h2><code>(quat_rotate [f64] [f64]) -&gt; [f64]</code><p>rotate 3D vector</p></section>
+<section class="entry" id="fn-quat_matrix"><h2><a href="#fn-quat_matrix">quat_matrix</a></h2><code>(quat_matrix [f64]) -&gt; [[f64]]</code><p>3x3 rotation matrix</p></section>
+<section class="entry" id="fn-quat_slerp"><h2><a href="#fn-quat_slerp">quat_slerp</a></h2><code>(quat_slerp [f64] [f64] f64) -&gt; [f64]</code><p>normalized short arc; 0..1</p></section>
+<nav class="pager" aria-label="Adjacent articles"><a href="/spec/library-text.html"><small>← Previous</small>Text</a><a href="/spec/library-csv.html"><small>Next →</small>CSV</a></nav>
+</article>
+<nav class="contents" aria-label="On this page"></nav>
+</main>
+<footer><div class="wrap"><a class="brand" href="/"><img src="/favicon.svg?v=2" alt="" width="29" height="21">Apodexis</a>
+<span>Experimental · 0.1.11</span><a href="https://github.com/doesntdev/apodexis/blob/main/LICENSE">MIT license</a>
+<a href="/spec/">Language spec</a><a href="https://github.com/doesntdev/apodexis">GitHub ↗</a><a href="#top">Back to top ↑</a></div></footer>
+</body>
+</html>

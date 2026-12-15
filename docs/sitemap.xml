@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>https://apodexis.dev/</loc></url>
+<url><loc>https://apodexis.dev/spec/</loc></url>
+<url><loc>https://apodexis.dev/spec/first-program.html</loc></url>
+<url><loc>https://apodexis.dev/spec/syntax.html</loc></url>
+<url><loc>https://apodexis.dev/spec/functions.html</loc></url>
+<url><loc>https://apodexis.dev/spec/types.html</loc></url>
+<url><loc>https://apodexis.dev/spec/control-flow.html</loc></url>
+<url><loc>https://apodexis.dev/spec/text.html</loc></url>
+<url><loc>https://apodexis.dev/spec/arrays.html</loc></url>
+<url><loc>https://apodexis.dev/spec/records.html</loc></url>
+<url><loc>https://apodexis.dev/spec/variants.html</loc></url>
+<url><loc>https://apodexis.dev/spec/json.html</loc></url>
+<url><loc>https://apodexis.dev/spec/modules.html</loc></url>
+<url><loc>https://apodexis.dev/spec/testing.html</loc></url>
+<url><loc>https://apodexis.dev/spec/effects.html</loc></url>
+<url><loc>https://apodexis.dev/spec/native.html</loc></url>
+<url><loc>https://apodexis.dev/spec/agents.html</loc></url>
+<url><loc>https://apodexis.dev/spec/library.html</loc></url>
+<url><loc>https://apodexis.dev/spec/library-basic.html</loc></url>
+<url><loc>https://apodexis.dev/spec/library-collections.html</loc></url>
+<url><loc>https://apodexis.dev/spec/library-text.html</loc></url>
+<url><loc>https://apodexis.dev/spec/library-math.html</loc></url>
+<url><loc>https://apodexis.dev/spec/library-csv.html</loc></url>
+<url><loc>https://apodexis.dev/spec/library-dates.html</loc></url>
+<url><loc>https://apodexis.dev/spec/library-binary.html</loc></url>
+<url><loc>https://apodexis.dev/spec/library-formats.html</loc></url>
+<url><loc>https://apodexis.dev/spec/library-archive.html</loc></url>
+<url><loc>https://apodexis.dev/spec/library-stream.html</loc></url>
+<url><loc>https://apodexis.dev/spec/library-effects.html</loc></url>
+</urlset>

@@ -7,6 +7,8 @@ from source. The same toolchain exposes checking, diagnostics, repair and
 controlled execution over MCP for agent workflows.
 
 **Start here:** [Project website](https://apodexis.dev/) ·
+[Playground](https://apodexis.dev/#playground) ·
+[Reader’s guide](https://apodexis.dev/spec/) ·
 [Language specification](docs/specification.md) ·
 [Initial setup](#initial-setup) · [Examples](#examples) ·
 [Agent integration](#agent-integration-with-mcp) · [Persistent tool library](docs/tool-library.md) · [Serve reviewed tools](docs/tool-serving.md) · [Local benchmarks](docs/benchmarks.md) ·

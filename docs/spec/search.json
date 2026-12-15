@@ -1,0 +1,1892 @@
+[
+ [
+  "+",
+  "library-basic.html#fn-add",
+  "Operators and values",
+  "(+ N N) -> N Add matching i64 or f64 operands."
+ ],
+ [
+  "-",
+  "library-basic.html#fn-subtract",
+  "Operators and values",
+  "(- N N) -> N Subtract matching i64 or f64 operands."
+ ],
+ [
+  "*",
+  "library-basic.html#fn-multiply",
+  "Operators and values",
+  "(* N N) -> N Multiply matching i64 or f64 operands."
+ ],
+ [
+  "/",
+  "library-basic.html#fn-divide",
+  "Operators and values",
+  "(/ N N) -> N Divide matching i64 or f64 operands under runtime zero checks."
+ ],
+ [
+  "%",
+  "library-basic.html#fn-remainder",
+  "Operators and values",
+  "(% i64 i64) -> i64 Compute the remainder of matching i64 operands."
+ ],
+ [
+  "=",
+  "library-basic.html#fn-equal",
+  "Operators and values",
+  "(= T T) -> bool Test equality of matching non-builder values."
+ ],
+ [
+  "!=",
+  "library-basic.html#fn-unequal",
+  "Operators and values",
+  "(!= T T) -> bool Test inequality of matching non-builder values."
+ ],
+ [
+  "<",
+  "library-basic.html#fn-less",
+  "Operators and values",
+  "(< N N) -> bool Order matching numeric operands."
+ ],
+ [
+  "<=",
+  "library-basic.html#fn-le",
+  "Operators and values",
+  "(<= N N) -> bool Order matching numeric operands."
+ ],
+ [
+  ">",
+  "library-basic.html#fn-greater",
+  "Operators and values",
+  "(> N N) -> bool Order matching numeric operands."
+ ],
+ [
+  ">=",
+  "library-basic.html#fn-ge",
+  "Operators and values",
+  "(>= N N) -> bool Order matching numeric operands."
+ ],
+ [
+  "!",
+  "library-basic.html#fn-not",
+  "Operators and values",
+  "(! bool) -> bool Negate a bool."
+ ],
+ [
+  "&",
+  "library-basic.html#fn-and",
+  "Operators and values",
+  "(& bool bool) -> bool Compute deterministic bool conjunction."
+ ],
+ [
+  "|",
+  "library-basic.html#fn-or",
+  "Operators and values",
+  "(| bool bool) -> bool Compute deterministic bool disjunction."
+ ],
+ [
+  "cat",
+  "library-basic.html#fn-cat",
+  "Operators and values",
+  "(cat str str) -> str Concatenate two strings."
+ ],
+ [
+  "#",
+  "library-basic.html#fn-length",
+  "Operators and values",
+  "(# array_map_or_str) -> i64 Return array or map size, or UTF-8 string byte length."
+ ],
+ [
+  "@",
+  "library-basic.html#fn-index",
+  "Operators and values",
+  "(@ [T] i64) -> T Read an array element by zero-based i64 index."
+ ],
+ [
+  ".",
+  "library-basic.html#fn-field",
+  "Operators and values",
+  "(. Row field) -> field_type Read a declared struct field."
+ ],
+ [
+  "buf",
+  "library-basic.html#fn-buf",
+  "Operators and values",
+  "(buf T capacity:i64) -> builder T Create a local-only bounded builder with an explicit capacity."
+ ],
+ [
+  "push",
+  "library-basic.html#fn-push",
+  "Operators and values",
+  "(push builder T T) -> builder T Append one value without exceeding builder capacity."
+ ],
+ [
+  "finish",
+  "library-basic.html#fn-finish",
+  "Operators and values",
+  "(finish builder T) -> [T] Finish a builder into an array."
+ ],
+ [
+  "count",
+  "library-basic.html#fn-count",
+  "Operators and values",
+  "(count builder T) -> i64 Return the current builder item count."
+ ],
+ [
+  "cap",
+  "library-basic.html#fn-cap",
+  "Operators and values",
+  "(cap builder T) -> i64 Return builder capacity."
+ ],
+ [
+  "i64",
+  "library-basic.html#fn-i64",
+  "Operators and values",
+  "(i64 N) -> i64 Convert an i64 or f64 value to i64."
+ ],
+ [
+  "f64",
+  "library-basic.html#fn-f64",
+  "Operators and values",
+  "(f64 N) -> f64 Convert an i64 or f64 value to f64."
+ ],
+ [
+  "ok",
+  "library-basic.html#fn-ok",
+  "Operators and values",
+  "(ok T) -> result T U Construct the ok variant under an expected result type."
+ ],
+ [
+  "err",
+  "library-basic.html#fn-err",
+  "Operators and values",
+  "(err U) -> result T U Construct the error variant under an expected result type."
+ ],
+ [
+  "some",
+  "library-basic.html#fn-some",
+  "Operators and values",
+  "(some T) -> option T Construct the some variant under an expected option type."
+ ],
+ [
+  "none",
+  "library-basic.html#fn-none",
+  "Operators and values",
+  "(none) -> option T Construct the none variant under an expected option type."
+ ],
+ [
+  "map",
+  "library-collections.html#fn-map",
+  "Collections",
+  "(map T) -> map T empty typed string-keyed map."
+ ],
+ [
+  "map_get",
+  "library-collections.html#fn-map_get",
+  "Collections",
+  "(map_get map T str) -> option T safe lookup."
+ ],
+ [
+  "map_put",
+  "library-collections.html#fn-map_put",
+  "Collections",
+  "(map_put map T str T) -> map T immutable insert/replace."
+ ],
+ [
+  "map_remove",
+  "library-collections.html#fn-map_remove",
+  "Collections",
+  "(map_remove map T str) -> map T immutable removal."
+ ],
+ [
+  "map_has",
+  "library-collections.html#fn-map_has",
+  "Collections",
+  "(map_has map T str) -> bool key membership."
+ ],
+ [
+  "map_keys",
+  "library-collections.html#fn-map_keys",
+  "Collections",
+  "(map_keys map T) -> [str] unsigned UTF-8 byte-sorted keys, including NUL."
+ ],
+ [
+  "map_values",
+  "library-collections.html#fn-map_values",
+  "Collections",
+  "(map_values map T) -> [T] same deterministic order as map_keys."
+ ],
+ [
+  "array_get",
+  "library-collections.html#fn-array_get",
+  "Collections",
+  "(array_get [T] i64) -> option T safe lookup."
+ ],
+ [
+  "array_set",
+  "library-collections.html#fn-array_set",
+  "Collections",
+  "(array_set [T] i64 T) -> [T] immutable replacement, checked bounds."
+ ],
+ [
+  "array_slice",
+  "library-collections.html#fn-array_slice",
+  "Collections",
+  "(array_slice [T] start:i64 count:i64) -> [T] checked bounds."
+ ],
+ [
+  "array_cat",
+  "library-collections.html#fn-array_cat",
+  "Collections",
+  "(array_cat [T] [T]) -> [T] immutable concatenation."
+ ],
+ [
+  "with",
+  "library-collections.html#fn-with",
+  "Collections",
+  "(with Row field=value ...) -> Row immutable validated named updates."
+ ],
+ [
+  "sort",
+  "library-collections.html#fn-sort",
+  "Collections",
+  "(sort [T]) -> [T] stable ascending scalar sort, strings by unsigned UTF-8 bytes."
+ ],
+ [
+  "reverse",
+  "library-collections.html#fn-reverse",
+  "Collections",
+  "(reverse [T]) -> [T] fresh reverse-order array."
+ ],
+ [
+  "unique",
+  "library-collections.html#fn-unique",
+  "Collections",
+  "(unique [T]) -> [T] keep first occurrence of each scalar, in input order."
+ ],
+ [
+  "sum",
+  "library-collections.html#fn-sum",
+  "Collections",
+  "(sum [N]) -> N checked i64 or finite f64, in input order; zero for empty."
+ ],
+ [
+  "min",
+  "library-collections.html#fn-min",
+  "Collections",
+  "(min [T]) -> option T lowest scalar, none for empty."
+ ],
+ [
+  "max",
+  "library-collections.html#fn-max",
+  "Collections",
+  "(max [T]) -> option T highest scalar, none for empty."
+ ],
+ [
+  "contains",
+  "library-collections.html#fn-contains",
+  "Collections",
+  "(contains [T] T) -> bool structural membership."
+ ],
+ [
+  "sort_by",
+  "library-collections.html#fn-sort_by",
+  "Collections",
+  "(sort_by [Row] field) -> [Row] stable ascending scalar field."
+ ],
+ [
+  "index_by",
+  "library-collections.html#fn-index_by",
+  "Collections",
+  "(index_by [Row] field:str) -> result map Row str unique str key or err duplicate_key."
+ ],
+ [
+  "group_by",
+  "library-collections.html#fn-group_by",
+  "Collections",
+  "(group_by [Row] field:str) -> map [Row] group in input order by str field."
+ ],
+ [
+  "filter",
+  "library-collections.html#fn-filter",
+  "Collections",
+  "(filter [T] predicate:T->bool) -> [T] static function predicate:T->bool, evaluated once per element."
+ ],
+ [
+  "map_push",
+  "library-collections.html#fn-map_push",
+  "Collections",
+  "(map_push builder map T str T) -> builder map T append str-keyed entry to a local (buf map T capacity)."
+ ],
+ [
+  "map_finish",
+  "library-collections.html#fn-map_finish",
+  "Collections",
+  "(map_finish builder map T) -> result map T str batch materialize singleton entries and reject duplicate keys."
+ ],
+ [
+  "str_chars",
+  "library-text.html#fn-str_chars",
+  "Text",
+  "(str_chars str) -> i64 Unicode scalar count."
+ ],
+ [
+  "str_char",
+  "library-text.html#fn-str_char",
+  "Text",
+  "(str_char str i64) -> option str Unicode scalar index, none when out of bounds."
+ ],
+ [
+  "str_slice",
+  "library-text.html#fn-str_slice",
+  "Text",
+  "(str_slice str start:i64 count:i64) -> str Unicode scalar slice, checked bounds."
+ ],
+ [
+  "str_find",
+  "library-text.html#fn-str_find",
+  "Text",
+  "(str_find str str) -> option i64 first match in scalar units, empty needle matches zero."
+ ],
+ [
+  "str_split",
+  "library-text.html#fn-str_split",
+  "Text",
+  "(str_split str delimiter:str) -> [str] preserve empty segments."
+ ],
+ [
+  "str_trim",
+  "library-text.html#fn-str_trim",
+  "Text",
+  "(str_trim str) -> str trim ASCII whitespace."
+ ],
+ [
+  "str_replace",
+  "library-text.html#fn-str_replace",
+  "Text",
+  "(str_replace str needle:str replacement:str) -> str all non-overlapping matches."
+ ],
+ [
+  "str_lower_ascii",
+  "library-text.html#fn-str_lower_ascii",
+  "Text",
+  "(str_lower_ascii str) -> str ASCII lowercase only."
+ ],
+ [
+  "str_upper_ascii",
+  "library-text.html#fn-str_upper_ascii",
+  "Text",
+  "(str_upper_ascii str) -> str ASCII uppercase only."
+ ],
+ [
+  "parse_i64",
+  "library-text.html#fn-parse_i64",
+  "Text",
+  "(parse_i64 str) -> result i64 str strict complete signed decimal with checked range."
+ ],
+ [
+  "parse_f64",
+  "library-text.html#fn-parse_f64",
+  "Text",
+  "(parse_f64 str) -> result f64 str strict complete finite decimal/exponent, finite underflow accepted."
+ ],
+ [
+  "str_i64",
+  "library-text.html#fn-str_i64",
+  "Text",
+  "(str_i64 i64) -> str decimal formatting."
+ ],
+ [
+  "str_f64",
+  "library-text.html#fn-str_f64",
+  "Text",
+  "(str_f64 f64) -> str finite round-trip formatting."
+ ],
+ [
+  "regex_match",
+  "library-text.html#fn-regex_match",
+  "Text",
+  "(regex_match pattern:str str) -> result bool str deterministic regular subset, full-string match"
+ ],
+ [
+  "regex_search",
+  "library-text.html#fn-regex_search",
+  "Text",
+  "(regex_search pattern:str str) -> result i64 str byte offset of first match or -1"
+ ],
+ [
+  "str_format",
+  "library-text.html#fn-str_format",
+  "Text",
+  "(str_format str [str]) -> result str str sequential {} placeholders, {{ and }} escapes"
+ ],
+ [
+  "str_normalize",
+  "library-text.html#fn-str_normalize",
+  "Text",
+  "(str_normalize str) -> str ASCII lowercase and collapse/trim ASCII whitespace"
+ ],
+ [
+  "str_join",
+  "library-text.html#fn-str_join",
+  "Text",
+  "(str_join [str] separator:str) -> str Join the strings with the separator between them. An empty list gives an empty string."
+ ],
+ [
+  "str_starts_with",
+  "library-text.html#fn-str_starts_with",
+  "Text",
+  "(str_starts_with str str) -> bool Test a byte-exact prefix. The empty prefix always matches."
+ ],
+ [
+  "str_ends_with",
+  "library-text.html#fn-str_ends_with",
+  "Text",
+  "(str_ends_with str str) -> bool Test a byte-exact suffix. The empty suffix always matches."
+ ],
+ [
+  "str_contains",
+  "library-text.html#fn-str_contains",
+  "Text",
+  "(str_contains str needle:str) -> bool empty needle is present"
+ ],
+ [
+  "str_repeat",
+  "library-text.html#fn-str_repeat",
+  "Text",
+  "(str_repeat str count:i64) -> str count must be nonnegative"
+ ],
+ [
+  "str_pad_left",
+  "library-text.html#fn-str_pad_left",
+  "Text",
+  "(str_pad_left str width:i64) -> str pads with ASCII spaces"
+ ],
+ [
+  "str_pad_right",
+  "library-text.html#fn-str_pad_right",
+  "Text",
+  "(str_pad_right str width:i64) -> str pads with ASCII spaces"
+ ],
+ [
+  "str_reverse",
+  "library-text.html#fn-str_reverse",
+  "Text",
+  "(str_reverse str) -> str reverses Unicode scalar values"
+ ],
+ [
+  "str_count",
+  "library-text.html#fn-str_count",
+  "Text",
+  "(str_count str) -> i64 Unicode scalar count"
+ ],
+ [
+  "str_replace_first",
+  "library-text.html#fn-str_replace_first",
+  "Text",
+  "(str_replace_first str needle:str replacement:str) -> str first non-overlapping byte match"
+ ],
+ [
+  "str_replace_all",
+  "library-text.html#fn-str_replace_all",
+  "Text",
+  "(str_replace_all str needle:str replacement:str) -> str all non-overlapping matches"
+ ],
+ [
+  "str_slug_ascii",
+  "library-text.html#fn-str_slug_ascii",
+  "Text",
+  "(str_slug_ascii str) -> str lowercase ASCII alphanumerics separated by single dashes"
+ ],
+ [
+  "str_is_ascii",
+  "library-text.html#fn-str_is_ascii",
+  "Text",
+  "(str_is_ascii str) -> bool True if every byte is below 128."
+ ],
+ [
+  "str_hex_encode",
+  "library-text.html#fn-str_hex_encode",
+  "Text",
+  "(str_hex_encode str) -> str lowercase hex of UTF-8 bytes"
+ ],
+ [
+  "str_hex_decode",
+  "library-text.html#fn-str_hex_decode",
+  "Text",
+  "(str_hex_decode str) -> result str str accepts either hex case"
+ ],
+ [
+  "decimal_add",
+  "library-math.html#fn-decimal_add",
+  "Math and geometry",
+  "(decimal_add str str scale:i64) -> str Exact addition at requested scale."
+ ],
+ [
+  "decimal_sub",
+  "library-math.html#fn-decimal_sub",
+  "Math and geometry",
+  "(decimal_sub str str scale:i64) -> str Exact subtraction at requested scale."
+ ],
+ [
+  "decimal_mul",
+  "library-math.html#fn-decimal_mul",
+  "Math and geometry",
+  "(decimal_mul str str scale:i64) -> str Product, truncated toward zero at requested scale."
+ ],
+ [
+  "decimal_div",
+  "library-math.html#fn-decimal_div",
+  "Math and geometry",
+  "(decimal_div str str scale:i64) -> str Quotient, truncated toward zero; zero denominator traps. Round separately with opcode 144 if needed."
+ ],
+ [
+  "decimal_round",
+  "library-math.html#fn-decimal_round",
+  "Math and geometry",
+  "(decimal_round str scale:i64 mode:i64) -> str Rescale a decimal with explicit rounding."
+ ],
+ [
+  "decimal_sqrt",
+  "library-math.html#fn-decimal_sqrt",
+  "Math and geometry",
+  "(decimal_sqrt str scale:i64 mode:i64) -> str Nonnegative square root, rounded to scale; negative domain traps."
+ ],
+ [
+  "decimal_pow",
+  "library-math.html#fn-decimal_pow",
+  "Math and geometry",
+  "(decimal_pow str exponent:i64 scale:i64) -> str Integer power, exponent 0..18; intermediates truncate toward zero."
+ ],
+ [
+  "decimal_mean",
+  "library-math.html#fn-decimal_mean",
+  "Math and geometry",
+  "(decimal_mean [str] scale:i64 mode:i64) -> str Arithmetic mean."
+ ],
+ [
+  "decimal_variance",
+  "library-math.html#fn-decimal_variance",
+  "Math and geometry",
+  "(decimal_variance [str] scale:i64 mode:i64) -> str Population variance."
+ ],
+ [
+  "decimal_stddev",
+  "library-math.html#fn-decimal_stddev",
+  "Math and geometry",
+  "(decimal_stddev [str] scale:i64 mode:i64) -> str Population standard deviation via integer square root."
+ ],
+ [
+  "decimal_median",
+  "library-math.html#fn-decimal_median",
+  "Math and geometry",
+  "(decimal_median [str] scale:i64) -> str Median; even-size midpoint truncates toward zero."
+ ],
+ [
+  "decimal_range",
+  "library-math.html#fn-decimal_range",
+  "Math and geometry",
+  "(decimal_range [str] scale:i64) -> str Largest minus smallest value."
+ ],
+ [
+  "decimal_compare",
+  "library-math.html#fn-decimal_compare",
+  "Math and geometry",
+  "(decimal_compare str str) -> i64 Returns -1, 0, or 1."
+ ],
+ [
+  "decimal_abs",
+  "library-math.html#fn-decimal_abs",
+  "Math and geometry",
+  "(decimal_abs str scale:i64) -> str Absolute value."
+ ],
+ [
+  "decimal_negate",
+  "library-math.html#fn-decimal_negate",
+  "Math and geometry",
+  "(decimal_negate str scale:i64) -> str Negation."
+ ],
+ [
+  "decimal_quantize",
+  "library-math.html#fn-decimal_quantize",
+  "Math and geometry",
+  "(decimal_quantize str scale:i64 mode:i64) -> str Explicit-mode rounding/rescaling (same semantics as 144)."
+ ],
+ [
+  "decimal_percent",
+  "library-math.html#fn-decimal_percent",
+  "Math and geometry",
+  "(decimal_percent str str scale:i64) -> str First value × percentage ÷ 100; truncated toward zero."
+ ],
+ [
+  "decimal_clamp",
+  "library-math.html#fn-decimal_clamp",
+  "Math and geometry",
+  "(decimal_clamp str str str) -> str Clamp to inclusive bounds; preserves the greatest input fractional precision."
+ ],
+ [
+  "decimal_reciprocal",
+  "library-math.html#fn-decimal_reciprocal",
+  "Math and geometry",
+  "(decimal_reciprocal str scale:i64 mode:i64) -> str 1 ÷ value with explicit rounding."
+ ],
+ [
+  "decimal_square",
+  "library-math.html#fn-decimal_square",
+  "Math and geometry",
+  "(decimal_square str scale:i64) -> str Square at requested scale; truncated toward zero."
+ ],
+ [
+  "decimal_cube",
+  "library-math.html#fn-decimal_cube",
+  "Math and geometry",
+  "(decimal_cube str scale:i64) -> str Cube at requested scale; truncated toward zero."
+ ],
+ [
+  "decimal_total",
+  "library-math.html#fn-decimal_total",
+  "Math and geometry",
+  "(decimal_total [str] scale:i64) -> str Bounded array total."
+ ],
+ [
+  "decimal_mean_abs_deviation",
+  "library-math.html#fn-decimal_mean_abs_deviation",
+  "Math and geometry",
+  "(decimal_mean_abs_deviation [str] scale:i64 mode:i64) -> str Mean absolute deviation from the exact mean, rounded once."
+ ],
+ [
+  "decimal_sample_variance",
+  "library-math.html#fn-decimal_sample_variance",
+  "Math and geometry",
+  "(decimal_sample_variance [str] scale:i64 mode:i64) -> str Sample variance with n−1 divisor; requires at least two values."
+ ],
+ [
+  "decimal_quantize_mode",
+  "library-math.html#fn-decimal_quantize_mode",
+  "Math and geometry",
+  "(decimal_quantize_mode str scale:i64 mode:i64) -> str Explicit-mode rescaling (same semantics as 144)."
+ ],
+ [
+  "decimal_sign",
+  "library-math.html#fn-decimal_sign",
+  "Math and geometry",
+  "(decimal_sign str) -> i64 Returns -1, 0, or 1."
+ ],
+ [
+  "decimal_is_zero",
+  "library-math.html#fn-decimal_is_zero",
+  "Math and geometry",
+  "(decimal_is_zero str scale:i64) -> bool True when the decimal is zero."
+ ],
+ [
+  "decimal_sum",
+  "library-math.html#fn-decimal_sum",
+  "Math and geometry",
+  "(decimal_sum [str] scale:i64) -> str Alias of decimal_total."
+ ],
+ [
+  "decimal_is_negative",
+  "library-math.html#fn-decimal_is_negative",
+  "Math and geometry",
+  "(decimal_is_negative str) -> bool True for values below zero."
+ ],
+ [
+  "decimal_hypot",
+  "library-math.html#fn-decimal_hypot",
+  "Math and geometry",
+  "(decimal_hypot str str scale:i64) -> str sqrt(x²+y²), integer-root truncated at scale."
+ ],
+ [
+  "sin",
+  "library-math.html#fn-sin",
+  "Math and geometry",
+  "(sin f64) -> f64 radians for angular operations; finite result required"
+ ],
+ [
+  "cos",
+  "library-math.html#fn-cos",
+  "Math and geometry",
+  "(cos f64) -> f64 radians for angular operations; finite result required"
+ ],
+ [
+  "tan",
+  "library-math.html#fn-tan",
+  "Math and geometry",
+  "(tan f64) -> f64 radians for angular operations; finite result required"
+ ],
+ [
+  "asin",
+  "library-math.html#fn-asin",
+  "Math and geometry",
+  "(asin f64) -> f64 radians for angular operations; finite result required"
+ ],
+ [
+  "acos",
+  "library-math.html#fn-acos",
+  "Math and geometry",
+  "(acos f64) -> f64 radians for angular operations; finite result required"
+ ],
+ [
+  "atan",
+  "library-math.html#fn-atan",
+  "Math and geometry",
+  "(atan f64) -> f64 radians for angular operations; finite result required"
+ ],
+ [
+  "sqrt",
+  "library-math.html#fn-sqrt",
+  "Math and geometry",
+  "(sqrt f64) -> f64 radians for angular operations; finite result required"
+ ],
+ [
+  "cbrt",
+  "library-math.html#fn-cbrt",
+  "Math and geometry",
+  "(cbrt f64) -> f64 radians for angular operations; finite result required"
+ ],
+ [
+  "fabs",
+  "library-math.html#fn-fabs",
+  "Math and geometry",
+  "(fabs f64) -> f64 radians for angular operations; finite result required"
+ ],
+ [
+  "exp",
+  "library-math.html#fn-exp",
+  "Math and geometry",
+  "(exp f64) -> f64 radians for angular operations; finite result required"
+ ],
+ [
+  "exp2",
+  "library-math.html#fn-exp2",
+  "Math and geometry",
+  "(exp2 f64) -> f64 radians for angular operations; finite result required"
+ ],
+ [
+  "log",
+  "library-math.html#fn-log",
+  "Math and geometry",
+  "(log f64) -> f64 radians for angular operations; finite result required"
+ ],
+ [
+  "log2",
+  "library-math.html#fn-log2",
+  "Math and geometry",
+  "(log2 f64) -> f64 radians for angular operations; finite result required"
+ ],
+ [
+  "log10",
+  "library-math.html#fn-log10",
+  "Math and geometry",
+  "(log10 f64) -> f64 radians for angular operations; finite result required"
+ ],
+ [
+  "floor",
+  "library-math.html#fn-floor",
+  "Math and geometry",
+  "(floor f64) -> f64 radians for angular operations; finite result required"
+ ],
+ [
+  "ceil",
+  "library-math.html#fn-ceil",
+  "Math and geometry",
+  "(ceil f64) -> f64 radians for angular operations; finite result required"
+ ],
+ [
+  "round",
+  "library-math.html#fn-round",
+  "Math and geometry",
+  "(round f64) -> f64 radians for angular operations; finite result required"
+ ],
+ [
+  "trunc",
+  "library-math.html#fn-trunc",
+  "Math and geometry",
+  "(trunc f64) -> f64 radians for angular operations; finite result required"
+ ],
+ [
+  "sinh",
+  "library-math.html#fn-sinh",
+  "Math and geometry",
+  "(sinh f64) -> f64 radians for angular operations; finite result required"
+ ],
+ [
+  "cosh",
+  "library-math.html#fn-cosh",
+  "Math and geometry",
+  "(cosh f64) -> f64 radians for angular operations; finite result required"
+ ],
+ [
+  "tanh",
+  "library-math.html#fn-tanh",
+  "Math and geometry",
+  "(tanh f64) -> f64 radians for angular operations; finite result required"
+ ],
+ [
+  "atan2",
+  "library-math.html#fn-atan2",
+  "Math and geometry",
+  "(atan2 f64 f64) -> f64 radians, atan2(y,x)"
+ ],
+ [
+  "pow",
+  "library-math.html#fn-pow",
+  "Math and geometry",
+  "(pow f64 f64) -> f64 finite result required"
+ ],
+ [
+  "hypot",
+  "library-math.html#fn-hypot",
+  "Math and geometry",
+  "(hypot f64 f64) -> f64 finite result required"
+ ],
+ [
+  "fmod",
+  "library-math.html#fn-fmod",
+  "Math and geometry",
+  "(fmod f64 f64) -> f64 finite result required"
+ ],
+ [
+  "fmin",
+  "library-math.html#fn-fmin",
+  "Math and geometry",
+  "(fmin f64 f64) -> f64 finite result required"
+ ],
+ [
+  "fmax",
+  "library-math.html#fn-fmax",
+  "Math and geometry",
+  "(fmax f64 f64) -> f64 finite result required"
+ ],
+ [
+  "clamp",
+  "library-math.html#fn-clamp",
+  "Math and geometry",
+  "(clamp f64 f64 f64) -> f64 inclusive, ordered bounds"
+ ],
+ [
+  "lerp",
+  "library-math.html#fn-lerp",
+  "Math and geometry",
+  "(lerp f64 f64 f64) -> f64 linear interpolation"
+ ],
+ [
+  "is_finite",
+  "library-math.html#fn-is_finite",
+  "Math and geometry",
+  "(is_finite f64) -> bool finite predicate"
+ ],
+ [
+  "vec_add",
+  "library-math.html#fn-vec_add",
+  "Math and geometry",
+  "(vec_add [f64] [f64]) -> [f64] component sum"
+ ],
+ [
+  "vec_sub",
+  "library-math.html#fn-vec_sub",
+  "Math and geometry",
+  "(vec_sub [f64] [f64]) -> [f64] component difference"
+ ],
+ [
+  "vec_dot",
+  "library-math.html#fn-vec_dot",
+  "Math and geometry",
+  "(vec_dot [f64] [f64]) -> f64 inner product"
+ ],
+ [
+  "vec_distance",
+  "library-math.html#fn-vec_distance",
+  "Math and geometry",
+  "(vec_distance [f64] [f64]) -> f64 Euclidean distance"
+ ],
+ [
+  "vec_len",
+  "library-math.html#fn-vec_len",
+  "Math and geometry",
+  "(vec_len [f64]) -> f64 Euclidean length"
+ ],
+ [
+  "vec_unit",
+  "library-math.html#fn-vec_unit",
+  "Math and geometry",
+  "(vec_unit [f64]) -> [f64] nonzero unit direction"
+ ],
+ [
+  "vec_scale",
+  "library-math.html#fn-vec_scale",
+  "Math and geometry",
+  "(vec_scale [f64] f64) -> [f64] multiply by scalar"
+ ],
+ [
+  "vec_cross",
+  "library-math.html#fn-vec_cross",
+  "Math and geometry",
+  "(vec_cross [f64] [f64]) -> [f64] right handed 3D cross product"
+ ],
+ [
+  "mat_identity",
+  "library-math.html#fn-mat_identity",
+  "Math and geometry",
+  "(mat_identity i64) -> [[f64]] square identity"
+ ],
+ [
+  "mat_transpose",
+  "library-math.html#fn-mat_transpose",
+  "Math and geometry",
+  "(mat_transpose [[f64]]) -> [[f64]] rows become columns"
+ ],
+ [
+  "mat_mul",
+  "library-math.html#fn-mat_mul",
+  "Math and geometry",
+  "(mat_mul [[f64]] [[f64]]) -> [[f64]] row-major product"
+ ],
+ [
+  "mat_vec",
+  "library-math.html#fn-mat_vec",
+  "Math and geometry",
+  "(mat_vec [[f64]] [f64]) -> [f64] matrix times column vector"
+ ],
+ [
+  "mat_inverse",
+  "library-math.html#fn-mat_inverse",
+  "Math and geometry",
+  "(mat_inverse [[f64]]) -> [[f64]] square, pivoted Gauss-Jordan inverse"
+ ],
+ [
+  "quat_axis",
+  "library-math.html#fn-quat_axis",
+  "Math and geometry",
+  "(quat_axis [f64] f64) -> [f64] unit rotation about nonzero 3D axis in radians"
+ ],
+ [
+  "quat_euler",
+  "library-math.html#fn-quat_euler",
+  "Math and geometry",
+  "(quat_euler [f64]) -> [f64] radians; apply X then Y then Z"
+ ],
+ [
+  "quat_from_to",
+  "library-math.html#fn-quat_from_to",
+  "Math and geometry",
+  "(quat_from_to [f64] [f64]) -> [f64] shortest rotation between directions"
+ ],
+ [
+  "quat_mul",
+  "library-math.html#fn-quat_mul",
+  "Math and geometry",
+  "(quat_mul [f64] [f64]) -> [f64] Hamilton product xyzw"
+ ],
+ [
+  "quat_inv",
+  "library-math.html#fn-quat_inv",
+  "Math and geometry",
+  "(quat_inv [f64]) -> [f64] inverse of nonzero quaternion"
+ ],
+ [
+  "quat_rotate",
+  "library-math.html#fn-quat_rotate",
+  "Math and geometry",
+  "(quat_rotate [f64] [f64]) -> [f64] rotate 3D vector"
+ ],
+ [
+  "quat_matrix",
+  "library-math.html#fn-quat_matrix",
+  "Math and geometry",
+  "(quat_matrix [f64]) -> [[f64]] 3x3 rotation matrix"
+ ],
+ [
+  "quat_slerp",
+  "library-math.html#fn-quat_slerp",
+  "Math and geometry",
+  "(quat_slerp [f64] [f64] f64) -> [f64] normalized short arc; 0..1"
+ ],
+ [
+  "table_decode",
+  "library-csv.html#fn-table_decode",
+  "CSV",
+  "(table_decode Row [[str]]) -> result [Row] str header plus [[str]] cells. Flat struct, exact names, checked scalar parsing."
+ ],
+ [
+  "csv_decode",
+  "library-csv.html#fn-csv_decode",
+  "CSV",
+  "(csv_decode Row str) -> result [Row] str strict rectangular CSV, checked header mapping and scalar columns."
+ ],
+ [
+  "csv_parse",
+  "library-csv.html#fn-csv_parse",
+  "CSV",
+  "(csv_parse str) -> result [[str]] str strict rectangular CSV with RFC-style quoted fields"
+ ],
+ [
+  "csv_encode",
+  "library-csv.html#fn-csv_encode",
+  "CSV",
+  "(csv_encode [[str]]) -> result str str deterministic CSV encoding"
+ ],
+ [
+  "csv_select",
+  "library-csv.html#fn-csv_select",
+  "CSV",
+  "(csv_select [[str]] headers:[str]) -> result [[str]] str select unique header columns"
+ ],
+ [
+  "date_parse",
+  "library-dates.html#fn-date_parse",
+  "Dates and time",
+  "(date_parse str) -> result i64 str Strict YYYY-MM-DD to epoch days."
+ ],
+ [
+  "date_format",
+  "library-dates.html#fn-date_format",
+  "Dates and time",
+  "(date_format i64) -> result str str Epoch days to canonical YYYY-MM-DD."
+ ],
+ [
+  "date_add_days",
+  "library-dates.html#fn-date_add_days",
+  "Dates and time",
+  "(date_add_days i64 amount:i64) -> result i64 str Checked day addition; result must remain in supported calendar years."
+ ],
+ [
+  "date_add_months",
+  "library-dates.html#fn-date_add_months",
+  "Dates and time",
+  "(date_add_months i64 amount:i64) -> result i64 str Calendar-month addition. If the target month is shorter, clamp to its final day (Jan 31 + 1 month -> last day of February)."
+ ],
+ [
+  "date_diff_days",
+  "library-dates.html#fn-date_diff_days",
+  "Dates and time",
+  "(date_diff_days i64 i64) -> result i64 str First epoch-day value minus second. Both inputs must be supported dates."
+ ],
+ [
+  "date_weekday",
+  "library-dates.html#fn-date_weekday",
+  "Dates and time",
+  "(date_weekday i64) -> result i64 str ISO weekday number: Monday=1 … Sunday=7."
+ ],
+ [
+  "date_is_leap_year",
+  "library-dates.html#fn-date_is_leap_year",
+  "Dates and time",
+  "(date_is_leap_year year:i64) -> result bool str Gregorian leap-year rule; input year must be 1..9999."
+ ],
+ [
+  "timestamp_parse",
+  "library-dates.html#fn-timestamp_parse",
+  "Dates and time",
+  "(timestamp_parse str) -> result i64 str Strict YYYY-MM-DDTHH:MM:SSZ or numeric offset ±HH:MM; returns UTC epoch seconds."
+ ],
+ [
+  "timestamp_format",
+  "library-dates.html#fn-timestamp_format",
+  "Dates and time",
+  "(timestamp_format i64) -> result str str Epoch seconds to canonical UTC YYYY-MM-DDTHH:MM:SSZ."
+ ],
+ [
+  "timestamp_date",
+  "library-dates.html#fn-timestamp_date",
+  "Dates and time",
+  "(timestamp_date i64) -> result i64 str UTC epoch-day containing the timestamp; negative seconds use floor division."
+ ],
+ [
+  "date_at_utc",
+  "library-dates.html#fn-date_at_utc",
+  "Dates and time",
+  "(date_at_utc i64) -> result i64 str Midnight UTC seconds for an epoch-day."
+ ],
+ [
+  "timestamp_add_seconds",
+  "library-dates.html#fn-timestamp_add_seconds",
+  "Dates and time",
+  "(timestamp_add_seconds i64 amount:i64) -> result i64 str Checked timestamp addition; result must remain in supported years."
+ ],
+ [
+  "timestamp_diff_seconds",
+  "library-dates.html#fn-timestamp_diff_seconds",
+  "Dates and time",
+  "(timestamp_diff_seconds i64 i64) -> result i64 str First timestamp minus second, checked."
+ ],
+ [
+  "timestamp_parse_offset",
+  "library-dates.html#fn-timestamp_parse_offset",
+  "Dates and time",
+  "(timestamp_parse_offset str) -> result i64 str Same timestamp grammar as 107 but requires a numeric ±HH:MM offset (rejects Z)."
+ ],
+ [
+  "duration_parse",
+  "library-dates.html#fn-duration_parse",
+  "Dates and time",
+  "(duration_parse str) -> result i64 str Strict whole-second ISO subset: optional -, then P, ordered day component and optional T with ordered hour/minute/second components. Examples: P3D, PT2H5M, -P1DT2S. Years, calendar months, weeks, fractions, plus sign and empty durations are rejected; the parsed signed-seconds range is full i64, including INT64_MIN."
+ ],
+ [
+  "duration_format",
+  "library-dates.html#fn-duration_format",
+  "Dates and time",
+  "(duration_format i64) -> result str str Canonical signed ISO duration, e.g. 93784 -> \"P1DT2H3M4S\"; zero is PT0S."
+ ],
+ [
+  "timestamp_add_duration",
+  "library-dates.html#fn-timestamp_add_duration",
+  "Dates and time",
+  "(timestamp_add_duration i64 i64) -> result i64 str Checked addition of whole duration seconds, bounded to supported timestamp years."
+ ],
+ [
+  "date_month_length",
+  "library-dates.html#fn-date_month_length",
+  "Dates and time",
+  "(date_month_length year:i64 month:i64) -> result i64 str Gregorian month length for (year, month)."
+ ],
+ [
+  "timestamp_parts",
+  "library-dates.html#fn-timestamp_parts",
+  "Dates and time",
+  "(timestamp_parts i64) -> result [i64] str UTC [year, month, day, hour, minute, second]."
+ ],
+ [
+  "date_from_parts",
+  "library-dates.html#fn-date_from_parts",
+  "Dates and time",
+  "(date_from_parts year:i64 month:i64 day:i64) -> result i64 str Checked (year, month, day) to epoch days."
+ ],
+ [
+  "bytes_check",
+  "library-binary.html#fn-bytes_check",
+  "Bytes and encoding",
+  "(bytes_check [i64]) -> result [i64] str Return the same immutable array in ok if all values are bytes; otherwise err \"byte out of range\"."
+ ],
+ [
+  "bytes_length",
+  "library-binary.html#fn-bytes_length",
+  "Bytes and encoding",
+  "(bytes_length [i64]) -> result i64 str Checked byte count."
+ ],
+ [
+  "bytes_concat",
+  "library-binary.html#fn-bytes_concat",
+  "Bytes and encoding",
+  "(bytes_concat [i64] [i64]) -> result [i64] str Concatenate without interpreting text."
+ ],
+ [
+  "bytes_slice",
+  "library-binary.html#fn-bytes_slice",
+  "Bytes and encoding",
+  "(bytes_slice [i64] start:i64 count:i64) -> result [i64] str Zero-based (start,count); negative or out-of-range slice returns err \"byte slice out of bounds\"."
+ ],
+ [
+  "text_to_bytes",
+  "library-binary.html#fn-text_to_bytes",
+  "Bytes and encoding",
+  "(text_to_bytes str) -> [i64] Copy the UTF-8 byte representation of text (including embedded NUL)."
+ ],
+ [
+  "bytes_to_text",
+  "library-binary.html#fn-bytes_to_text",
+  "Bytes and encoding",
+  "(bytes_to_text [i64]) -> result str str Require valid UTF-8; NUL is valid. Invalid sequences return err \"invalid UTF-8 bytes\"."
+ ],
+ [
+  "base64_encode",
+  "library-binary.html#fn-base64_encode",
+  "Bytes and encoding",
+  "(base64_encode [i64]) -> result str str RFC 4648 standard alphabet, required = padding."
+ ],
+ [
+  "base64_decode",
+  "library-binary.html#fn-base64_decode",
+  "Bytes and encoding",
+  "(base64_decode str) -> result [i64] str Accept only canonical standard Base64: length multiple of four, correct final padding, no whitespace/alternate alphabet, and zero unused pad bits."
+ ],
+ [
+  "hex_encode",
+  "library-binary.html#fn-hex_encode",
+  "Bytes and encoding",
+  "(hex_encode [i64]) -> result str str Lowercase hexadecimal, two digits per byte."
+ ],
+ [
+  "hex_decode",
+  "library-binary.html#fn-hex_decode",
+  "Bytes and encoding",
+  "(hex_decode str) -> result [i64] str Accept only even-length lowercase [0-9a-f] text; uppercase is rejected as noncanonical."
+ ],
+ [
+  "sha256",
+  "library-binary.html#fn-sha256",
+  "Bytes and encoding",
+  "(sha256 [i64]) -> str Lowercase 64-character SHA-256 digest over raw bytes, including arbitrary non-UTF-8 bytes."
+ ],
+ [
+  "sha256_text",
+  "library-binary.html#fn-sha256_text",
+  "Bytes and encoding",
+  "(sha256_text str) -> str SHA-256 digest over the string's UTF-8 bytes."
+ ],
+ [
+  "sha256_join",
+  "library-binary.html#fn-sha256_join",
+  "Bytes and encoding",
+  "(sha256_join [i64] [i64]) -> str SHA-256 of left_bytes || right_bytes exactly: raw concatenation, with no delimiter, length prefix, terminator, or text conversion."
+ ],
+ [
+  "bytes_equal",
+  "library-binary.html#fn-bytes_equal",
+  "Bytes and encoding",
+  "(bytes_equal [i64] [i64]) -> result bool str Exact bytewise equality."
+ ],
+ [
+  "bytes_compare",
+  "library-binary.html#fn-bytes_compare",
+  "Bytes and encoding",
+  "(bytes_compare [i64] [i64]) -> result i64 str Unsigned lexicographic compare: -1, 0, or 1."
+ ],
+ [
+  "bytes_find",
+  "library-binary.html#fn-bytes_find",
+  "Bytes and encoding",
+  "(bytes_find [i64] needle:[i64]) -> result i64 str First matching byte offset; -1 when absent; empty needle matches at zero."
+ ],
+ [
+  "bytes_reverse",
+  "library-binary.html#fn-bytes_reverse",
+  "Bytes and encoding",
+  "(bytes_reverse [i64]) -> result [i64] str Reverse byte order."
+ ],
+ [
+  "bytes_repeat",
+  "library-binary.html#fn-bytes_repeat",
+  "Bytes and encoding",
+  "(bytes_repeat [i64] count:i64) -> result [i64] str Repeat zero or more times; negative counts return err \"invalid repeat count\"."
+ ],
+ [
+  "bytes_xor",
+  "library-binary.html#fn-bytes_xor",
+  "Bytes and encoding",
+  "(bytes_xor [i64] [i64]) -> result [i64] str Elementwise XOR; lengths must match or return err \"byte xor length mismatch\"."
+ ],
+ [
+  "bytes_pad",
+  "library-binary.html#fn-bytes_pad",
+  "Bytes and encoding",
+  "(bytes_pad [i64] target:i64 pad_byte:i64) -> result [i64] str Right-pad to target length with a 0–255 value; never truncates."
+ ],
+ [
+  "pack_u16_le",
+  "library-binary.html#fn-pack_u16_le",
+  "Bytes and encoding",
+  "(pack_u16_le i64) -> [i64] u16 le serialization"
+ ],
+ [
+  "unpack_u16_le",
+  "library-binary.html#fn-unpack_u16_le",
+  "Bytes and encoding",
+  "(unpack_u16_le [i64] offset:i64) -> i64 u16 le read"
+ ],
+ [
+  "pack_u32_le",
+  "library-binary.html#fn-pack_u32_le",
+  "Bytes and encoding",
+  "(pack_u32_le i64) -> [i64] u32 le serialization"
+ ],
+ [
+  "unpack_u32_le",
+  "library-binary.html#fn-unpack_u32_le",
+  "Bytes and encoding",
+  "(unpack_u32_le [i64] offset:i64) -> i64 u32 le read"
+ ],
+ [
+  "pack_i32_le",
+  "library-binary.html#fn-pack_i32_le",
+  "Bytes and encoding",
+  "(pack_i32_le i64) -> [i64] i32 le serialization"
+ ],
+ [
+  "unpack_i32_le",
+  "library-binary.html#fn-unpack_i32_le",
+  "Bytes and encoding",
+  "(unpack_i32_le [i64] offset:i64) -> i64 i32 le read"
+ ],
+ [
+  "pack_i64_le",
+  "library-binary.html#fn-pack_i64_le",
+  "Bytes and encoding",
+  "(pack_i64_le i64) -> [i64] i64 le serialization"
+ ],
+ [
+  "unpack_i64_le",
+  "library-binary.html#fn-unpack_i64_le",
+  "Bytes and encoding",
+  "(unpack_i64_le [i64] offset:i64) -> i64 i64 le read"
+ ],
+ [
+  "pack_f32_le",
+  "library-binary.html#fn-pack_f32_le",
+  "Bytes and encoding",
+  "(pack_f32_le [f64]) -> [i64] f32 le serialization"
+ ],
+ [
+  "unpack_f32_le",
+  "library-binary.html#fn-unpack_f32_le",
+  "Bytes and encoding",
+  "(unpack_f32_le [i64] offset:i64) -> f64 f32 le read"
+ ],
+ [
+  "pack_f64_le",
+  "library-binary.html#fn-pack_f64_le",
+  "Bytes and encoding",
+  "(pack_f64_le [f64]) -> [i64] f64 le serialization"
+ ],
+ [
+  "unpack_f64_le",
+  "library-binary.html#fn-unpack_f64_le",
+  "Bytes and encoding",
+  "(unpack_f64_le [i64] offset:i64) -> f64 f64 le read"
+ ],
+ [
+  "pack_u16_be",
+  "library-binary.html#fn-pack_u16_be",
+  "Bytes and encoding",
+  "(pack_u16_be i64) -> [i64] u16 be serialization"
+ ],
+ [
+  "unpack_u16_be",
+  "library-binary.html#fn-unpack_u16_be",
+  "Bytes and encoding",
+  "(unpack_u16_be [i64] offset:i64) -> i64 u16 be read"
+ ],
+ [
+  "pack_u32_be",
+  "library-binary.html#fn-pack_u32_be",
+  "Bytes and encoding",
+  "(pack_u32_be i64) -> [i64] u32 be serialization"
+ ],
+ [
+  "unpack_u32_be",
+  "library-binary.html#fn-unpack_u32_be",
+  "Bytes and encoding",
+  "(unpack_u32_be [i64] offset:i64) -> i64 u32 be read"
+ ],
+ [
+  "pack_i32_be",
+  "library-binary.html#fn-pack_i32_be",
+  "Bytes and encoding",
+  "(pack_i32_be i64) -> [i64] i32 be serialization"
+ ],
+ [
+  "unpack_i32_be",
+  "library-binary.html#fn-unpack_i32_be",
+  "Bytes and encoding",
+  "(unpack_i32_be [i64] offset:i64) -> i64 i32 be read"
+ ],
+ [
+  "pack_i64_be",
+  "library-binary.html#fn-pack_i64_be",
+  "Bytes and encoding",
+  "(pack_i64_be i64) -> [i64] i64 be serialization"
+ ],
+ [
+  "unpack_i64_be",
+  "library-binary.html#fn-unpack_i64_be",
+  "Bytes and encoding",
+  "(unpack_i64_be [i64] offset:i64) -> i64 i64 be read"
+ ],
+ [
+  "pack_f32_be",
+  "library-binary.html#fn-pack_f32_be",
+  "Bytes and encoding",
+  "(pack_f32_be [f64]) -> [i64] f32 be serialization"
+ ],
+ [
+  "unpack_f32_be",
+  "library-binary.html#fn-unpack_f32_be",
+  "Bytes and encoding",
+  "(unpack_f32_be [i64] offset:i64) -> f64 f32 be read"
+ ],
+ [
+  "pack_f64_be",
+  "library-binary.html#fn-pack_f64_be",
+  "Bytes and encoding",
+  "(pack_f64_be [f64]) -> [i64] f64 be serialization"
+ ],
+ [
+  "unpack_f64_be",
+  "library-binary.html#fn-unpack_f64_be",
+  "Bytes and encoding",
+  "(unpack_f64_be [i64] offset:i64) -> f64 f64 be read"
+ ],
+ [
+  "bytes_join",
+  "library-binary.html#fn-bytes_join",
+  "Bytes and encoding",
+  "(bytes_join [[i64]]) -> [i64] validate and concatenate byte arrays"
+ ],
+ [
+  "json_members",
+  "library-binary.html#fn-json_members",
+  "Bytes and encoding",
+  "(json_members str) -> map str map field names to encoded JSON values"
+ ],
+ [
+  "json_elements",
+  "library-binary.html#fn-json_elements",
+  "Bytes and encoding",
+  "(json_elements str) -> [str] array of encoded JSON values"
+ ],
+ [
+  "json_object",
+  "library-binary.html#fn-json_object",
+  "Bytes and encoding",
+  "(json_object map str) -> str assemble validated JSON members"
+ ],
+ [
+  "json_array",
+  "library-binary.html#fn-json_array",
+  "Bytes and encoding",
+  "(json_array [str]) -> str assemble validated JSON array"
+ ],
+ [
+  "json_decode",
+  "library-formats.html#fn-json_decode",
+  "Data formats",
+  "(json_decode T str) -> result T str concrete JSON input type marker and str evaluated once. Document validation failures, including duplicate fields, return diagnostic kind; resource failures propagate."
+ ],
+ [
+  "json_encode",
+  "library-formats.html#fn-json_encode",
+  "Data formats",
+  "(json_encode T) -> str existing concrete JSON-eligible types, evaluated once, finite numbers only. Resource failures and nonfinite traps propagate."
+ ],
+ [
+  "json_decode_fields",
+  "library-formats.html#fn-json_decode_fields",
+  "Data formats",
+  "(json_decode_fields T str) -> result T str strict typed JSON projection ignoring only unknown struct fields recursively. Required fields, maps, tagged wrappers, parsing and resource failures retain json_decode semantics; evaluates text once."
+ ],
+ [
+  "xml_decode",
+  "library-formats.html#fn-xml_decode",
+  "Data formats",
+  "(xml_decode str) -> result str str bounded XML tree encoded as compact JSON"
+ ],
+ [
+  "yaml_decode",
+  "library-formats.html#fn-yaml_decode",
+  "Data formats",
+  "(yaml_decode str) -> result str str bounded flat YAML mapping encoded as compact JSON"
+ ],
+ [
+  "xml_escape",
+  "library-formats.html#fn-xml_escape",
+  "Data formats",
+  "(xml_escape str) -> str XML text and attribute escaping"
+ ],
+ [
+  "xml_unescape",
+  "library-formats.html#fn-xml_unescape",
+  "Data formats",
+  "(xml_unescape str) -> result str str decode five predefined XML entities"
+ ],
+ [
+  "json_pointer",
+  "library-formats.html#fn-json_pointer",
+  "Data formats",
+  "(json_pointer str pointer:str) -> result str str RFC 6901 query returning compact JSON"
+ ],
+ [
+  "yaml_quote",
+  "library-formats.html#fn-yaml_quote",
+  "Data formats",
+  "(yaml_quote str) -> str quote text as a YAML string scalar"
+ ],
+ [
+  "xml_valid",
+  "library-formats.html#fn-xml_valid",
+  "Data formats",
+  "(xml_valid str) -> bool XML subset validity check"
+ ],
+ [
+  "yaml_valid",
+  "library-formats.html#fn-yaml_valid",
+  "Data formats",
+  "(yaml_valid str) -> bool supported YAML subset validity check"
+ ],
+ [
+  "json_pointer_exists",
+  "library-formats.html#fn-json_pointer_exists",
+  "Data formats",
+  "(json_pointer_exists str pointer:str) -> bool true iff selection succeeds"
+ ],
+ [
+  "xml_text_decode",
+  "library-formats.html#fn-xml_text_decode",
+  "Data formats",
+  "(xml_text_decode str) -> result str str predefined XML entity decoding"
+ ],
+ [
+  "xml_name",
+  "library-formats.html#fn-xml_name",
+  "Data formats",
+  "(xml_name str) -> result str str validate and return an XML name token"
+ ],
+ [
+  "yaml_parse",
+  "library-formats.html#fn-yaml_parse",
+  "Data formats",
+  "(yaml_parse str) -> result str str parse supported flat YAML mapping"
+ ],
+ [
+  "xml_attribute_escape",
+  "library-formats.html#fn-xml_attribute_escape",
+  "Data formats",
+  "(xml_attribute_escape str) -> str escape XML attribute text"
+ ],
+ [
+  "xml_entity_decode",
+  "library-formats.html#fn-xml_entity_decode",
+  "Data formats",
+  "(xml_entity_decode str) -> result str str decode predefined entities only"
+ ],
+ [
+  "json_pointer_get",
+  "library-formats.html#fn-json_pointer_get",
+  "Data formats",
+  "(json_pointer_get str pointer:str) -> result str str RFC 6901 query"
+ ],
+ [
+  "utf8_valid",
+  "library-formats.html#fn-utf8_valid",
+  "Data formats",
+  "(utf8_valid str) -> bool validate UTF-8 bytes"
+ ],
+ [
+  "format_bytes",
+  "library-formats.html#fn-format_bytes",
+  "Data formats",
+  "(format_bytes str) -> i64 UTF-8 byte length"
+ ],
+ [
+  "format_input_fits",
+  "library-formats.html#fn-format_input_fits",
+  "Data formats",
+  "(format_input_fits str) -> bool check parser byte limit"
+ ],
+ [
+  "yaml_text_escape",
+  "library-formats.html#fn-yaml_text_escape",
+  "Data formats",
+  "(yaml_text_escape str) -> str quote text as a YAML string scalar"
+ ],
+ [
+  "yaml_decode_compact",
+  "library-formats.html#fn-yaml_decode_compact",
+  "Data formats",
+  "(yaml_decode_compact str) -> result str str supported flat YAML mapping to JSON"
+ ],
+ [
+  "archive_gzip_encode",
+  "library-archive.html#fn-archive_gzip_encode",
+  "Archives",
+  "(archive_gzip_encode [i64]) -> result [i64] str one gzip member"
+ ],
+ [
+  "archive_gzip_decode",
+  "library-archive.html#fn-archive_gzip_decode",
+  "Archives",
+  "(archive_gzip_decode [i64]) -> result [i64] str validate gzip header, DEFLATE, CRC32 and ISIZE"
+ ],
+ [
+  "archive_zip_create",
+  "library-archive.html#fn-archive_zip_create",
+  "Archives",
+  "(archive_zip_create [i64] str) -> result [i64] str one named file"
+ ],
+ [
+  "archive_zip_list",
+  "library-archive.html#fn-archive_zip_list",
+  "Archives",
+  "(archive_zip_list [i64]) -> result [str] str safe archive entry names"
+ ],
+ [
+  "archive_zip_get",
+  "library-archive.html#fn-archive_zip_get",
+  "Archives",
+  "(archive_zip_get [i64] str) -> result [i64] str read a stored or DEFLATE entry in memory"
+ ],
+ [
+  "stream_lines",
+  "library-stream.html#fn-stream_lines",
+  "Streaming",
+  "(stream_lines carry:str chunk:str final:bool) -> result [str] str incremental UTF-8 LF/CRLF framing, result array is [carry, complete lines]"
+ ],
+ [
+  "stream_csv_records",
+  "library-stream.html#fn-stream_csv_records",
+  "Streaming",
+  "(stream_csv_records carry:str chunk:str final:bool) -> result [str] str quote-aware CSV record framing preserving raw record text"
+ ],
+ [
+  "fs_read",
+  "library-effects.html#fn-fs_read",
+  "Host operations",
+  "(fs_read relative_path:str) -> result str str UTF-8 file read under explicit read root."
+ ],
+ [
+  "fs_write",
+  "library-effects.html#fn-fs_write",
+  "Host operations",
+  "(fs_write relative_path:str contents:str) -> result i64 str atomic write under explicit write root."
+ ],
+ [
+  "env_get",
+  "library-effects.html#fn-env_get",
+  "Host operations",
+  "(env_get name:str) -> result str str operator-allowlisted environment name."
+ ],
+ [
+  "clock_ms",
+  "library-effects.html#fn-clock_ms",
+  "Host operations",
+  "(clock_ms) -> result i64 str explicitly granted wall clock milliseconds."
+ ],
+ [
+  "random_hex",
+  "library-effects.html#fn-random_hex",
+  "Host operations",
+  "(random_hex bytes:i64) -> result str str explicitly granted entropy, up to 256 bytes."
+ ],
+ [
+  "http_get",
+  "library-effects.html#fn-http_get",
+  "Host operations",
+  "(http_get exact_url:str) -> result str str explicitly allowlisted HTTP(S) GET, no redirects, UTF-8 2xx body."
+ ],
+ [
+  "http_request",
+  "library-effects.html#fn-http_request",
+  "Host operations",
+  "(http_request strict_request_json:str) -> result str str CLI-only v2 origin/path/method/header grants. Completed HTTP status is data; no policy/MCP/tests/verify means capability_denied. Optional verified OpenSSL TLS helper."
+ ],
+ [
+  "pqc_seal",
+  "library-effects.html#fn-pqc_seal",
+  "Host operations",
+  "(pqc_seal strict_request_json:str) -> result str str CLI-only v3 public-key snapshot grant, standard CMS ML-KEM-768/AES256-GCM profile. Default/MCP/tests/verify denied. Optional native helper; no sender identity claim."
+ ],
+ [
+  "pqc_open",
+  "library-effects.html#fn-pqc_open",
+  "Host operations",
+  "(pqc_open strict_request_json:str) -> result str str CLI-only v3 private-key snapshot grant. Strict supported CMS profile and full authentication before returning Body JSON. No key bytes, paths or provider selection from source."
+ ],
+ [
+  "sqlite_query",
+  "library-effects.html#fn-sqlite_query",
+  "Host operations",
+  "(sqlite_query str) -> result str str optional SQLite CLI, v4 named statement grant only. No SQL or database paths from the caller."
+ ],
+ [
+  "fs_read_chunk",
+  "library-effects.html#fn-fs_read_chunk",
+  "Host operations",
+  "(fs_read_chunk str) -> result str str v4 CLI chunk_root only. JSON path, offset and bytes. UTF-8 prefix, empty at EOF."
+ ],
+ [
+  "cli_read",
+  "library-effects.html#fn-cli_read",
+  "Host operations",
+  "(cli_read count:i64) -> result [i64] str CLI input, EOF is empty"
+ ],
+ [
+  "cli_write",
+  "library-effects.html#fn-cli_write",
+  "Host operations",
+  "(cli_write [i64]) -> i64 CLI output, returns 0 on success"
+ ],
+ [
+  "cli_print",
+  "library-effects.html#fn-cli_print",
+  "Host operations",
+  "(cli_print str) -> i64 CLI text stdout, returns 0 on success"
+ ],
+ [
+  "cli_error",
+  "library-effects.html#fn-cli_error",
+  "Host operations",
+  "(cli_error str) -> i64 CLI text stderr, returns 0 on success"
+ ],
+ [
+  "asset_read",
+  "library-effects.html#fn-asset_read",
+  "Host operations",
+  "(asset_read str) -> result [i64] str exact key in --server --asset-root snapshot; otherwise denied"
+ ],
+ [
+  "Language specification",
+  "/spec/",
+  "Start here",
+  "Apodexis is a typed, compiled language for writing native programs and tools that AI agents can call. This guide describes the experimental 0.1.11 language kernel. How to read a program Start at F main . Read the type before the arrow as the input and the type after it as the output. Now follow the indented lines until you reach R , the return statement. An X block shows what the author expects to happen. Apodexis M increment F main n:i64->i64 R (+ n 1) X next A (= (main 41) 42) (+ n 1) adds one to n . The test calls main with 41 and checks that the result equals 42. Change the addition to subtraction and the code still has the right type, but the test fails. Choose a route New to Apodexis? Build and run your first program , then look up the statement letters . Transforming JSON? Start with the input contract , then combine records and arrays . Writing a command or service? Compare native build profiles and host permissions . Building an agent tool? Start with diagnostics and tests , then compile and reuse a tool . Looking up a function? Browse the standard library or search by name, for example array_get . Scope and authority This is a reader’s guide to the implemented language, not a promise of future compatibility. Examples marked Apodexis are complete modules. The compiler references describe the detailed contracts. For a particular installation, check the local compiler diagnostics and advertised capabilities."
+ ],
+ [
+  "Your first program",
+  "/spec/first-program.html",
+  "Start here",
+  "Write a greeting, run its test and give it a different name as input. The same file works in the browser playground and with the native compiler. Playground Open hello.apx . Replace \"World\" in the JSON input with \"Ada\" , including the quotes, then choose Run . The output becomes \"Hello, Ada!\" . You can also press Ctrl or Command + Enter in either editor. Apodexis M hello F main name:str->str L greeting (cat \"Hello, \" name) R (cat greeting \"!\") X welcome A (= (main \"Ada\") \"Hello, Ada!\") Open hello.apx in the playground → M names the module. F declares a function. L names the first part of the greeting. cat joins two strings, and R returns the finished greeting. X introduces a test. A checks a condition and stops execution if it is false. Change the exclamation mark in the function to a period without changing the test. Notice the failed assertion. Fix the test or use the reset arrow to restore the original file and input. Drafts last until you reload or leave the page. The playground is a small JavaScript interpreter for these examples, not the native compiler . It follows executed paths rather than checking every branch. Use one typed parameter, flat lists, L , S , E , ? , R , X and A . It supports the sample operations, safe integers, a subset of string escapes and short inputs. It has no file or network operations. For full syntax, type checking, resource policy and diagnostics, use the compiler. Build on Linux Use Linux x86-64 with glibc, Git, a C99 compiler, GNU Make, the platform development headers, assembler and linker. On Debian or Ubuntu, the build packages are build-essential and binutils . The source includes QBE. You do not need Python, Rust or Node to build the compiler. Terminal git clone https://github.com/doesntdev/apodexis.git cd apodexis make Run the greeting From the repository root, save the example as greeting.apx . The repository’s own examples/hello.apx is a different, zero-argument program. The --input option takes a file path , not inline JSON. Terminal printf '%s\\n' '\"Ada\"' > greeting.json bin/apodexis verify greeting.apx --json bin/apodexis run greeting.apx --input greeting.json --json Inspect test.tests in the verification response. In the run response, look for status equal to ok and output equal to \"Hello, Ada!\" . Next, try a reusable helper or build a standalone binary ."
+ ],
+ [
+  "Syntax and layout",
+  "/spec/syntax.html",
+  "Language",
+  "An Apodexis source file is a UTF-8 module. Indentation defines blocks. The first word of each statement tells you what it does. Source layout Start with M module_name at column zero. Use simple ASCII names. Add exactly two spaces per nested block, never tabs. A statement and its entire expression occupy one physical line. Blank lines separate ideas. Outside strings, ; begins a comment through the end of the line. Apodexis M shipping F main weight:i64->i64 ; Small parcels ship free. ? (<= weight 5) R 0 R 4 X boundary A (= (main 5) 0) A (= (main 6) 4) Statement key Form Read it as M name Name the module. I alias \"key\" / V name Import a module / export a declaration. T Name struct Define a record, one field per line. F name x:T->U Define a function from T to U. X name / A condition Start a test / assert a boolean. L x value / S x value Bind a new local / update an existing binding. P items value Append to a local builder and retain the change. R value Return immediately. ? condition / W condition Run a block once if true / repeat while true. E item items Visit each array element in order. C value Match all variants of an option or result. Z \"message\" Stop with a trap. B at top level is benchmark metadata, not a break statement. The grammar recognizes enum declarations, but it does not provide general construction of user enum values. Use options and results for tagged alternatives. Expression grammar Calls put the operation first: (+ a b) means a plus b. Nest expressions to specify order: (* (+ a b) c) . Whitespace separates arguments. No commas, block colons, implicit returns or standalone expression statements. Notation call = \"(\" name { argument } \")\" array = \"[\" { expression } \"]\" field = expression \".\" name index = expression \"[\" expression \"]\" This is reading notation, not the full parser. Attach suffixes directly: rows[(+ i 1)].price . A space before [ instead starts a separate array. See functions and record construction ."
+ ],
+ [
+  "Functions and bindings",
+  "/spec/functions.html",
+  "Language",
+  "A function’s parameter and return types are explicit. Local types can usually be inferred. Use small named helpers to make nested calls easier to read. Declarations and calls Apodexis M square F square_of n:i64->i64 R (* n n) F main n:i64->i64 R (square_of n) X negative A (= (square_of -4) 16) Open square.apx in the playground → square_of has one i64 parameter and returns an i64 . Its caller supplies arguments by position. A helper can take several parameters: F add x:i64 y:i64->i64 is called as (add 2 3) . A zero-argument function uses F answer->i64 and (answer) . A normal JSON program exposes one main with zero or one parameter. Group multiple inputs in a struct . Helpers need not follow the entrypoint restriction. Every function path must return a value or deliberately trap. There are no closures or general function values. Local names L count 0 creates a binding and infers its type. L count:i64 0 is explicit. Use annotations where the value is ambiguous: L labels:[str] [] or L owner:option str (none) . Without an expected type, an empty list does not tell the compiler its element type. S count (+ count 1) rebinds the name to a new value of the same type. You cannot assign a string to an integer name or shadow an active local. An older alias keeps its original value. See value updates . Calls versus statements (square_of n) computes a value. Use R (square_of n) to return it or L area (square_of n) to keep it. A line containing only the call is not a statement. For sharing helpers across files, see modules ."
+ ],
+ [
+  "Types and operators",
+  "/spec/types.html",
+  "Language",
+  "There are four scalar types. A condition must be a boolean. The compiler does not silently convert numbers, strings or truthy values. Scalar types Type Example Contract i64 -42 Signed 64-bit integer with checked arithmetic. f64 1.5 Finite floating-point number. bool true Either true or false. str \"tea\" UTF-8 text. The compound forms include [T] , map T , named records, option T , result T E and local builder T values. They nest: result [Point] str means a list of points or a string error. The letters stand for concrete types, not user-defined generics. There is no null or unit type. Arithmetic + , - , * and / take two numbers of the same type. % is integer remainder. Integer division truncates toward zero. Division by zero and integer overflow trap. Use (f64 n) or (i64 n) for explicit conversions. Apodexis M halves F main n:i64->f64 R (/ (f64 n) 2.0) X odd A (= (main 3) 1.5) Comparisons and logic = and != compare matching non-builder values structurally. < , <= , > and >= compare numbers. (! flag) negates a boolean. Both & and | evaluate both operands . They cannot guard an unsafe access. Use a conditional or safe lookup ."
+ ],
+ [
+  "Conditions and loops",
+  "/spec/control-flow.html",
+  "Language",
+  "Use a guard to return early, an element loop to traverse a list, or a while loop when the next step depends on the current state. Visit each item Apodexis M positives F main values:[i64]->i64 L total 0 E n values ? (> n 0) S total (+ total n) R total X mixed A (= (main [3 -2 4]) 7) Open positives.apx in the playground → E n values visits each number once. The ? block runs only when n is positive. S updates the binding outside that block. For an empty input, the result is the initial 0 . Guard a read There is no else . Return from the exceptional case, then write the ordinary case at the original indentation. This avoids reading past the end of an empty list. Apodexis M first F main values:[i64]->i64 ? (= (# values) 0) R 0 R values[0] X empty A (= (main []) 0) Repeat while true W checks its boolean before each iteration. There is no break or continue : update the condition, use a nested guard or return. Unbounded loops can exhaust a configured fuel limit . Apodexis M countdown F main n:i64->i64 L left n W (> left 0) S left (- left 1) R left X three A (= (main 3) 0)"
+ ],
+ [
+  "Strings and Unicode",
+  "/spec/text.html",
+  "Values",
+  "Strings are UTF-8. Decide whether a length means bytes or Unicode scalar values before using it as an offset. Joining and splitting Apodexis M slug F main title:str->str L clean (str_trim title) L words (str_split clean \" \") R (str_lower_ascii (str_join words \"-\")) X spaced A (= (main \" New Post \") \"new-post\") Open slug.apx in the playground → str_trim removes surrounding ASCII whitespace. str_split uses a literal separator, not a pattern. The empty separator traps. str_join places its second argument between items. This example preserves repeated spaces as repeated hyphens. ASCII lowercasing is not full Unicode case folding. Counting text Apodexis M lengths F main word:str->[i64] R [(# word) (str_count word)] X accent A (= (main \"é\") [2 1]) # counts UTF-8 bytes. str_count counts Unicode scalars, not visible grapheme clusters. str_slice takes a start and count in scalars. Use str_char for a scalar rather than array indexing. See text operations . String literals Double quotes delimit text. Escapes include \\n , \\r , \\t , \\0 , \\\\ , \\\" and \\u{E9} . A semicolon inside a string is just text. Join two strings with cat ; format an integer with str_i64 before joining it."
+ ],
+ [
+  "Arrays and builders",
+  "/spec/arrays.html",
+  "Values",
+  "An array stores values of one type. Use a collection operation for a common transformation or a local builder when you need to decide which elements to keep. Transform a list Apodexis M deduplicate F main values:[i64]->[i64] L items (unique values) R (sort items) X repeated A (= (main [2 1 2]) [1 2]) Open unique.apx in the playground → unique keeps the first occurrence of each value. sort returns a stable ascending result. Neither call changes the original. For [4,2,4,1,3,2] , the result is [1,2,3,4] . Indexing (# values) is the size. Indices start at zero. values[i] and (@ values i) both trap outside the bounds. (array_get values i) instead returns an option . To change one item, retain the result of array_set . An array literal uses spaces, but a JSON input uses commas. Builders Apodexis M double_values F main values:[i64]->[i64] L out (buf i64 (# values)) E value values P out (* value 2) R (finish out) X signed A (= (main [1 -2 0]) [2 -4 0]) buf fixes the item type and capacity. Here each input produces exactly one output, so the input size suffices. P out x means S out (push out x) . count reads used length and cap reads capacity. Appending past capacity traps. Builders stay local: finish turns the result into an ordinary array."
+ ],
+ [
+  "Structs and maps",
+  "/spec/records.html",
+  "Values",
+  "Choose a struct when you know the field names at compile time. Choose a map when the keys come from data and all values have one type. Named fields Apodexis M quote T Item struct price:i64 quantity:i64 F main item:Item->i64 R (* item.price item.quantity) X pair A (= (main (Item quantity=2 price=15)) 30) Every field appears exactly once in a constructor. The order can change. Field reads use item.price or (. item price) . You can nest records and arrays, but recursive by-value type cycles are rejected. See exact JSON input . Updates L sale (with item price=10) constructs a new item with the old quantity. The original item does not change. There is no item.price = 10 statement. Use S item (with item price=10) on a local binding if you need the new value under the old name. String keys Apodexis M stock F main fruit:str->map i64 L counts (map i64) S counts (map_put counts fruit 1) R counts X plum A (= (map_get (main \"plum\") \"plum\") (some 1)) Map keys are strings. map_put returns an updated map. map_get returns an option, so a missing entry is distinct from a stored zero. map_keys enumerates in UTF-8 byte order, not insertion order. See collection operations ."
+ ],
+ [
+  "Options and results",
+  "/spec/variants.html",
+  "Values",
+  "Use an option when a value may be absent. Use a result when the caller should know why an operation failed. Neither type silently returns from the caller. Options option T has two forms: (some value) and (none) . Match both with C . Each arm adds one indentation level and its body adds one more. Apodexis M initial F main names:[str]->str C (array_get names 0) some name R name none R \"Guest\" X empty A (= (main []) \"Guest\") Results result T E contains either (ok value) or (err reason) . The expected type must identify both sides. Use a return type or a local annotation such as L answer:result i64 str (ok 42) . Apodexis M reader F main text:str->i64 C (parse_i64 text) ok n R n err reason R 0 X invalid A (= (main \"bad\") 0) The fallback to zero is an application choice. Return the original result instead if a caller needs to distinguish invalid input from \"0\" . Each variant must appear once. The bound payload exists only inside its arm. An err is ordinary data. A trap cannot be matched."
+ ],
+ [
+  "JSON input and output",
+  "/spec/json.html",
+  "Interfaces",
+  "The default entrypoint accepts one JSON document. Its type is a contract, not a hint. Validation happens before the function runs. Input A zero-parameter main accepts no input or JSON null . A one-parameter main accepts a value matching its declared type. Numeric strings do not become numbers, booleans are not integers, and a typed parameter does not accept null. An integer JSON number can supply a finite f64 . For the Item example , pass this object: JSON {\"price\":15,\"quantity\":2} Missing or additional fields fail validation. [Item] accepts an array of those objects. map i64 accepts an object with arbitrary string keys and integer values. Direct option, result, user-enum and builder inputs are unsupported. Tagged options and results can appear inside typed map payloads. Output The CLI execution record includes status and, on success, output . In the example above the output is 30 , not a quoted string. Arrays, maps and records encode as JSON arrays and objects. Variants use tags: Apodexis value JSON output (some 3) {\"tag\":\"some\",\"value\":3} (none) {\"tag\":\"none\"} (ok 3) {\"tag\":\"ok\",\"value\":3} (err \"bad\") {\"tag\":\"err\",\"error\":\"bad\"} A successful execution can return an error variant. Check both the execution status and the application value. Decode inside a program (json_decode T text) parses one complete string into result T str . Supply a concrete input-eligible type, not a runtime schema or an untyped JSON value. The decoder reports document errors as values. This is different from malformed entrypoint input, which never reaches main . See the JSON contract ."
+ ],
+ [
+  "Modules and imports",
+  "/spec/modules.html",
+  "Interfaces",
+  "A source file declares one module. Export the symbols another file should see, and import by a short key rather than by a filesystem path. Export a helper Save this dependency as arithmetic.apx . V exports double . Other functions and types stay private unless exported. Apodexis M arithmetic V double F double n:i64->i64 R (* n 2) X pair A (= (double 2) 4) Import by key Save this file as application.apx beside the first. The local alias is math . The key arithmetic selects the file. Use :: for imported function and type names. Apodexis M application I math \"arithmetic\" F main n:i64->i64 R (math::double n) X six A (= (main 3) 6) Terminal bin/apodexis verify application.apx --json bin/apodexis bundle application.apx --json Bundles The CLI resolves sibling .apx files. Keys are simple ASCII identifiers. Cycles, missing modules, private lookups and conflicting declarations are errors. The __apx_ namespace is reserved. MCP clients supply inline sources to apodexis_bundle instead of granting filesystem access. The returned source includes the selected dependencies and their tests. Check and run that source. Source positions then refer to the bundle. See agent tools ."
+ ],
+ [
+  "Tests and diagnostics",
+  "/spec/testing.html",
+  "Toolchain",
+  "A type check asks whether a program is well formed. A test asks whether a particular input has the behavior you wanted. Use both before sharing a tool. Executable examples Apodexis M shipping_test F main count:i64->i64 ? (<= count 0) R 0 R (* count 3) X boundaries A (= (main 0) 0) A (= (main 1) 3) An X block names a test. A requires a true boolean. A failed assertion is a trap. Tests can exercise a helper even if it is not a valid JSON entrypoint. Save this file as shipping.apx and run: Terminal bin/apodexis check shipping.apx --json bin/apodexis test shipping.apx --json bin/apodexis verify shipping.apx --json verify combines formatting, checking and test results. Inspect the actual test names and statuses. Verification does not supply representative JSON inputs. Use run to check the entry boundary separately. Typed holes Replace the last R in the function with R _ and run check again. _ marks an unfinished expression. The return type tells the compiler an i64 belongs there. The diagnostic identifies the location and expected type. It cannot tell whether your business rule is three units per item or four. Restore the expression and rerun the tests. Applying repairs A hash of exact source text and a canonical program identity answer different questions. Formatting row.price as (. row price) can preserve program identity while moving byte ranges. Apply compiler-issued edits only to the exact source they refer to, then verify again. Structured editing is a separate, library-only operation on declarations."
+ ],
+ [
+  "Permissions and limits",
+  "/spec/effects.html",
+  "Toolchain",
+  "A function’s types describe values. The operator decides which effects it may request and how much work it may do. Those are separate decisions. Host operations Calling fs_read , http_get or clock_ms does not grant authority. The default authoring environment returns a typed capability_denied error for these operations. A broker enforces an operator-owned policy for run --capabilities or for a tool approved through serve --manifest . Apodexis M clock F main->result i64 str R (clock_ms) X denied_by_default A (= (main) (err \"capability_denied\")) Tests and ordinary MCP authoring calls receive no such grants. Keep policy outside caller-controlled input. Stream I/O has separate CLI and TCP profiles . See operator policies and effect signatures . Limits Fuel measures charged work, not seconds. Local execution is not automatically fuel-capped. Set --fuel , --max-input-bytes and --max-output-bytes when you need explicit limits. Operating system limits still apply. MCP uses bounded workers. For a tool call, a limits object looks like this: JSON {\"fuel\":100000,\"max_input_bytes\":65536,\"max_output_bytes\":65536} Traps Out-of-bounds reads, arithmetic overflow, division by zero, failed assertions and exhausted budgets can terminate execution. Z \"message\" traps deliberately. You cannot match a trap with C . Use results for a failure you expect callers to handle."
+ ],
+ [
+  "Native programs",
+  "/spec/native.html",
+  "Toolchain",
+  "The C99 frontend uses QBE to produce native Linux x86-64 executables. Pick the profile that matches how data should enter and leave the process. JSON executable Terminal bin/apodexis build examples/hello.apx -o ./hello printf 'null\\n' | ./hello Use a fresh output path. The default program reads a JSON input on standard input and writes a structured execution record. It runs without the compiler, source tree or language interpreter. It still needs a compatible Linux kernel and glibc. This repository example takes zero arguments, unlike the playground greeting . Command-line streams --cli changes the entry contract to F main args:[str]->i64 . The returned integer is an exit status. Read and write raw streams rather than the JSON envelope. The file copy example preserves arbitrary bytes. Terminal bin/apodexis build examples/filecopy.apx --cli -o ./copy printf 'sample' | ./copy Loopback TCP --server uses the CLI signature for one invocation per connection. It provides TCP, not an HTTP parser or a public listener. To try an echo server: Terminal bin/apodexis build examples/filecopy.apx --server -o ./echo-server ./echo-server --bind 127.0.0.1 --port 0 Read the assigned port from the startup record. An isolated worker handles one connection and is replaced afterwards. --workers controls the prepared pool. Explicit --connections enables client-first readiness handling. This is distinct from serving MCP tools over standard I/O. See TCP options and native application profiles ."
+ ],
+ [
+  "Agent tools and MCP",
+  "/spec/agents.html",
+  "Toolchain",
+  "The Model Context Protocol (MCP) lets a client use the same compiler that a person uses at the terminal. A model proposes source. The compiler reports what it accepts, where a repair belongs and which tests passed. Author and check Start bin/apx-mcp as a stdio server in a compatible client. Discover tools and resources at connection time. apodexis_capabilities describes the installed build. apodexis_lookup takes a built-in name. apodexis_find searches by goal. The client setup guide covers configuration. Pass complete source to apodexis_verify . Inspect diagnostics and source tests . To try a representative input once, use apodexis_run with the source, JSON value and limits . A returned error variant is different from a failed execution. Compile once Call apodexis_compile with the verified source. It checks tests but does not execute them. Keep the returned artifact_id . Call apodexis_invoke with that ID, input and limits. Change the input and invoke again. The program is reused, not the previous answer or worker state. Call apodexis_release when finished. The handle belongs to the session, not to a permanent registry. Keep a reviewed tool The opt-in tool library persists versions by library and name. In contrast, serving mode exposes operator-approved tools with fixed policies. A caller does not choose the grants. Neither mode is required for ordinary source checks."
+ ],
+ [
+  "Standard library",
+  "/spec/library.html",
+  "Reference",
+  "Browse all 287 built-ins in the compiler catalog. Search for a name, operator or task using the search box. Reading signatures (array_get [T] i64) -> option T takes a list and a zero-based index. It returns a value of the element type if one exists. For example, (array_get [10 20] 1) produces (some 20) . Letters such as T and U stand for concrete types. N is a matching numeric type and Row a record. A label such as start:i64 explains an argument position. Supply the value, not the label. These are signatures, not literal calls. Categories Operators and values 29 Collections 25 Text 32 Math and geometry 81 CSV 5 Dates and time 20 Bytes and encoding 49 Data formats 23 Archives 5 Streaming 2 Host operations 16 For failure conditions and detailed behavior, see the full operation contracts . Host calls require separate permissions ."
+ ],
+ [
+  "Operators and values",
+  "/spec/library-basic.html",
+  "Standard library",
+  "N=i64 or f64 of matching type. Boolean operands are eager."
+ ],
+ [
+  "Collections",
+  "/spec/library-collections.html",
+  "Standard library",
+  "Sort: stable ascending, literal field for sort_by. unique keeps first occurrences. group_by keeps row order. index_by/map_finish reject duplicate keys. filter needs a named predicate."
+ ],
+ [
+  "Text",
+  "/spec/library-text.html",
+  "Standard library",
+  "str_char, str_slice, str_find use Unicode scalar positions; # and padding use UTF-8 bytes. regex_search: byte offset or -1. ASCII case/space. Empty split delimiters trap."
+ ],
+ [
+  "Math and geometry",
+  "/spec/library-math.html",
+  "Standard library",
+  "Decimal strings: scale 0..9. Modes: 0 truncate, 1 nearest ties away, 2 nearest ties to even, 3 floor. Exact arithmetic requires representable inputs. Overflow traps. Multiply/divide truncate. Radians, row-major matrices, xyzw quaternions."
+ ],
+ [
+  "CSV",
+  "/spec/library-csv.html",
+  "Standard library",
+  "Rectangular; quoted newlines, doubled quotes. Decode with flat struct name; exact headers once each, any order."
+ ],
+ [
+  "Dates and time",
+  "/spec/library-dates.html",
+  "Standard library",
+  "Gregorian YYYY-MM-DD, days since 1970-01-01. Month shifts clamp to month end. Unix seconds, Z or offset up to ±14:00."
+ ],
+ [
+  "Bytes and encoding",
+  "/spec/library-binary.html",
+  "Standard library",
+  "Bytes 0..255. Padded Base64 with zero spare bits. hex_decode needs lowercase. Pack floats as arrays. JSON fragments must be valid or trap."
+ ],
+ [
+  "Data formats",
+  "/spec/library-formats.html",
+  "Standard library",
+  "Pass types unquoted. json_decode_fields ignores extras. JSON Pointer: ~ becomes ~0, / becomes ~1. Decode selected JSON text. XML subset; flat YAML maps."
+ ],
+ [
+  "Archives",
+  "/spec/library-archive.html",
+  "Standard library",
+  "In memory only; single gzip member, safe relative ZIP names. 8 MiB and expansion limits."
+ ],
+ [
+  "Streaming",
+  "/spec/library-stream.html",
+  "Standard library",
+  "UTF-8 LF/CRLF: item 0 is next carry, then complete records. Flush final=true. CSV keeps quoted newlines."
+ ],
+ [
+  "Host operations",
+  "/spec/library-effects.html",
+  "Standard library",
+  "Streams: build --cli or --server (loopback TCP), [str] to i64. Otherwise cli_read returns err, writers 77. asset_read needs --server --asset-root. Other host calls need operator grants."
+ ]
+]

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dates and time · Apodexis</title>
+<meta name="description" content="Gregorian YYYY-MM-DD, days since 1970-01-01. Month shifts clamp to month end. Unix seconds, Z or offset up to ±14:00.">
+<link rel="canonical" href="https://apodexis.dev/spec/library-dates.html">
+<meta property="og:title" content="Dates and time · Apodexis">
+<meta property="og:description" content="Gregorian YYYY-MM-DD, days since 1970-01-01. Month shifts clamp to month end. Unix seconds, Z or offset up to ±14:00.">
+<meta property="og:url" content="https://apodexis.dev/spec/library-dates.html">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://apodexis.dev/assets/social.png">
+<meta property="og:image:alt" content="Apodexis, a language for humans and agents, with a pixel art desktop computer">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="/assets/space.woff2" crossorigin>
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/site.css?v=2">
+<script src="/site.js" defer></script>
+<link rel="stylesheet" href="/guide.css">
+<script defer src="/guide.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+<a class="brand" href="/"><img src="/favicon.svg?v=2" alt="" width="36" height="25">Apodexis</a>
+<nav aria-label="Main"><a href="/#playground">Playground</a><a href="/spec/" aria-current="page">Language spec</a><a href="/#benchmarks">Benchmarks</a></nav>
+<div class="actions"><button class="icon" id="theme" aria-label="Toggle color theme" title="Toggle color theme"><svg class="moon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg><svg class="sun" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></svg></button>
+<a class="git" href="https://github.com/doesntdev/apodexis" aria-label="Apodexis on GitHub"><svg class="github" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.15c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .8Z"/></svg><span>GitHub</span></a></div>
+</div></header>
+<main class="manual wrap" id="main">
+<aside>
+<div class="find">
+<div class="field"><svg class="search" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6"/></svg><input type="search" id="query" placeholder="Search the spec" aria-label="Search chapters and built-ins" autocomplete="off" spellcheck="false" maxlength="100"><kbd>/</kbd></div>
+<button id="toggle" aria-controls="chapters" aria-expanded="false">Chapters <span aria-hidden="true">⌄</span></button>
+<div id="matches" hidden><p role="status"></p><div></div></div>
+</div>
+<nav id="chapters" aria-label="Chapters">
+<strong>Start here</strong>
+<a href="/spec/">Language specification</a>
+<a href="/spec/first-program.html">Your first program</a>
+<strong>Language</strong>
+<a href="/spec/syntax.html">Syntax and layout</a>
+<a href="/spec/functions.html">Functions and bindings</a>
+<a href="/spec/types.html">Types and operators</a>
+<a href="/spec/control-flow.html">Conditions and loops</a>
+<strong>Values</strong>
+<a href="/spec/text.html">Strings and Unicode</a>
+<a href="/spec/arrays.html">Arrays and builders</a>
+<a href="/spec/records.html">Structs and maps</a>
+<a href="/spec/variants.html">Options and results</a>
+<strong>Interfaces</strong>
+<a href="/spec/json.html">JSON input and output</a>
+<a href="/spec/modules.html">Modules and imports</a>
+<strong>Toolchain</strong>
+<a href="/spec/testing.html">Tests and diagnostics</a>
+<a href="/spec/effects.html">Permissions and limits</a>
+<a href="/spec/native.html">Native programs</a>
+<a href="/spec/agents.html">Agent tools and MCP</a>
+<strong>Reference</strong>
+<a href="/spec/library.html">Standard library</a>
+<strong>Standard library</strong>
+<a href="/spec/library-basic.html">Operators and values</a>
+<a href="/spec/library-collections.html">Collections</a>
+<a href="/spec/library-text.html">Text</a>
+<a href="/spec/library-math.html">Math and geometry</a>
+<a href="/spec/library-csv.html">CSV</a>
+<a aria-current="page" href="/spec/library-dates.html">Dates and time</a>
+<a href="/spec/library-binary.html">Bytes and encoding</a>
+<a href="/spec/library-formats.html">Data formats</a>
+<a href="/spec/library-archive.html">Archives</a>
+<a href="/spec/library-stream.html">Streaming</a>
+<a href="/spec/library-effects.html">Host operations</a>
+</nav></aside>
+<article>
+<div class="crumb"><a href="/spec/">Language spec</a> / <a href="library.html">Standard library</a></div>
+<h1>Dates and time</h1>
+<p>Gregorian YYYY-MM-DD, days since 1970-01-01. Month shifts clamp to month end. Unix seconds, Z or offset up to ±14:00.</p>
+<section class="entry" id="fn-date_parse"><h2><a href="#fn-date_parse">date_parse</a></h2><code>(date_parse str) -&gt; result i64 str</code><p>Strict YYYY-MM-DD to epoch days.</p></section>
+<section class="entry" id="fn-date_format"><h2><a href="#fn-date_format">date_format</a></h2><code>(date_format i64) -&gt; result str str</code><p>Epoch days to canonical YYYY-MM-DD.</p></section>
+<section class="entry" id="fn-date_add_days"><h2><a href="#fn-date_add_days">date_add_days</a></h2><code>(date_add_days i64 amount:i64) -&gt; result i64 str</code><p>Checked day addition; result must remain in supported calendar years.</p></section>
+<section class="entry" id="fn-date_add_months"><h2><a href="#fn-date_add_months">date_add_months</a></h2><code>(date_add_months i64 amount:i64) -&gt; result i64 str</code><p>Calendar-month addition. If the target month is shorter, clamp to its final day (Jan 31 + 1 month -&gt; last day of February).</p></section>
+<section class="entry" id="fn-date_diff_days"><h2><a href="#fn-date_diff_days">date_diff_days</a></h2><code>(date_diff_days i64 i64) -&gt; result i64 str</code><p>First epoch-day value minus second. Both inputs must be supported dates.</p></section>
+<section class="entry" id="fn-date_weekday"><h2><a href="#fn-date_weekday">date_weekday</a></h2><code>(date_weekday i64) -&gt; result i64 str</code><p>ISO weekday number: Monday=1 … Sunday=7.</p></section>
+<section class="entry" id="fn-date_is_leap_year"><h2><a href="#fn-date_is_leap_year">date_is_leap_year</a></h2><code>(date_is_leap_year year:i64) -&gt; result bool str</code><p>Gregorian leap-year rule; input year must be 1..9999.</p></section>
+<section class="entry" id="fn-timestamp_parse"><h2><a href="#fn-timestamp_parse">timestamp_parse</a></h2><code>(timestamp_parse str) -&gt; result i64 str</code><p>Strict YYYY-MM-DDTHH:MM:SSZ or numeric offset ±HH:MM; returns UTC epoch seconds.</p></section>
+<section class="entry" id="fn-timestamp_format"><h2><a href="#fn-timestamp_format">timestamp_format</a></h2><code>(timestamp_format i64) -&gt; result str str</code><p>Epoch seconds to canonical UTC YYYY-MM-DDTHH:MM:SSZ.</p></section>
+<section class="entry" id="fn-timestamp_date"><h2><a href="#fn-timestamp_date">timestamp_date</a></h2><code>(timestamp_date i64) -&gt; result i64 str</code><p>UTC epoch-day containing the timestamp; negative seconds use floor division.</p></section>
+<section class="entry" id="fn-date_at_utc"><h2><a href="#fn-date_at_utc">date_at_utc</a></h2><code>(date_at_utc i64) -&gt; result i64 str</code><p>Midnight UTC seconds for an epoch-day.</p></section>
+<section class="entry" id="fn-timestamp_add_seconds"><h2><a href="#fn-timestamp_add_seconds">timestamp_add_seconds</a></h2><code>(timestamp_add_seconds i64 amount:i64) -&gt; result i64 str</code><p>Checked timestamp addition; result must remain in supported years.</p></section>
+<section class="entry" id="fn-timestamp_diff_seconds"><h2><a href="#fn-timestamp_diff_seconds">timestamp_diff_seconds</a></h2><code>(timestamp_diff_seconds i64 i64) -&gt; result i64 str</code><p>First timestamp minus second, checked.</p></section>
+<section class="entry" id="fn-timestamp_parse_offset"><h2><a href="#fn-timestamp_parse_offset">timestamp_parse_offset</a></h2><code>(timestamp_parse_offset str) -&gt; result i64 str</code><p>Same timestamp grammar as 107 but requires a numeric ±HH:MM offset (rejects Z).</p></section>
+<section class="entry" id="fn-duration_parse"><h2><a href="#fn-duration_parse">duration_parse</a></h2><code>(duration_parse str) -&gt; result i64 str</code><p>Strict whole-second ISO subset: optional -, then P, ordered day component and optional T with ordered hour/minute/second components. Examples: P3D, PT2H5M, -P1DT2S. Years, calendar months, weeks, fractions, plus sign and empty durations are rejected; the parsed signed-seconds range is full i64, including INT64_MIN.</p></section>
+<section class="entry" id="fn-duration_format"><h2><a href="#fn-duration_format">duration_format</a></h2><code>(duration_format i64) -&gt; result str str</code><p>Canonical signed ISO duration, e.g. 93784 -&gt; &quot;P1DT2H3M4S&quot;; zero is PT0S.</p></section>
+<section class="entry" id="fn-timestamp_add_duration"><h2><a href="#fn-timestamp_add_duration">timestamp_add_duration</a></h2><code>(timestamp_add_duration i64 i64) -&gt; result i64 str</code><p>Checked addition of whole duration seconds, bounded to supported timestamp years.</p></section>
+<section class="entry" id="fn-date_month_length"><h2><a href="#fn-date_month_length">date_month_length</a></h2><code>(date_month_length year:i64 month:i64) -&gt; result i64 str</code><p>Gregorian month length for (year, month).</p></section>
+<section class="entry" id="fn-timestamp_parts"><h2><a href="#fn-timestamp_parts">timestamp_parts</a></h2><code>(timestamp_parts i64) -&gt; result [i64] str</code><p>UTC [year, month, day, hour, minute, second].</p></section>
+<section class="entry" id="fn-date_from_parts"><h2><a href="#fn-date_from_parts">date_from_parts</a></h2><code>(date_from_parts year:i64 month:i64 day:i64) -&gt; result i64 str</code><p>Checked (year, month, day) to epoch days.</p></section>
+<nav class="pager" aria-label="Adjacent articles"><a href="/spec/library-csv.html"><small>← Previous</small>CSV</a><a href="/spec/library-binary.html"><small>Next →</small>Bytes and encoding</a></nav>
+</article>
+<nav class="contents" aria-label="On this page"></nav>
+</main>
+<footer><div class="wrap"><a class="brand" href="/"><img src="/favicon.svg?v=2" alt="" width="29" height="21">Apodexis</a>
+<span>Experimental · 0.1.11</span><a href="https://github.com/doesntdev/apodexis/blob/main/LICENSE">MIT license</a>
+<a href="/spec/">Language spec</a><a href="https://github.com/doesntdev/apodexis">GitHub ↗</a><a href="#top">Back to top ↑</a></div></footer>
+</body>
+</html>

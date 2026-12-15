@@ -1,298 +1,161 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Apodexis is an experimental general-purpose language that compiles to native Linux executables. Build command-line programs, process JSON and binary streams, or give AI agents versioned tools over MCP.">
-  <meta name="theme-color" content="#080d16">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Apodexis">
-  <meta property="og:description" content="Apodexis is an experimental general-purpose language that compiles to native Linux executables. Build command-line programs, process JSON and binary streams, or give AI agents versioned tools over MCP.">
-  <meta property="og:url" content="https://apodexis.dev/">
-  <title>Apodexis</title>
-  <link rel="canonical" href="https://apodexis.dev/">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=tech-1">
-  <link rel="stylesheet" href="site.css?v=native-2">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apodexis — A language for humans &amp; agents</title>
+<meta name="description" content="Try Apodexis in the browser. Write typed functions, test them in the same file and compile native Linux programs or reusable tools for AI agents.">
+<link rel="canonical" href="https://apodexis.dev/">
+<meta property="og:title" content="Apodexis — A language for humans &amp; agents">
+<meta property="og:description" content="Try Apodexis in the browser. Write typed functions, test them in the same file and compile native Linux programs or reusable tools for AI agents.">
+<meta property="og:url" content="https://apodexis.dev/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://apodexis.dev/assets/social.png">
+<meta property="og:image:alt" content="Apodexis, a language for humans and agents, with a pixel art desktop computer">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="/assets/space.woff2" crossorigin>
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/site.css?v=2">
+<script src="/site.js" defer></script>
+
 </head>
 <body id="top">
-  <a class="skip-link" href="#main">Skip to content</a>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+<a class="brand" href="/"><img src="/favicon.svg?v=2" alt="" width="36" height="25">Apodexis</a>
+<nav aria-label="Main"><a href="/#playground">Playground</a><a href="/spec/" >Language spec</a><a href="/#benchmarks">Benchmarks</a></nav>
+<div class="actions"><button class="icon" id="theme" aria-label="Toggle color theme" title="Toggle color theme"><svg class="moon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg><svg class="sun" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></svg></button>
+<a class="git" href="https://github.com/doesntdev/apodexis" aria-label="Apodexis on GitHub"><svg class="github" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.15c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .8Z"/></svg><span>GitHub</span></a></div>
+</div></header>
+<main class="wrap" id="main">
+<section class="hero" aria-labelledby="hero-title">
+<div><h1 id="hero-title">A language for<br>humans <span>&amp; agents.</span></h1>
+<p>Apodexis is a typed programming language that compiles to native code. Write a function, test it in the same file, and let an AI agent call it as a tool.</p>
+<div class="buttons"><a class="button primary" href="#get-started">Get started <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a class="button" href="/spec/"><svg class="book" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q6 3 2 5v14q5-2 10 1 5-3 10-1V5q-4-2-10 1v14"/></svg> Read the spec</a></div></div>
+<img src="/assets/workstation.png" alt="" width="202" height="132" fetchpriority="high">
+</section>
+<section id="playground" aria-label="Apodexis playground">
+<div class="ide" id="example">
+<div class="toolbar">
+<div id="files" aria-label="Example files" role="group"><button data-file="hello" aria-pressed="true"><img src="/favicon.svg?v=2" width="19" height="13" alt="">hello.apx</button>
+<button data-file="square" aria-pressed="false"><img src="/favicon.svg?v=2" width="19" height="13" alt="">square.apx</button>
+<button data-file="positives" aria-pressed="false"><img src="/favicon.svg?v=2" width="19" height="13" alt="">positives.apx</button>
+<button data-file="unique" aria-pressed="false"><img src="/favicon.svg?v=2" width="19" height="13" alt="">unique.apx</button>
+<button data-file="slug" aria-pressed="false"><img src="/favicon.svg?v=2" width="19" height="13" alt="">slug.apx</button></div>
+<label class="mobile-select"><img src="/favicon.svg?v=2" width="19" height="13" alt=""><select id="pick" aria-label="Example file"><option value="hello">hello.apx</option><option value="square">square.apx</option><option value="positives">positives.apx</option><option value="unique">unique.apx</option><option value="slug">slug.apx</option></select></label>
+<div class="tools"><button class="icon" title="Reset example" aria-label="Reset example" id="reset"><svg class="reset" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/></svg></button>
+<button class="icon" title="Copy source" aria-label="Copy source" data-copy="source"><svg class="copy" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button>
+<button id="run" title="Run in browser (Ctrl or Command + Enter)"><svg class="play" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M6 3v18l14-9z"/></svg> Run</button></div>
+</div>
+<div class="panes">
+<div class="editor"><pre id="gutter" aria-hidden="true"></pre><div class="stack"><pre aria-hidden="true" id="colors"></pre>
+<textarea id="source" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Apodexis source code" wrap="off" maxlength="4096">M hello
 
-  <header class="site-header wrap">
-    <a class="wordmark" href="#top" aria-label="Apodexis home">
-      <svg class="brand-mark" width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true">
-        <path d="M10 5 3 15l7 10M20 5l7 10-7 10" stroke="currentColor" stroke-width="2.5" stroke-linejoin="miter"/>
-        <path d="M12 12h6v6h-6z" fill="currentColor"/>
-      </svg>
-      <span>apodexis</span>
-    </a>
-    <nav class="primary-nav" aria-label="Main navigation">
-      <a href="#why">Examples</a>
-      <a href="#get-started">Build</a>
-      <a href="#capabilities">CLI and MCP</a>
-      <a href="#benchmarks">Benchmarks</a>
-    </nav>
-    <a class="header-source" href="https://github.com/doesntdev/apodexis">GitHub <span aria-hidden="true">↗</span></a>
-  </header>
+F main name:str-&gt;str
+  L greeting (cat &quot;Hello, &quot; name)
+  R (cat greeting &quot;!&quot;)
 
-  <main id="main" tabindex="-1">
-    <section class="hero wrap" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <h1 id="hero-title">Apodexis</h1>
-        <p class="hero-intro">Apodexis is an experimental general-purpose language for people and AI agents. Write a typed program and compile it to a native Linux executable. It can take JSON, process a binary stream, or run as a tool over the Model Context Protocol (MCP).</p>
-        <div class="hero-actions">
-          <a class="button" href="#get-started">Build from source</a>
-          <a class="text-link" href="https://github.com/doesntdev/apodexis/blob/main/docs/mcp-client-setup.md">MCP client setup <span aria-hidden="true">↗</span></a>
-        </div>
-        <p class="hero-platform">Language 0.1.11 · Linux x86-64 with glibc · MIT license</p>
-      </div>
-
-      <figure class="example" id="example" aria-labelledby="example-title">
-        <div class="code-surface">
-          <div class="code-heading">
-            <span class="code-filename" id="example-title">double_values.apx</span>
-            <a href="https://github.com/doesntdev/apodexis/blob/main/examples/double_values.apx">Source and tests <span aria-hidden="true">↗</span></a>
-          </div>
-          <div class="example-part">
-            <span class="meta-label" id="example-input-label">Apodexis source</span>
-            <pre class="source-code" id="example-input" aria-labelledby="example-input-label" tabindex="0"><code><b>M</b> double_values
-
-<b>F</b> main values:[i64]-&gt;[i64]
-  <b>L</b> out (buf i64 (# values))
-  <b>E</b> value values
-    <b>P</b> out (* value 2)
-  <b>R</b> (finish out)</code></pre>
-          </div>
-          <div class="example-part example-result">
-            <span class="meta-label" id="example-output-label">Run with [1, -2, 0] · result excerpt</span>
-            <pre class="source-code" id="example-output" aria-labelledby="example-output-label" tabindex="0"><code>{
-  "status": "ok",
-  "output": [2, -4, 0]
-}</code></pre>
-          </div>
-        </div>
-        <figcaption class="example-note">The function takes an array of signed 64-bit integers. It doubles each value in order and returns a new array. The source file includes tests for signed values and an empty array.</figcaption>
-      </figure>
-    </section>
-
-    <section class="section wrap" id="why" aria-labelledby="why-title">
-      <h2 id="why-title">Examples</h2>
-      <dl class="capability-list">
-        <div><dt><a href="https://github.com/doesntdev/apodexis/blob/main/examples/stdlib/typed_csv.apx">Typed CSV</a></dt><dd>Read sales into typed records, keep the active rows, and sort them by units sold. The headers can come in any order.</dd></div>
-        <div><dt><a href="https://github.com/doesntdev/apodexis/blob/main/examples/stdlib/rowdiff_indexed.apx">Indexed record diff</a></dt><dd>Compare two sets of records by ID. Report additions, removals, and changed hashes, or reject duplicate IDs.</dd></div>
-        <div><dt><a href="https://github.com/doesntdev/apodexis/blob/main/docs/config-validator.md">Config validator</a></dt><dd>Check a service configuration for missing fields, type errors, and unsafe combinations such as debug mode in production.</dd></div>
-        <div><dt><a href="https://github.com/doesntdev/apodexis/blob/main/examples/filecopy.apx">Binary stream copy</a></dt><dd>Copy raw bytes from standard input to standard output. This program handles short reads and writes each chunk before requesting the next one.</dd></div>
-        <div><dt><a href="https://github.com/doesntdev/apodexis/blob/main/examples/stdlib/spatial.apx">Spatial math</a></dt><dd>Rotate a vector around the Y axis. The example takes an angle in radians and returns the three components of the rotated vector.</dd></div>
-        <div><dt><a href="https://github.com/doesntdev/apodexis/blob/main/docs/repo-brief.md">Read-only GitHub briefing</a></dt><dd>Summarize issues, pull requests, and releases for an approved public repository. This example uses the optional HTTPS build and an operator policy.</dd></div>
-      </dl>
-    </section>
-
-    <section class="section wrap getting-started" id="get-started" aria-labelledby="start-title">
-      <div class="start-layout">
-        <div>
-          <h2 id="start-title">Build from source</h2>
-          <div class="section-intro">
-            <p>Install a C99 compiler, GNU Make, <code>as</code>, <code>ld</code>, and glibc development files. The source includes QBE 1.3. The default build needs neither Python nor Rust.</p>
-            <p><a href="https://github.com/doesntdev/apodexis#initial-setup">Build instructions</a> · <a href="https://github.com/doesntdev/apodexis#first-program">First program</a></p>
-            <p>After building, use <code>verify</code> to format and check the example and run its tests. Use <code>run</code> to pass the sample input to <code>main</code>.</p>
-          </div>
-        </div>
-        <div class="build-code">
-          <div class="build-heading"><span class="meta-label">Build commands</span><span class="shell-label">sh</span></div>
-          <pre tabindex="0" aria-label="Build Apodexis and run the double_values example"><code>git clone https://github.com/doesntdev/apodexis.git
+X welcome
+  A (= (main &quot;Ada&quot;) &quot;Hello, Ada!&quot;)
+</textarea></div></div>
+<div class="console">
+<div><label for="input"><svg class="input" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4zM7 9h.5m4 0h.5m4 0h.5M8 14h8"/></svg> Input <small>JSON</small></label>
+<textarea id="input" rows="2" maxlength="2048" aria-describedby="tip" spellcheck="false" autocorrect="off" autocapitalize="off">&quot;World&quot;</textarea></div>
+<div aria-live="polite" aria-atomic="true"><h2><svg class="terminal" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6-6 6m9 0h7"/></svg> Output</h2><pre id="output"></pre><span id="result"></span></div>
+</div></div>
+<div class="status"><span id="tip"></span><a id="lesson" href="/spec/first-program.html">Example guide <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+</div>
+<noscript>Enable JavaScript to edit and run examples, or <a href="/spec/first-program.html">follow the native walkthrough</a>.</noscript>
+<p class="caption">The playground runs a <a href="/spec/first-program.html#playground">small language subset</a> in your browser. Your code stays on this device.</p>
+</section>
+<section class="split" id="why">
+<div><h2>What makes Apodexis different?</h2><p>People and agents work with the same source, tests and compiler diagnostics.</p><a class="more" href="/spec/syntax.html">Learn the syntax <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+<div class="points">
+<div><h3><code>F</code> A function doubles as a contract</h3><p>Declare what goes in and what comes out. A typed record at the boundary rejects missing or extra JSON fields before your code runs.</p></div>
+<div><h3><code>X</code> Tests travel with the code</h3><p>Put examples right below the function. The compiler can check a change and run those tests without a separate test harness.</p></div>
+<div><h3><code>_</code> Ask the compiler what fits</h3><p>Leave a typed hole in an unfinished expression. The compiler reports the expected type and location so a person or agent can fill it in. <a href="/spec/testing.html#typed-holes">See how repairs work</a>.</p></div>
+<div id="capabilities"><h3><svg class="shield" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6zM8 12l3 3 5-6"/></svg> You choose what a tool can touch</h3><p>Compile once and call the tool with different inputs. Standard agent sessions have no file or network grants. Operators can give reviewed tools specific permissions. <a href="/spec/agents.html">Read about MCP</a>.</p></div>
+</div></section>
+<section class="split" id="get-started">
+<div><h2>Get started</h2><p>Build the native toolchain on Linux x86-64 with glibc, a C99 compiler, GNU Make and binutils. QBE comes with the source.</p><a class="more" href="/spec/first-program.html">Write your first program <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+<div><div class="codebox"><div>Terminal<button class="icon" data-copy="install" aria-label="Copy setup commands"><svg class="copy" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button></div>
+<pre id="install"><code>git clone https://github.com/doesntdev/apodexis.git
 cd apodexis
 make
-make check
-make test
-
-bin/apodexis verify examples/double_values.apx --json
-bin/apodexis run examples/double_values.apx \
-  --input fixtures/double_values/values.input.json --json</code></pre>
-          <p>Produces <code>bin/apodexis</code> and <code>bin/apx-mcp</code>. Keep the checkout layout intact and its <code>.build/</code> writable.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="section wrap" id="capabilities" aria-labelledby="capabilities-title">
-      <div class="section-heading heading-with-link">
-        <h2 id="capabilities-title">CLI and MCP</h2>
-        <a class="text-link" href="https://github.com/doesntdev/apodexis/blob/main/docs/specification.md">Language reference <span aria-hidden="true">↗</span></a>
-      </div>
-      <dl class="capability-list">
-        <div><dt><a href="https://github.com/doesntdev/apodexis/blob/main/docs/stdlib/native-applications.md">Native executables</a></dt><dd>By default, <code>build</code> produces a program that reads one JSON value and returns a structured result. Use <code>build SOURCE --cli -o PROGRAM</code> for arguments, binary input and output, diagnostics on stderr, and an exit code.</dd></div>
-        <div><dt><a href="https://github.com/doesntdev/apodexis/blob/main/docs/stdlib/README.md">Standard library</a></dt><dd>The catalog lists 287 builtins, including operators. Parse CSV and JSON, group records, calculate fixed-scale decimals, hash bytes, or transform vectors with matrices and quaternions.</dd></div>
-        <div><dt><a href="https://github.com/doesntdev/apodexis/blob/main/docs/mcp-client-setup.md#agent-reference">Agent reference</a></dt><dd>The authoring server exposes 15 tools and 23 resources by default. Search by goal with <code>apodexis_find</code> or by exact name with <code>apodexis_lookup</code>. Start with the full reference, the <a href="https://github.com/doesntdev/apodexis/blob/main/resources/agent/spec/compact.md">compact guide</a>, or individual topics.</dd></div>
-        <div><dt><a href="https://github.com/doesntdev/apodexis/blob/main/docs/compiled-artifacts.md">Check and reuse code</a></dt><dd>Inspect type errors and compiler suggestions, run source tests, then compile once. A session handle lets an agent call the same program with different inputs without recompiling.</dd></div>
-        <div><dt><a href="https://github.com/doesntdev/apodexis/blob/main/docs/tool-library.md">Versioned tool library</a></dt><dd>Start <code>apx-mcp --library DIR</code> with a private directory to enable 28 tools in total. Save tested programs, invoke a pinned version after a restart, and compare or roll back changes.</dd></div>
-        <div><dt><a href="https://github.com/doesntdev/apodexis/blob/main/docs/structured-editing.md">Edit a declaration</a></dt><dd>Read a single function, find its callers, and preview a change with its diff and test results. Commit against the expected version so a stale edit cannot replace newer work.</dd></div>
-        <div><dt><a href="https://github.com/doesntdev/apodexis/blob/main/docs/tool-serving.md">Serve reviewed tools</a></dt><dd>Run <code>apodexis serve --manifest FILE</code> to expose only the programs you approve. Clients supply inputs. The operator fixes the code, permissions, and limits before startup.</dd></div>
-      </dl>
-      <aside class="boundary-note" aria-labelledby="boundary-title">
-        <h3 id="boundary-title">Limits and permissions</h3>
-        <div>
-          <p>Local programs inherit operating system limits. For JSON execution, <code>--bounded</code> opts into worker limits. MCP runs are bounded, and the authoring server grants no file or network access.</p>
-          <p>The operator can grant specific effects for local runs. A dedicated policy can allow <a href="https://github.com/doesntdev/apodexis/blob/main/docs/stdlib/data.md">chunked file reads</a> or, in the optional SQLite build, <a href="https://github.com/doesntdev/apodexis/blob/main/docs/stdlib/sqlite.md">named read-only queries</a>. The program cannot grant itself access.</p>
-          <p id="future">There is no browser, WebAssembly, or GPU target. The runtime is experimental and has not been independently audited for running untrusted code in production.</p>
-          <a class="text-link" href="https://github.com/doesntdev/apodexis/blob/main/docs/capabilities.md">Permission policy guide <span aria-hidden="true">↗</span></a>
-        </div>
-      </aside>
-    </section>
-
-    <section class="section wrap benchmarks" id="benchmarks" aria-labelledby="benchmarks-title">
-      <div class="section-heading heading-with-link">
-        <h2 id="benchmarks-title">Benchmarks</h2>
-        <a class="text-link" href="https://github.com/doesntdev/apodexis/blob/main/docs/benchmarks.md">Results and methodology <span aria-hidden="true">↗</span></a>
-      </div>
-      <div class="benchmark-intro">
-        <p>Each study measures a specific revision on one machine. The results below separate memory use, agent authoring, and execution time.</p>
-      </div>
-      <details class="benchmark-detail" id="stream-memory" open>
-        <summary>Streaming memory · December 2026</summary>
-        <p class="benchmark-note">For a 32 MiB copy through a pipe, median peak memory fell 98.68% after the runtime began reclaiming temporary values in eligible loops. All 30 copies matched the input byte for byte.</p>
-        <div class="benchmark-scroll" tabindex="0" role="region" aria-label="Median peak memory in KiB by input size">
-          <table class="benchmark-table runtime-table" id="benchmark-stream">
-            <caption>File copy · median peak RSS in KiB · five runs per size and revision</caption>
-            <thead><tr><th scope="col">Input</th><th scope="col">Before · b7c4505</th><th scope="col">After · 4749522</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">4 MiB</th><td>38,912</td><td class="apx-column">4,012</td></tr>
-              <tr><th scope="row">16 MiB</th><td>150,444</td><td class="apx-column">4,036</td></tr>
-              <tr><th scope="row">32 MiB</th><td>298,884</td><td class="apx-column">3,944</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="benchmark-note">The updated program also copied 64 MiB under a 64 MiB address-space limit in a separate check. Programs that keep every chunk still need space for that data. See <a href="https://github.com/doesntdev/apodexis/blob/main/docs/stdlib/stream.md#iteration-lifetimes">which loops qualify</a> and the <a href="https://github.com/doesntdev/apodexis/blob/main/docs/benchmarks.md#streaming-copy-memory">measurement method</a>.</p>
-      </details>
-      <details class="benchmark-detail" id="agent-studies">
-        <summary>Agent authoring and reference size · December 2026</summary>
-        <h3>Writing and maintaining programs</h3>
-        <p class="benchmark-note">GPT-6.3 Astra passed 36/36 trials on the first proposal in each of Apodexis, Python, and JavaScript. The Apodexis trials used more total tokens: the controller supplied its full reference, while the scripting languages relied on prior training and an allowlist. The study found a correctness tie, not a repair advantage.</p>
-        <h3>Choosing a reference</h3>
-        <p class="benchmark-note">In a separate study of 18 tasks repeated three times, the full and compact guides each passed 54/54 first attempts. Both topic-based approaches passed 51/54 first attempts. All four reached 54/54 with retries. A controller chose the pages, not the model.</p>
-        <p class="benchmark-note">The guide has since changed. The current compact page uses 4,894 tokens versus 14,718 for the three full pages using <code>o200k_base</code>. Those are text counts, not a new authoring result.</p>
-        <div class="benchmark-links">
-          <a href="https://github.com/doesntdev/apodexis/blob/main/benchmarks/agent_authoring/README.md">Authoring protocol</a>
-          <a href="https://github.com/doesntdev/apodexis/blob/main/docs/benchmarks.md#agent-documentation">Reference study</a>
-        </div>
-      </details>
-      <details class="benchmark-detail" id="benchmark-results">
-        <summary>Earlier MCP and runtime timings · November 2026</summary>
-        <h3 id="mcp-reuse">Config validator: MCP call times</h3>
-        <p class="benchmark-note">The validator used the same development input and limits in one MCP session. After five warmup rounds, each operation ran 31 times in rotating order. Every result was checked and every timing was kept.</p>
-        <div class="benchmark-scroll" tabindex="0" role="region" aria-label="Native MCP round-trip latency in milliseconds; horizontally scrollable">
-          <table class="benchmark-table runtime-table" id="benchmark-mcp-reuse">
-            <caption>Configuration validator · native MCP round trip · ms · lower is better</caption>
-            <thead><tr><th scope="col">Operation</th><th scope="col">Median</th><th scope="col">Min–max</th></tr></thead>
-            <tbody>
-                <tr data-arm="compile"><th scope="row">Compile</th><td class="apx-column">19.371</td><td>18.894–20.352</td></tr>
-                <tr data-arm="invoke"><th scope="row">Cached invoke</th><td class="apx-column">1.202</td><td>1.126–1.481</td></tr>
-                <tr data-arm="run"><th scope="row">Source-per-call run</th><td class="apx-column">17.466</td><td>16.867–18.484</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="benchmark-note">The timer includes JSON, IPC, server work, and response decoding. Cached calls don't include compilation. The table measures MCP requests, not core execution speed or the time an agent takes to finish a task.</p>
-        <p class="benchmark-note">Measured <time datetime="2026-11-07T00:28:57Z">2026-11-07 UTC</time> · AMD Ryzen 9 7900X · logical CPU 23 · unchanged performance governor · <a href="https://github.com/doesntdev/apodexis/commit/2c589ec4d3ce2701609a090e3e6e2dda26624832">source 2c589ec4d3ce</a> · <a href="https://github.com/doesntdev/apodexis/tree/main/benchmarks/mcp_reuse">Protocol &amp; original samples</a>. Author-produced on one host, not independently reproduced.</p>
-        <h3>Apodexis, C, Rust, Python, and JavaScript</h3>
-        <div class="benchmark-intro">
-          <p>Nine workloads, five implementations, nine rotated rounds. Author-produced on one Linux x86-64 machine with an AMD Ryzen 9 7900X. These are implementation measurements, not a universal language ranking.</p>
-          <p>C, Rust, and warmed-up JavaScript were faster on most computation-only cases. Python was faster on some record diffs. The one-shot results include starting a new process for each call.</p>
-        </div>
-        <p class="benchmark-note">Measured <time datetime="2026-11-06T14:12:54.166061+00:00">2026-11-06</time> · <a href="https://github.com/doesntdev/apodexis/commit/515b512857abdb08b40def66c9caa2c31167d5ac">source 515b512857ab</a> · <a href="https://github.com/doesntdev/apodexis/blob/main/benchmarks/cross_language/history/2026-11-05-results.json">Previous snapshot</a></p>
-        <p class="benchmark-note">These timings describe the linked revision. The later standard library, CLI, and streaming changes have not been measured in this cross-language comparison.</p>
-        <h3>Steady-state JSON work</h3>
-        <p class="benchmark-note">Fresh JSON parse, computation, complete encoding, full-result verification and cleanup. After 1,000 untimed warmup calls; compilation, imports, process startup, broker and sandbox setup excluded.</p>
-          <div class="benchmark-scroll" tabindex="0" role="region" aria-label="In-process JSON pipeline · µs / invocation; horizontally scrollable">
-            <table class="benchmark-table" id="benchmark-pipeline">
-              <caption>In-process JSON pipeline · µs / invocation · median · lower is better</caption>
-              <thead><tr><th scope="col">Workload</th><th scope="col" class="apx-column">Apodexis</th><th scope="col">C</th><th scope="col">Rust</th><th scope="col">Python</th><th scope="col">JavaScript</th></tr></thead>
-              <tbody>
-                <tr data-case="scalar"><th scope="row">Scalar control</th><td class="apx-column">2.17</td><td>2.17</td><td>2.12</td><td>4.83</td><td>2.38</td></tr>
-                <tr data-case="numeric-256"><th scope="row">Numeric loop · 256</th><td class="apx-column">3.68</td><td>2.29</td><td>2.27</td><td>11.92</td><td>2.72</td></tr>
-                <tr data-case="numeric-2048"><th scope="row">Numeric loop · 2,048</th><td class="apx-column">14.71</td><td>3.03</td><td>2.62</td><td>73.61</td><td>3.56</td></tr>
-                <tr data-case="each-128"><th scope="row">Array sum · 128</th><td class="apx-column">4.17</td><td>3.77</td><td>3.95</td><td>15.77</td><td>4.13</td></tr>
-                <tr data-case="each-4096"><th scope="row">Array sum · 4,096</th><td class="apx-column">78.69</td><td>66.77</td><td>62.57</td><td>371.10</td><td>54.47</td></tr>
-                <tr data-case="builder-256"><th scope="row">Build array · 256</th><td class="apx-column">5.79</td><td>5.34</td><td>4.18</td><td>13.86</td><td>4.70</td></tr>
-                <tr data-case="builder-4096"><th scope="row">Build array · 4,096</th><td class="apx-column">94.51</td><td>58.66</td><td>55.62</td><td>168.61</td><td>45.68</td></tr>
-                <tr data-case="rowdiff-32"><th scope="row">Record diff · 32</th><td class="apx-column">78.97</td><td>14.38</td><td>23.78</td><td>83.95</td><td>24.88</td></tr>
-                <tr data-case="rowdiff-64"><th scope="row">Record diff · 64</th><td class="apx-column">304.50</td><td>41.28</td><td>59.15</td><td>258.71</td><td>40.20</td></tr>
-              </tbody>
-            </table>
-          </div>
-        <details class="benchmark-detail">
-          <summary>Core execution</summary>
-          <p class="benchmark-note">Function work and output allocation only. Apodexis retains generated input validation and fuel inside this timer; baseline typed conversion is outside. Clock overhead dominates the scalar control. No timing overhead is subtracted.</p>
-          <div class="benchmark-scroll" tabindex="0" role="region" aria-label="Instrumented core · µs / invocation; horizontally scrollable">
-            <table class="benchmark-table" id="benchmark-core">
-              <caption>Instrumented core · µs / invocation · median · lower is better</caption>
-              <thead><tr><th scope="col">Workload</th><th scope="col" class="apx-column">Apodexis</th><th scope="col">C</th><th scope="col">Rust</th><th scope="col">Python</th><th scope="col">JavaScript</th></tr></thead>
-              <tbody>
-                <tr data-case="scalar"><th scope="row">Scalar control</th><td class="apx-column">1.07</td><td>1.06</td><td>1.05</td><td>1.16</td><td>1.11</td></tr>
-                <tr data-case="numeric-256"><th scope="row">Numeric loop · 256</th><td class="apx-column">2.55</td><td>1.17</td><td>1.14</td><td>8.13</td><td>1.40</td></tr>
-                <tr data-case="numeric-2048"><th scope="row">Numeric loop · 2,048</th><td class="apx-column">13.56</td><td>1.93</td><td>1.51</td><td>69.77</td><td>2.25</td></tr>
-                <tr data-case="each-128"><th scope="row">Array sum · 128</th><td class="apx-column">1.74</td><td>1.11</td><td>1.13</td><td>2.38</td><td>1.44</td></tr>
-                <tr data-case="each-4096"><th scope="row">Array sum · 4,096</th><td class="apx-column">25.04</td><td>1.85</td><td>2.59</td><td>44.42</td><td>2.83</td></tr>
-                <tr data-case="builder-256"><th scope="row">Build array · 256</th><td class="apx-column">1.94</td><td>1.12</td><td>1.20</td><td>4.88</td><td>2.21</td></tr>
-                <tr data-case="builder-4096"><th scope="row">Build array · 4,096</th><td class="apx-column">15.03</td><td>1.44</td><td>2.69</td><td>72.39</td><td>11.39</td></tr>
-                <tr data-case="rowdiff-32"><th scope="row">Record diff · 32</th><td class="apx-column">68.51</td><td>6.08</td><td>5.86</td><td>58.57</td><td>8.76</td></tr>
-                <tr data-case="rowdiff-64"><th scope="row">Record diff · 64</th><td class="apx-column">273.75</td><td>25.52</td><td>23.88</td><td>210.95</td><td>17.00</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </details>
-        <details class="benchmark-detail">
-          <summary>One-shot tool invocation</summary>
-          <p class="benchmark-note">Parent-observed spawn, stdin/stdout and exit, including imports. Apodexis uses its standard restricted ELF and result envelope; baselines do not emulate either. No compilation is included. OS file caches are warm.</p>
-          <div class="benchmark-scroll" tabindex="0" role="region" aria-label="One-shot tool invocation · ms / process; horizontally scrollable">
-            <table class="benchmark-table" id="benchmark-oneshot">
-              <caption>One-shot tool invocation · ms / process · median · lower is better</caption>
-              <thead><tr><th scope="col">Workload</th><th scope="col" class="apx-column">Apodexis</th><th scope="col">C</th><th scope="col">Rust</th><th scope="col">Python</th><th scope="col">JavaScript</th></tr></thead>
-              <tbody>
-                <tr data-case="scalar"><th scope="row">Scalar control</th><td class="apx-column">1.63</td><td>1.08</td><td>1.22</td><td>16.87</td><td>20.26</td></tr>
-                <tr data-case="numeric-256"><th scope="row">Numeric loop · 256</th><td class="apx-column">1.61</td><td>1.11</td><td>1.27</td><td>16.54</td><td>19.27</td></tr>
-                <tr data-case="numeric-2048"><th scope="row">Numeric loop · 2,048</th><td class="apx-column">1.65</td><td>1.32</td><td>1.28</td><td>16.79</td><td>19.51</td></tr>
-                <tr data-case="each-128"><th scope="row">Array sum · 128</th><td class="apx-column">1.57</td><td>1.21</td><td>1.32</td><td>16.42</td><td>20.25</td></tr>
-                <tr data-case="each-4096"><th scope="row">Array sum · 4,096</th><td class="apx-column">1.89</td><td>1.39</td><td>1.39</td><td>17.27</td><td>20.28</td></tr>
-                <tr data-case="builder-256"><th scope="row">Build array · 256</th><td class="apx-column">1.62</td><td>1.16</td><td>1.26</td><td>16.82</td><td>21.27</td></tr>
-                <tr data-case="builder-4096"><th scope="row">Build array · 4,096</th><td class="apx-column">1.76</td><td>1.49</td><td>1.41</td><td>16.82</td><td>20.04</td></tr>
-                <tr data-case="rowdiff-32"><th scope="row">Record diff · 32</th><td class="apx-column">1.89</td><td>1.16</td><td>1.51</td><td>16.84</td><td>20.55</td></tr>
-                <tr data-case="rowdiff-64"><th scope="row">Record diff · 64</th><td class="apx-column">2.72</td><td>1.32</td><td>1.40</td><td>17.71</td><td>22.66</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </details>
-        <aside class="benchmark-contract">
-          <h3>Comparison limits</h3>
-          <p>Record differences retain the same scan algorithm; collection results are checked in full. Apodexis keeps checked arithmetic, fuel and immutable snapshots. Baselines use ordinary owned collections and do not emulate its memory quota, capabilities or snapshot contract. JSON libraries and representations differ; these timings do not isolate the cost of any one safety feature.</p>
-          <p>Toolchains: GCC 15.2 (<code>-O3</code> for C), QBE 1.3 with the default <code>-O2</code> C runtime, Rust 1.95 release with overflow checks, Python 3.14.9, Node 24.15.0. One logical CPU, unchanged powersave governor, normal GC. All selected cases and rounds are retained; the small corpus is not independently reproduced.</p>
-        </aside>
-        <details class="benchmark-detail">
-          <summary>Historical arena and builder comparison</summary>
-          <p class="benchmark-note">A separate before/after study of bounded arenas and snapshot-safe append-only builders. The example below constructs 4,096 elements; it is not a comparison against another language and does not use the cross-language harness.</p>
-          <div class="benchmark-scroll" tabindex="0" role="region" aria-label="Historical runtime improvements">
-            <table class="benchmark-table runtime-table" id="benchmark-runtime">
-              <caption>4,096 appends · previous runtime → arena + builder runtime</caption>
-              <thead><tr><th scope="col">Metric</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
-              <tbody><tr><th scope="row">In-process pipeline</th><td>5.112 ms</td><td>0.251 ms</td></tr><tr><th scope="row">Requested allocation</th><td>65.20 MiB</td><td>1.25 MiB</td></tr><tr><th scope="row">Isolated peak RSS</th><td>67.55 MiB</td><td>3.37 MiB</td></tr></tbody>
-            </table>
-          </div>
-          <p class="benchmark-note">All 22 workloads passed the frozen controls against the original runtime. Requested allocation is cumulative payload work, not physical RAM. RSS is a separate process-level observation per version. Repeatedly finishing every prefix still incurs materialization work and showed a small regression against arena-only. These are workload-specific gains, not a general “20× faster” claim.</p>
-        </details>
-        <div class="benchmark-links">
-          <a href="https://github.com/doesntdev/apodexis/tree/main/benchmarks/cross_language">Source &amp; reproduction</a>
-          <a href="https://github.com/doesntdev/apodexis/blob/main/benchmarks/cross_language/results.json">All cross-language samples</a>
-          <a href="https://github.com/doesntdev/apodexis/blob/main/benchmarks/runtime_memory/results.json">Before/after receipts</a>
-        </div>
-      </details>
-    </section>
-  </main>
-
-  <footer class="site-footer wrap">
-    <div><a class="footer-brand" href="#top">apodexis</a><p><a href="https://github.com/doesntdev/apodexis/blob/main/LICENSE">MIT license</a></p></div>
-    <nav aria-label="Project links">
-      <a href="https://github.com/doesntdev/apodexis/blob/main/docs/README.md">Documentation</a>
-      <a href="https://github.com/doesntdev/apodexis/blob/main/CONTRIBUTING.md">Contribute</a>
-      <a href="https://github.com/doesntdev/apodexis/blob/main/SECURITY.md">Security</a>
-      <a href="https://github.com/doesntdev/apodexis">GitHub <span aria-hidden="true">↗</span></a>
-      <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
-    </nav>
-  </footer>
+bin/apodexis verify examples/double_values.apx --json</code></pre></div>
+<p class="caption">Building for an agent? <a href="https://github.com/doesntdev/apodexis/blob/main/docs/mcp-client-setup.md">Connect the MCP server ↗</a></p></div>
+</section>
+<section class="split" id="benchmarks">
+<div><h2>Benchmarks</h2><p>Three local Linux measurements from different revisions. These compare specific workloads, not overall language speed.</p><a class="more" href="https://github.com/doesntdev/apodexis/blob/main/docs/benchmarks.md">Results and methods ↗</a></div>
+<dl class="metrics">
+<div id="mcp-reuse"><dt>1.202 ms</dt><dd><strong>Median call to a precompiled tool</strong>Down from 17.466 ms when compiling on every call. One validator input, 31 calls per mode after warmup.</dd></div>
+<div id="stream-memory"><dt>98.68%</dt><dd><strong>Less peak memory for a 32 MiB copy</strong>Streaming cut median peak RSS from 298,884 to 3,944 KiB across five rounds. All copied bytes matched.</dd></div>
+<div id="benchmark-oneshot"><dt>1.63 ms</dt><dd><strong>One-shot scalar program</strong>Median time including startup and JSON I/O. The same task took 20.26 ms in Node.js, 16.87 ms in Python, 1.22 ms in Rust and 1.08 ms in C. This measures a fresh process, not server throughput.</dd></div>
+</dl></section>
+<script type="application/json" id="examples">[
+  {
+    "name": "hello",
+    "chapter": "first-program",
+    "hint": "Change the name in the input, then run the program.",
+    "source": "M hello\n\nF main name:str->str\n  L greeting (cat \"Hello, \" name)\n  R (cat greeting \"!\")\n\nX welcome\n  A (= (main \"Ada\") \"Hello, Ada!\")\n",
+    "input": "World",
+    "expected": "Hello, World!"
+  },
+  {
+    "name": "square",
+    "chapter": "functions",
+    "hint": "Change the number. The test also checks a negative input.",
+    "source": "M square\n\nF square_of n:i64->i64\n  R (* n n)\n\nF main n:i64->i64\n  R (square_of n)\n\nX negative\n  A (= (square_of -4) 16)\n",
+    "input": 12,
+    "expected": 144
+  },
+  {
+    "name": "positives",
+    "chapter": "control-flow",
+    "hint": "Try a list with no positive values.",
+    "source": "M positives\n\nF main values:[i64]->i64\n  L total 0\n  E n values\n    ? (> n 0)\n      S total (+ total n)\n  R total\n\nX mixed\n  A (= (main [3 -2 4]) 7)\n",
+    "input": [
+      5,
+      -9,
+      20,
+      0
+    ],
+    "expected": 25
+  },
+  {
+    "name": "unique",
+    "chapter": "arrays",
+    "hint": "Add a duplicate or a negative number to the list.",
+    "source": "M deduplicate\n\nF main values:[i64]->[i64]\n  L items (unique values)\n  R (sort items)\n\nX repeated\n  A (= (main [2 1 2]) [1 2])\n",
+    "input": [
+      4,
+      2,
+      4,
+      1,
+      3,
+      2
+    ],
+    "expected": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "name": "slug",
+    "chapter": "text",
+    "hint": "Try another title, or change the separator in both the code and test.",
+    "source": "M slug\n\nF main title:str->str\n  L clean (str_trim title)\n  L words (str_split clean \" \")\n  R (str_lower_ascii (str_join words \"-\"))\n\nX spaced\n  A (= (main \"  New Post \") \"new-post\")\n",
+    "input": "Hello Apodexis",
+    "expected": "hello-apodexis"
+  }
+]</script>
+<script type="module" src="/play.js"></script>
+</main>
+<footer><div class="wrap"><a class="brand" href="/"><img src="/favicon.svg?v=2" alt="" width="29" height="21">Apodexis</a>
+<span>Experimental · 0.1.11</span><a href="https://github.com/doesntdev/apodexis/blob/main/LICENSE">MIT license</a>
+<a href="/spec/">Language spec</a><a href="https://github.com/doesntdev/apodexis">GitHub ↗</a><a href="#top">Back to top ↑</a></div></footer>
 </body>
 </html>

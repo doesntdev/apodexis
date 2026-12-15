@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bytes and encoding · Apodexis</title>
+<meta name="description" content="Bytes 0..255. Padded Base64 with zero spare bits. hex_decode needs lowercase. Pack floats as arrays. JSON fragments must be valid or trap.">
+<link rel="canonical" href="https://apodexis.dev/spec/library-binary.html">
+<meta property="og:title" content="Bytes and encoding · Apodexis">
+<meta property="og:description" content="Bytes 0..255. Padded Base64 with zero spare bits. hex_decode needs lowercase. Pack floats as arrays. JSON fragments must be valid or trap.">
+<meta property="og:url" content="https://apodexis.dev/spec/library-binary.html">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://apodexis.dev/assets/social.png">
+<meta property="og:image:alt" content="Apodexis, a language for humans and agents, with a pixel art desktop computer">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="/assets/space.woff2" crossorigin>
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/site.css?v=2">
+<script src="/site.js" defer></script>
+<link rel="stylesheet" href="/guide.css">
+<script defer src="/guide.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+<a class="brand" href="/"><img src="/favicon.svg?v=2" alt="" width="36" height="25">Apodexis</a>
+<nav aria-label="Main"><a href="/#playground">Playground</a><a href="/spec/" aria-current="page">Language spec</a><a href="/#benchmarks">Benchmarks</a></nav>
+<div class="actions"><button class="icon" id="theme" aria-label="Toggle color theme" title="Toggle color theme"><svg class="moon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg><svg class="sun" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></svg></button>
+<a class="git" href="https://github.com/doesntdev/apodexis" aria-label="Apodexis on GitHub"><svg class="github" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.15c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .8Z"/></svg><span>GitHub</span></a></div>
+</div></header>
+<main class="manual wrap" id="main">
+<aside>
+<div class="find">
+<div class="field"><svg class="search" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6"/></svg><input type="search" id="query" placeholder="Search the spec" aria-label="Search chapters and built-ins" autocomplete="off" spellcheck="false" maxlength="100"><kbd>/</kbd></div>
+<button id="toggle" aria-controls="chapters" aria-expanded="false">Chapters <span aria-hidden="true">⌄</span></button>
+<div id="matches" hidden><p role="status"></p><div></div></div>
+</div>
+<nav id="chapters" aria-label="Chapters">
+<strong>Start here</strong>
+<a href="/spec/">Language specification</a>
+<a href="/spec/first-program.html">Your first program</a>
+<strong>Language</strong>
+<a href="/spec/syntax.html">Syntax and layout</a>
+<a href="/spec/functions.html">Functions and bindings</a>
+<a href="/spec/types.html">Types and operators</a>
+<a href="/spec/control-flow.html">Conditions and loops</a>
+<strong>Values</strong>
+<a href="/spec/text.html">Strings and Unicode</a>
+<a href="/spec/arrays.html">Arrays and builders</a>
+<a href="/spec/records.html">Structs and maps</a>
+<a href="/spec/variants.html">Options and results</a>
+<strong>Interfaces</strong>
+<a href="/spec/json.html">JSON input and output</a>
+<a href="/spec/modules.html">Modules and imports</a>
+<strong>Toolchain</strong>
+<a href="/spec/testing.html">Tests and diagnostics</a>
+<a href="/spec/effects.html">Permissions and limits</a>
+<a href="/spec/native.html">Native programs</a>
+<a href="/spec/agents.html">Agent tools and MCP</a>
+<strong>Reference</strong>
+<a href="/spec/library.html">Standard library</a>
+<strong>Standard library</strong>
+<a href="/spec/library-basic.html">Operators and values</a>
+<a href="/spec/library-collections.html">Collections</a>
+<a href="/spec/library-text.html">Text</a>
+<a href="/spec/library-math.html">Math and geometry</a>
+<a href="/spec/library-csv.html">CSV</a>
+<a href="/spec/library-dates.html">Dates and time</a>
+<a aria-current="page" href="/spec/library-binary.html">Bytes and encoding</a>
+<a href="/spec/library-formats.html">Data formats</a>
+<a href="/spec/library-archive.html">Archives</a>
+<a href="/spec/library-stream.html">Streaming</a>
+<a href="/spec/library-effects.html">Host operations</a>
+</nav></aside>
+<article>
+<div class="crumb"><a href="/spec/">Language spec</a> / <a href="library.html">Standard library</a></div>
+<h1>Bytes and encoding</h1>
+<p>Bytes 0..255. Padded Base64 with zero spare bits. hex_decode needs lowercase. Pack floats as arrays. JSON fragments must be valid or trap.</p>
+<section class="entry" id="fn-bytes_check"><h2><a href="#fn-bytes_check">bytes_check</a></h2><code>(bytes_check [i64]) -&gt; result [i64] str</code><p>Return the same immutable array in ok if all values are bytes; otherwise err &quot;byte out of range&quot;.</p></section>
+<section class="entry" id="fn-bytes_length"><h2><a href="#fn-bytes_length">bytes_length</a></h2><code>(bytes_length [i64]) -&gt; result i64 str</code><p>Checked byte count.</p></section>
+<section class="entry" id="fn-bytes_concat"><h2><a href="#fn-bytes_concat">bytes_concat</a></h2><code>(bytes_concat [i64] [i64]) -&gt; result [i64] str</code><p>Concatenate without interpreting text.</p></section>
+<section class="entry" id="fn-bytes_slice"><h2><a href="#fn-bytes_slice">bytes_slice</a></h2><code>(bytes_slice [i64] start:i64 count:i64) -&gt; result [i64] str</code><p>Zero-based (start,count); negative or out-of-range slice returns err &quot;byte slice out of bounds&quot;.</p></section>
+<section class="entry" id="fn-text_to_bytes"><h2><a href="#fn-text_to_bytes">text_to_bytes</a></h2><code>(text_to_bytes str) -&gt; [i64]</code><p>Copy the UTF-8 byte representation of text (including embedded NUL).</p></section>
+<section class="entry" id="fn-bytes_to_text"><h2><a href="#fn-bytes_to_text">bytes_to_text</a></h2><code>(bytes_to_text [i64]) -&gt; result str str</code><p>Require valid UTF-8; NUL is valid. Invalid sequences return err &quot;invalid UTF-8 bytes&quot;.</p></section>
+<section class="entry" id="fn-base64_encode"><h2><a href="#fn-base64_encode">base64_encode</a></h2><code>(base64_encode [i64]) -&gt; result str str</code><p>RFC 4648 standard alphabet, required = padding.</p></section>
+<section class="entry" id="fn-base64_decode"><h2><a href="#fn-base64_decode">base64_decode</a></h2><code>(base64_decode str) -&gt; result [i64] str</code><p>Accept only canonical standard Base64: length multiple of four, correct final padding, no whitespace/alternate alphabet, and zero unused pad bits.</p></section>
+<section class="entry" id="fn-hex_encode"><h2><a href="#fn-hex_encode">hex_encode</a></h2><code>(hex_encode [i64]) -&gt; result str str</code><p>Lowercase hexadecimal, two digits per byte.</p></section>
+<section class="entry" id="fn-hex_decode"><h2><a href="#fn-hex_decode">hex_decode</a></h2><code>(hex_decode str) -&gt; result [i64] str</code><p>Accept only even-length lowercase [0-9a-f] text; uppercase is rejected as noncanonical.</p></section>
+<section class="entry" id="fn-sha256"><h2><a href="#fn-sha256">sha256</a></h2><code>(sha256 [i64]) -&gt; str</code><p>Lowercase 64-character SHA-256 digest over raw bytes, including arbitrary non-UTF-8 bytes.</p></section>
+<section class="entry" id="fn-sha256_text"><h2><a href="#fn-sha256_text">sha256_text</a></h2><code>(sha256_text str) -&gt; str</code><p>SHA-256 digest over the string&#x27;s UTF-8 bytes.</p></section>
+<section class="entry" id="fn-sha256_join"><h2><a href="#fn-sha256_join">sha256_join</a></h2><code>(sha256_join [i64] [i64]) -&gt; str</code><p>SHA-256 of left_bytes || right_bytes exactly: raw concatenation, with no delimiter, length prefix, terminator, or text conversion.</p></section>
+<section class="entry" id="fn-bytes_equal"><h2><a href="#fn-bytes_equal">bytes_equal</a></h2><code>(bytes_equal [i64] [i64]) -&gt; result bool str</code><p>Exact bytewise equality.</p></section>
+<section class="entry" id="fn-bytes_compare"><h2><a href="#fn-bytes_compare">bytes_compare</a></h2><code>(bytes_compare [i64] [i64]) -&gt; result i64 str</code><p>Unsigned lexicographic compare: -1, 0, or 1.</p></section>
+<section class="entry" id="fn-bytes_find"><h2><a href="#fn-bytes_find">bytes_find</a></h2><code>(bytes_find [i64] needle:[i64]) -&gt; result i64 str</code><p>First matching byte offset; -1 when absent; empty needle matches at zero.</p></section>
+<section class="entry" id="fn-bytes_reverse"><h2><a href="#fn-bytes_reverse">bytes_reverse</a></h2><code>(bytes_reverse [i64]) -&gt; result [i64] str</code><p>Reverse byte order.</p></section>
+<section class="entry" id="fn-bytes_repeat"><h2><a href="#fn-bytes_repeat">bytes_repeat</a></h2><code>(bytes_repeat [i64] count:i64) -&gt; result [i64] str</code><p>Repeat zero or more times; negative counts return err &quot;invalid repeat count&quot;.</p></section>
+<section class="entry" id="fn-bytes_xor"><h2><a href="#fn-bytes_xor">bytes_xor</a></h2><code>(bytes_xor [i64] [i64]) -&gt; result [i64] str</code><p>Elementwise XOR; lengths must match or return err &quot;byte xor length mismatch&quot;.</p></section>
+<section class="entry" id="fn-bytes_pad"><h2><a href="#fn-bytes_pad">bytes_pad</a></h2><code>(bytes_pad [i64] target:i64 pad_byte:i64) -&gt; result [i64] str</code><p>Right-pad to target length with a 0–255 value; never truncates.</p></section>
+<section class="entry" id="fn-pack_u16_le"><h2><a href="#fn-pack_u16_le">pack_u16_le</a></h2><code>(pack_u16_le i64) -&gt; [i64]</code><p>u16 le serialization</p></section>
+<section class="entry" id="fn-unpack_u16_le"><h2><a href="#fn-unpack_u16_le">unpack_u16_le</a></h2><code>(unpack_u16_le [i64] offset:i64) -&gt; i64</code><p>u16 le read</p></section>
+<section class="entry" id="fn-pack_u32_le"><h2><a href="#fn-pack_u32_le">pack_u32_le</a></h2><code>(pack_u32_le i64) -&gt; [i64]</code><p>u32 le serialization</p></section>
+<section class="entry" id="fn-unpack_u32_le"><h2><a href="#fn-unpack_u32_le">unpack_u32_le</a></h2><code>(unpack_u32_le [i64] offset:i64) -&gt; i64</code><p>u32 le read</p></section>
+<section class="entry" id="fn-pack_i32_le"><h2><a href="#fn-pack_i32_le">pack_i32_le</a></h2><code>(pack_i32_le i64) -&gt; [i64]</code><p>i32 le serialization</p></section>
+<section class="entry" id="fn-unpack_i32_le"><h2><a href="#fn-unpack_i32_le">unpack_i32_le</a></h2><code>(unpack_i32_le [i64] offset:i64) -&gt; i64</code><p>i32 le read</p></section>
+<section class="entry" id="fn-pack_i64_le"><h2><a href="#fn-pack_i64_le">pack_i64_le</a></h2><code>(pack_i64_le i64) -&gt; [i64]</code><p>i64 le serialization</p></section>
+<section class="entry" id="fn-unpack_i64_le"><h2><a href="#fn-unpack_i64_le">unpack_i64_le</a></h2><code>(unpack_i64_le [i64] offset:i64) -&gt; i64</code><p>i64 le read</p></section>
+<section class="entry" id="fn-pack_f32_le"><h2><a href="#fn-pack_f32_le">pack_f32_le</a></h2><code>(pack_f32_le [f64]) -&gt; [i64]</code><p>f32 le serialization</p></section>
+<section class="entry" id="fn-unpack_f32_le"><h2><a href="#fn-unpack_f32_le">unpack_f32_le</a></h2><code>(unpack_f32_le [i64] offset:i64) -&gt; f64</code><p>f32 le read</p></section>
+<section class="entry" id="fn-pack_f64_le"><h2><a href="#fn-pack_f64_le">pack_f64_le</a></h2><code>(pack_f64_le [f64]) -&gt; [i64]</code><p>f64 le serialization</p></section>
+<section class="entry" id="fn-unpack_f64_le"><h2><a href="#fn-unpack_f64_le">unpack_f64_le</a></h2><code>(unpack_f64_le [i64] offset:i64) -&gt; f64</code><p>f64 le read</p></section>
+<section class="entry" id="fn-pack_u16_be"><h2><a href="#fn-pack_u16_be">pack_u16_be</a></h2><code>(pack_u16_be i64) -&gt; [i64]</code><p>u16 be serialization</p></section>
+<section class="entry" id="fn-unpack_u16_be"><h2><a href="#fn-unpack_u16_be">unpack_u16_be</a></h2><code>(unpack_u16_be [i64] offset:i64) -&gt; i64</code><p>u16 be read</p></section>
+<section class="entry" id="fn-pack_u32_be"><h2><a href="#fn-pack_u32_be">pack_u32_be</a></h2><code>(pack_u32_be i64) -&gt; [i64]</code><p>u32 be serialization</p></section>
+<section class="entry" id="fn-unpack_u32_be"><h2><a href="#fn-unpack_u32_be">unpack_u32_be</a></h2><code>(unpack_u32_be [i64] offset:i64) -&gt; i64</code><p>u32 be read</p></section>
+<section class="entry" id="fn-pack_i32_be"><h2><a href="#fn-pack_i32_be">pack_i32_be</a></h2><code>(pack_i32_be i64) -&gt; [i64]</code><p>i32 be serialization</p></section>
+<section class="entry" id="fn-unpack_i32_be"><h2><a href="#fn-unpack_i32_be">unpack_i32_be</a></h2><code>(unpack_i32_be [i64] offset:i64) -&gt; i64</code><p>i32 be read</p></section>
+<section class="entry" id="fn-pack_i64_be"><h2><a href="#fn-pack_i64_be">pack_i64_be</a></h2><code>(pack_i64_be i64) -&gt; [i64]</code><p>i64 be serialization</p></section>
+<section class="entry" id="fn-unpack_i64_be"><h2><a href="#fn-unpack_i64_be">unpack_i64_be</a></h2><code>(unpack_i64_be [i64] offset:i64) -&gt; i64</code><p>i64 be read</p></section>
+<section class="entry" id="fn-pack_f32_be"><h2><a href="#fn-pack_f32_be">pack_f32_be</a></h2><code>(pack_f32_be [f64]) -&gt; [i64]</code><p>f32 be serialization</p></section>
+<section class="entry" id="fn-unpack_f32_be"><h2><a href="#fn-unpack_f32_be">unpack_f32_be</a></h2><code>(unpack_f32_be [i64] offset:i64) -&gt; f64</code><p>f32 be read</p></section>
+<section class="entry" id="fn-pack_f64_be"><h2><a href="#fn-pack_f64_be">pack_f64_be</a></h2><code>(pack_f64_be [f64]) -&gt; [i64]</code><p>f64 be serialization</p></section>
+<section class="entry" id="fn-unpack_f64_be"><h2><a href="#fn-unpack_f64_be">unpack_f64_be</a></h2><code>(unpack_f64_be [i64] offset:i64) -&gt; f64</code><p>f64 be read</p></section>
+<section class="entry" id="fn-bytes_join"><h2><a href="#fn-bytes_join">bytes_join</a></h2><code>(bytes_join [[i64]]) -&gt; [i64]</code><p>validate and concatenate byte arrays</p></section>
+<section class="entry" id="fn-json_members"><h2><a href="#fn-json_members">json_members</a></h2><code>(json_members str) -&gt; map str</code><p>map field names to encoded JSON values</p></section>
+<section class="entry" id="fn-json_elements"><h2><a href="#fn-json_elements">json_elements</a></h2><code>(json_elements str) -&gt; [str]</code><p>array of encoded JSON values</p></section>
+<section class="entry" id="fn-json_object"><h2><a href="#fn-json_object">json_object</a></h2><code>(json_object map str) -&gt; str</code><p>assemble validated JSON members</p></section>
+<section class="entry" id="fn-json_array"><h2><a href="#fn-json_array">json_array</a></h2><code>(json_array [str]) -&gt; str</code><p>assemble validated JSON array</p></section>
+<nav class="pager" aria-label="Adjacent articles"><a href="/spec/library-dates.html"><small>← Previous</small>Dates and time</a><a href="/spec/library-formats.html"><small>Next →</small>Data formats</a></nav>
+</article>
+<nav class="contents" aria-label="On this page"></nav>
+</main>
+<footer><div class="wrap"><a class="brand" href="/"><img src="/favicon.svg?v=2" alt="" width="29" height="21">Apodexis</a>
+<span>Experimental · 0.1.11</span><a href="https://github.com/doesntdev/apodexis/blob/main/LICENSE">MIT license</a>
+<a href="/spec/">Language spec</a><a href="https://github.com/doesntdev/apodexis">GitHub ↗</a><a href="#top">Back to top ↑</a></div></footer>
+</body>
+</html>

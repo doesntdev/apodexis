@@ -1,7 +1,9 @@
 # Documentation
 
 Start with the [project README](../README.md) for setup and a runnable program.
-For authoring, read the [language specification entry point](specification.md).
+For authoring, read the [searchable guide](https://apodexis.dev/spec/) or the
+[language specification entry point](specification.md). To update the website,
+see the [site build instructions](../tools/site/README.md).
 
 ## Current guides
 

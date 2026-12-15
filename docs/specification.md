@@ -1,5 +1,9 @@
 # Language specification
 
+Read the [searchable language guide](https://apodexis.dev/spec/) for a walkthrough,
+[interactive examples](https://apodexis.dev/#playground) and the
+[built-in function index](https://apodexis.dev/spec/library.html).
+
 This is the reading-order entry point for the **implemented Apodexis language
 and toolchain**. The executable language kernel identifies itself as `0.1.11`;
 that identity does not imply API stability or production readiness.

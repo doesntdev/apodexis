@@ -1,0 +1,56 @@
+<main class="wrap" id="main">
+<section class="hero" aria-labelledby="hero-title">
+<div><h1 id="hero-title">A language for<br>humans <span>&amp; agents.</span></h1>
+<p>Apodexis is a typed programming language that compiles to native code. Write a function, test it in the same file, and let an AI agent call it as a tool.</p>
+<div class="buttons"><a class="button primary" href="#get-started">Get started {{arrow}}</a><a class="button" href="/spec/">{{book}} Read the spec</a></div></div>
+<img src="/assets/workstation.png" alt="" width="202" height="132" fetchpriority="high">
+</section>
+<section id="playground" aria-label="Apodexis playground">
+<div class="ide" id="example">
+<div class="toolbar">
+<div id="files" aria-label="Example files" role="group">{{files}}</div>
+<label class="mobile-select">{{mark}}<select id="pick" aria-label="Example file">{{options}}</select></label>
+<div class="tools"><button class="icon" title="Reset example" aria-label="Reset example" id="reset">{{reset}}</button>
+<button class="icon" title="Copy source" aria-label="Copy source" data-copy="source">{{copy}}</button>
+<button id="run" title="Run in browser (Ctrl or Command + Enter)">{{play}} Run</button></div>
+</div>
+<div class="panes">
+<div class="editor"><pre id="gutter" aria-hidden="true"></pre><div class="stack"><pre aria-hidden="true" id="colors"></pre>
+<textarea id="source" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Apodexis source code" wrap="off" maxlength="4096">{{source}}</textarea></div></div>
+<div class="console">
+<div><label for="input">{{input}} Input <small>JSON</small></label>
+<textarea id="input" rows="2" maxlength="2048" aria-describedby="tip" spellcheck="false" autocorrect="off" autocapitalize="off">{{inputValue}}</textarea></div>
+<div aria-live="polite" aria-atomic="true"><h2>{{terminal}} Output</h2><pre id="output"></pre><span id="result"></span></div>
+</div></div>
+<div class="status"><span id="tip"></span><a id="lesson" href="/spec/first-program.html">Example guide {{arrow}}</a></div>
+</div>
+<noscript>Enable JavaScript to edit and run examples, or <a href="/spec/first-program.html">follow the native walkthrough</a>.</noscript>
+<p class="caption">The playground runs a <a href="/spec/first-program.html#playground">small language subset</a> in your browser. Your code stays on this device.</p>
+</section>
+<section class="split" id="why">
+<div><h2>What makes Apodexis different?</h2><p>People and agents work with the same source, tests and compiler diagnostics.</p><a class="more" href="/spec/syntax.html">Learn the syntax {{arrow}}</a></div>
+<div class="points">
+<div><h3><code>F</code> A function doubles as a contract</h3><p>Declare what goes in and what comes out. A typed record at the boundary rejects missing or extra JSON fields before your code runs.</p></div>
+<div><h3><code>X</code> Tests travel with the code</h3><p>Put examples right below the function. The compiler can check a change and run those tests without a separate test harness.</p></div>
+<div><h3><code>_</code> Ask the compiler what fits</h3><p>Leave a typed hole in an unfinished expression. The compiler reports the expected type and location so a person or agent can fill it in. <a href="/spec/testing.html#typed-holes">See how repairs work</a>.</p></div>
+<div id="capabilities"><h3>{{shield}} You choose what a tool can touch</h3><p>Compile once and call the tool with different inputs. Standard agent sessions have no file or network grants. Operators can give reviewed tools specific permissions. <a href="/spec/agents.html">Read about MCP</a>.</p></div>
+</div></section>
+<section class="split" id="get-started">
+<div><h2>Get started</h2><p>Build the native toolchain on Linux x86-64 with glibc, a C99 compiler, GNU Make and binutils. QBE comes with the source.</p><a class="more" href="/spec/first-program.html">Write your first program {{arrow}}</a></div>
+<div><div class="codebox"><div>Terminal<button class="icon" data-copy="install" aria-label="Copy setup commands">{{copy}}</button></div>
+<pre id="install"><code>git clone https://github.com/doesntdev/apodexis.git
+cd apodexis
+make
+bin/apodexis verify examples/double_values.apx --json</code></pre></div>
+<p class="caption">Building for an agent? <a href="https://github.com/doesntdev/apodexis/blob/main/docs/mcp-client-setup.md">Connect the MCP server ↗</a></p></div>
+</section>
+<section class="split" id="benchmarks">
+<div><h2>Benchmarks</h2><p>Three local Linux measurements from different revisions. These compare specific workloads, not overall language speed.</p><a class="more" href="https://github.com/doesntdev/apodexis/blob/main/docs/benchmarks.md">Results and methods ↗</a></div>
+<dl class="metrics">
+<div id="mcp-reuse"><dt>1.202 ms</dt><dd><strong>Median call to a precompiled tool</strong>Down from 17.466 ms when compiling on every call. One validator input, 31 calls per mode after warmup.</dd></div>
+<div id="stream-memory"><dt>98.68%</dt><dd><strong>Less peak memory for a 32 MiB copy</strong>Streaming cut median peak RSS from 298,884 to 3,944 KiB across five rounds. All copied bytes matched.</dd></div>
+<div id="benchmark-oneshot"><dt>1.63 ms</dt><dd><strong>One-shot scalar program</strong>Median time including startup and JSON I/O. The same task took 20.26 ms in Node.js, 16.87 ms in Python, 1.22 ms in Rust and 1.08 ms in C. This measures a fresh process, not server throughput.</dd></div>
+</dl></section>
+<script type="application/json" id="examples">{{examples}}</script>
+<script type="module" src="/play.js"></script>
+</main>

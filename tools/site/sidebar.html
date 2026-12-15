@@ -1,0 +1,18 @@
+<main class="manual wrap" id="main">
+<aside>
+<div class="find">
+<div class="field">{{search}}<input type="search" id="query" placeholder="Search the spec" aria-label="Search chapters and built-ins" autocomplete="off" spellcheck="false" maxlength="100"><kbd>/</kbd></div>
+<button id="toggle" aria-controls="chapters" aria-expanded="false">Chapters <span aria-hidden="true">⌄</span></button>
+<div id="matches" hidden><p role="status"></p><div></div></div>
+</div>
+<nav id="chapters" aria-label="Chapters">
+{{navigation}}
+</nav></aside>
+<article>
+<div class="crumb">{{crumb}}</div>
+<h1>{{heading}}</h1>
+{{article}}
+<nav class="pager" aria-label="Adjacent articles">{{pager}}</nav>
+</article>
+<nav class="contents" aria-label="On this page">{{sections}}</nav>
+</main>
