@@ -12,6 +12,7 @@
 # Local tooling, planning and scratch data.
 /.scratch/
 /.local/
+/docs/superpowers/
 /graphify-out/
 /tmp/
 __pycache__/
