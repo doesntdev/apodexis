@@ -20,6 +20,15 @@ python3 -m http.server 0 --bind 127.0.0.1 --directory docs
 
 Before publishing, check the printed URL on narrow and desktop screens. Change an example and its input, exercise the failure and reset paths, and follow a search result to its signature. Verify links and benchmark copy against `docs/benchmarks.md`. Include the generated files with the source edits.
 
+## Compact syntax coverage
+
+The seven editable examples include expression functions, a filtered array
+projection, a fold, a guarded integer parse and string aliases. The browser
+interpreter does not implement the native toolchain. See the first-program
+chapter for its limits. Run the Node checks and native example checks
+together. The generator reads aliases from `compiler/apx_vocabulary.h` and
+indexes them under canonical built-ins; they do not change the opcode count.
+
 ## Assets
 
 The pixel workstation and logo are original site art. The local Latin variable fonts are Space Grotesk and JetBrains Mono from Fontsource, distributed under the accompanying SIL Open Font Licenses in `docs/assets/`.

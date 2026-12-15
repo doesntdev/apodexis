@@ -16,10 +16,10 @@
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="preload" as="font" type="font/woff2" href="/assets/space.woff2" crossorigin>
 <script src="/theme.js"></script>
-<link rel="stylesheet" href="/site.css?v=2">
+<link rel="stylesheet" href="/site.css?v=3">
 <script src="/site.js" defer></script>
 <link rel="stylesheet" href="/guide.css">
-<script defer src="/guide.js"></script>
+<script defer src="/guide.js?v=3"></script>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
@@ -42,6 +42,7 @@
 <a href="/spec/first-program.html">Your first program</a>
 <strong>Language</strong>
 <a href="/spec/syntax.html">Syntax and layout</a>
+<a href="/spec/compact.html">Compact syntax</a>
 <a href="/spec/functions.html">Functions and bindings</a>
 <a href="/spec/types.html">Types and operators</a>
 <a href="/spec/control-flow.html">Conditions and loops</a>
@@ -81,11 +82,11 @@
 <section class="entry" id="fn-str_char"><h2><a href="#fn-str_char">str_char</a></h2><code>(str_char str i64) -&gt; option str</code><p>Unicode scalar index, none when out of bounds.</p></section>
 <section class="entry" id="fn-str_slice"><h2><a href="#fn-str_slice">str_slice</a></h2><code>(str_slice str start:i64 count:i64) -&gt; str</code><p>Unicode scalar slice, checked bounds.</p></section>
 <section class="entry" id="fn-str_find"><h2><a href="#fn-str_find">str_find</a></h2><code>(str_find str str) -&gt; option i64</code><p>first match in scalar units, empty needle matches zero.</p></section>
-<section class="entry" id="fn-str_split"><h2><a href="#fn-str_split">str_split</a></h2><code>(str_split str delimiter:str) -&gt; [str]</code><p>preserve empty segments.</p></section>
-<section class="entry" id="fn-str_trim"><h2><a href="#fn-str_trim">str_trim</a></h2><code>(str_trim str) -&gt; str</code><p>trim ASCII whitespace.</p></section>
-<section class="entry" id="fn-str_replace"><h2><a href="#fn-str_replace">str_replace</a></h2><code>(str_replace str needle:str replacement:str) -&gt; str</code><p>all non-overlapping matches.</p></section>
-<section class="entry" id="fn-str_lower_ascii"><h2><a href="#fn-str_lower_ascii">str_lower_ascii</a></h2><code>(str_lower_ascii str) -&gt; str</code><p>ASCII lowercase only.</p></section>
-<section class="entry" id="fn-str_upper_ascii"><h2><a href="#fn-str_upper_ascii">str_upper_ascii</a></h2><code>(str_upper_ascii str) -&gt; str</code><p>ASCII uppercase only.</p></section>
+<section class="entry" id="fn-str_split"><h2><a href="#fn-str_split">str_split</a></h2><code>(str_split str delimiter:str) -&gt; [str]</code><p>Short name: split. preserve empty segments.</p></section>
+<section class="entry" id="fn-str_trim"><h2><a href="#fn-str_trim">str_trim</a></h2><code>(str_trim str) -&gt; str</code><p>Short name: trim. trim ASCII whitespace.</p></section>
+<section class="entry" id="fn-str_replace"><h2><a href="#fn-str_replace">str_replace</a></h2><code>(str_replace str needle:str replacement:str) -&gt; str</code><p>Short name: replace. all non-overlapping matches.</p></section>
+<section class="entry" id="fn-str_lower_ascii"><h2><a href="#fn-str_lower_ascii">str_lower_ascii</a></h2><code>(str_lower_ascii str) -&gt; str</code><p>Short name: lower. ASCII lowercase only.</p></section>
+<section class="entry" id="fn-str_upper_ascii"><h2><a href="#fn-str_upper_ascii">str_upper_ascii</a></h2><code>(str_upper_ascii str) -&gt; str</code><p>Short name: upper. ASCII uppercase only.</p></section>
 <section class="entry" id="fn-parse_i64"><h2><a href="#fn-parse_i64">parse_i64</a></h2><code>(parse_i64 str) -&gt; result i64 str</code><p>strict complete signed decimal with checked range.</p></section>
 <section class="entry" id="fn-parse_f64"><h2><a href="#fn-parse_f64">parse_f64</a></h2><code>(parse_f64 str) -&gt; result f64 str</code><p>strict complete finite decimal/exponent, finite underflow accepted.</p></section>
 <section class="entry" id="fn-str_i64"><h2><a href="#fn-str_i64">str_i64</a></h2><code>(str_i64 i64) -&gt; str</code><p>decimal formatting.</p></section>
@@ -93,12 +94,12 @@
 <section class="entry" id="fn-regex_match"><h2><a href="#fn-regex_match">regex_match</a></h2><code>(regex_match pattern:str str) -&gt; result bool str</code><p>deterministic regular subset, full-string match</p></section>
 <section class="entry" id="fn-regex_search"><h2><a href="#fn-regex_search">regex_search</a></h2><code>(regex_search pattern:str str) -&gt; result i64 str</code><p>byte offset of first match or -1</p></section>
 <section class="entry" id="fn-str_format"><h2><a href="#fn-str_format">str_format</a></h2><code>(str_format str [str]) -&gt; result str str</code><p>sequential {} placeholders, {{ and }} escapes</p></section>
-<section class="entry" id="fn-str_normalize"><h2><a href="#fn-str_normalize">str_normalize</a></h2><code>(str_normalize str) -&gt; str</code><p>ASCII lowercase and collapse/trim ASCII whitespace</p></section>
-<section class="entry" id="fn-str_join"><h2><a href="#fn-str_join">str_join</a></h2><code>(str_join [str] separator:str) -&gt; str</code><p>Join the strings with the separator between them. An empty list gives an empty string.</p></section>
-<section class="entry" id="fn-str_starts_with"><h2><a href="#fn-str_starts_with">str_starts_with</a></h2><code>(str_starts_with str str) -&gt; bool</code><p>Test a byte-exact prefix. The empty prefix always matches.</p></section>
-<section class="entry" id="fn-str_ends_with"><h2><a href="#fn-str_ends_with">str_ends_with</a></h2><code>(str_ends_with str str) -&gt; bool</code><p>Test a byte-exact suffix. The empty suffix always matches.</p></section>
+<section class="entry" id="fn-str_normalize"><h2><a href="#fn-str_normalize">str_normalize</a></h2><code>(str_normalize str) -&gt; str</code><p>Short name: normalize. ASCII lowercase and collapse/trim ASCII whitespace</p></section>
+<section class="entry" id="fn-str_join"><h2><a href="#fn-str_join">str_join</a></h2><code>(str_join [str] separator:str) -&gt; str</code><p>Short name: join. Join the strings with the separator between them. An empty list gives an empty string.</p></section>
+<section class="entry" id="fn-str_starts_with"><h2><a href="#fn-str_starts_with">str_starts_with</a></h2><code>(str_starts_with str str) -&gt; bool</code><p>Short name: starts_with. Test a byte-exact prefix. The empty prefix always matches.</p></section>
+<section class="entry" id="fn-str_ends_with"><h2><a href="#fn-str_ends_with">str_ends_with</a></h2><code>(str_ends_with str str) -&gt; bool</code><p>Short name: ends_with. Test a byte-exact suffix. The empty suffix always matches.</p></section>
 <section class="entry" id="fn-str_contains"><h2><a href="#fn-str_contains">str_contains</a></h2><code>(str_contains str needle:str) -&gt; bool</code><p>empty needle is present</p></section>
-<section class="entry" id="fn-str_repeat"><h2><a href="#fn-str_repeat">str_repeat</a></h2><code>(str_repeat str count:i64) -&gt; str</code><p>count must be nonnegative</p></section>
+<section class="entry" id="fn-str_repeat"><h2><a href="#fn-str_repeat">str_repeat</a></h2><code>(str_repeat str count:i64) -&gt; str</code><p>Short name: repeat. count must be nonnegative</p></section>
 <section class="entry" id="fn-str_pad_left"><h2><a href="#fn-str_pad_left">str_pad_left</a></h2><code>(str_pad_left str width:i64) -&gt; str</code><p>pads with ASCII spaces</p></section>
 <section class="entry" id="fn-str_pad_right"><h2><a href="#fn-str_pad_right">str_pad_right</a></h2><code>(str_pad_right str width:i64) -&gt; str</code><p>pads with ASCII spaces</p></section>
 <section class="entry" id="fn-str_reverse"><h2><a href="#fn-str_reverse">str_reverse</a></h2><code>(str_reverse str) -&gt; str</code><p>reverses Unicode scalar values</p></section>

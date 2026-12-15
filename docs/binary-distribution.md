@@ -106,6 +106,23 @@ Inspect both the execution verdict and the application value: a normal
 `{"tag":"err","error":"reason"}` result can accompany `status: "ok"` and
 process exit zero. ABI errors, traps and resource failures are separate failures.
 
+## Compact syntax
+
+From the extracted directory, verify the combined example and inspect its
+canonical expansion:
+
+```sh
+bin/apodexis verify examples/compact_pipeline.apx --json
+bin/apodexis fmt examples/compact_pipeline.apx
+```
+
+The `results` test covers valid and invalid data and an empty fold. Look for
+`status: "ok"` and a passing test. Formatting expands projections, guarded
+bindings and short names. Keep the authored file for edits. See the compact
+forms in `resources/language.md` and the short guide in
+`resources/agent/spec/compact.md`. The language version alone does not identify
+this feature set. If parsing fails on `L?`, check the actual executable path.
+
 ## TCP server
 
 `bin/apodexis build examples/filecopy.apx --server -o ./echo-server` builds a

@@ -16,10 +16,10 @@
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="preload" as="font" type="font/woff2" href="/assets/space.woff2" crossorigin>
 <script src="/theme.js"></script>
-<link rel="stylesheet" href="/site.css?v=2">
+<link rel="stylesheet" href="/site.css?v=3">
 <script src="/site.js" defer></script>
 <link rel="stylesheet" href="/guide.css">
-<script defer src="/guide.js"></script>
+<script defer src="/guide.js?v=3"></script>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
@@ -42,6 +42,7 @@
 <a href="/spec/first-program.html">Your first program</a>
 <strong>Language</strong>
 <a href="/spec/syntax.html">Syntax and layout</a>
+<a href="/spec/compact.html">Compact syntax</a>
 <a href="/spec/functions.html">Functions and bindings</a>
 <a href="/spec/types.html">Types and operators</a>
 <a href="/spec/control-flow.html">Conditions and loops</a>
@@ -88,10 +89,12 @@ X pair
   A (= (main (Item quantity=2 price=15)) 30)
 </code></pre></div>
 <p>Every field appears exactly once in a constructor. The order can change. Field reads use <code>item.price</code> or <code>(. item price)</code>. You can nest records and arrays, but recursive by-value type cycles are rejected. See <a href="json.html#input">exact JSON input</a>.</p>
+<h2 id="same-name-fields">Same-name fields</h2>
+<p>When a local and field share a name, <code>:price</code> means <code>price=price</code>. You can combine shorthand and explicit values: <code>(Item :price quantity=2)</code>. Every field is still required exactly once.</p>
 <h2 id="updates">Updates</h2>
 <p><code>L sale (with item price=10)</code> constructs a new item with the old quantity. The original <code>item</code> does not change. There is no <code>item.price = 10</code> statement. Use <code>S item (with item price=10)</code> on a local binding if you need the new value under the old name.</p>
 <h2 id="string-keys">String keys</h2>
-<div class="codebox"><div>Apodexis<button class="icon" data-copy="code-1044" aria-label="Copy code"><svg class="copy" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button></div><pre id="code-1044"><code>M stock
+<div class="codebox"><div>Apodexis<button class="icon" data-copy="code-1318" aria-label="Copy code"><svg class="copy" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button></div><pre id="code-1318"><code>M stock
 F main fruit:str-&gt;map i64
   L counts (map i64)
   S counts (map_put counts fruit 1)
@@ -102,7 +105,7 @@ X plum
 <p>Map keys are strings. <code>map_put</code> returns an updated map. <code>map_get</code> returns an option, so a missing entry is distinct from a stored zero. <code>map_keys</code> enumerates in UTF-8 byte order, not insertion order. See <a href="library-collections.html">collection operations</a>.</p>
 <nav class="pager" aria-label="Adjacent articles"><a href="/spec/arrays.html"><small>← Previous</small>Arrays and builders</a><a href="/spec/variants.html"><small>Next →</small>Options and results</a></nav>
 </article>
-<nav class="contents" aria-label="On this page"><strong>On this page</strong><a href="#named-fields">Named fields</a><a href="#updates">Updates</a><a href="#string-keys">String keys</a></nav>
+<nav class="contents" aria-label="On this page"><strong>On this page</strong><a href="#named-fields">Named fields</a><a href="#same-name-fields">Same-name fields</a><a href="#updates">Updates</a><a href="#string-keys">String keys</a></nav>
 </main>
 <footer><div class="wrap"><a class="brand" href="/"><img src="/favicon.svg?v=2" alt="" width="29" height="21">Apodexis</a>
 <span>Experimental · 0.1.11</span><a href="https://github.com/doesntdev/apodexis/blob/main/LICENSE">MIT license</a>

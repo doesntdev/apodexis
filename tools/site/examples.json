@@ -3,23 +3,49 @@
     "name": "hello",
     "chapter": "first-program",
     "hint": "Change the name in the input, then run the program.",
-    "source": "M hello\n\nF main name:str->str\n  L greeting (cat \"Hello, \" name)\n  R (cat greeting \"!\")\n\nX welcome\n  A (= (main \"Ada\") \"Hello, Ada!\")\n",
+    "source": "M hello\n\nF greet name:str->str = (cat \"Hello, \" name)\nF main name:str->str\n  R (cat (greet name) \"!\")\n\nX welcome\n  A (= (main \"Ada\") \"Hello, Ada!\")\n",
     "input": "World",
     "expected": "Hello, World!"
+  },
+  {
+    "name": "double",
+    "chapter": "compact",
+    "hint": "Change the filter or the multiplier. Update the test to match.",
+    "source": "M double\n\nF main xs:[i64]->[i64]\n  R [E n xs ? (> n 0) : (* n 2)]\n\nX mixed\n  A (= (main [3 -1 2]) [6 4])\n",
+    "input": [
+      1,
+      -3,
+      4,
+      0,
+      6
+    ],
+    "expected": [
+      2,
+      8,
+      12
+    ]
   },
   {
     "name": "square",
     "chapter": "functions",
     "hint": "Change the number. The test also checks a negative input.",
-    "source": "M square\n\nF square_of n:i64->i64\n  R (* n n)\n\nF main n:i64->i64\n  R (square_of n)\n\nX negative\n  A (= (square_of -4) 16)\n",
+    "source": "M square\n\nF square_of n:i64->i64 = (* n n)\nF main n:i64->i64 = (square_of n)\n\nX negative\n  A (= (square_of -4) 16)\n",
     "input": 12,
     "expected": 144
+  },
+  {
+    "name": "parse",
+    "chapter": "compact",
+    "hint": "Try a negative number or a word inside the quotes.",
+    "source": "M quantity\n\nF main text:str->i64\n  L? n (parse_i64 (trim text)) else R 0\n  ? (< n 0) R 0\n  R n\n\nX invalid\n  A (= (main \"oops\") 0)\n",
+    "input": " 42 ",
+    "expected": 42
   },
   {
     "name": "positives",
     "chapter": "control-flow",
     "hint": "Try a list with no positive values.",
-    "source": "M positives\n\nF main values:[i64]->i64\n  L total 0\n  E n values\n    ? (> n 0)\n      S total (+ total n)\n  R total\n\nX mixed\n  A (= (main [3 -2 4]) 7)\n",
+    "source": "M positives\n\nF main values:[i64]->i64\n  R [fold t 0 n values ? (> n 0) : (+ t n)]\n\nX mixed\n  A (= (main [3 -2 4]) 7)\n",
     "input": [
       5,
       -9,
@@ -32,7 +58,7 @@
     "name": "unique",
     "chapter": "arrays",
     "hint": "Add a duplicate or a negative number to the list.",
-    "source": "M deduplicate\n\nF main values:[i64]->[i64]\n  L items (unique values)\n  R (sort items)\n\nX repeated\n  A (= (main [2 1 2]) [1 2])\n",
+    "source": "M deduplicate\n\nF main values:[i64]->[i64]\n  R (sort (unique values))\n\nX repeated\n  A (= (main [2 1 2]) [1 2])\n",
     "input": [
       4,
       2,
@@ -52,7 +78,7 @@
     "name": "slug",
     "chapter": "text",
     "hint": "Try another title, or change the separator in both the code and test.",
-    "source": "M slug\n\nF main title:str->str\n  L clean (str_trim title)\n  L words (str_split clean \" \")\n  R (str_lower_ascii (str_join words \"-\"))\n\nX spaced\n  A (= (main \"  New Post \") \"new-post\")\n",
+    "source": "M slug\n\nF main title:str->str\n  L words (split (trim title) \" \")\n  R (lower (join words \"-\"))\n\nX spaced\n  A (= (main \"  New Post \") \"new-post\")\n",
     "input": "Hello Apodexis",
     "expected": "hello-apodexis"
   }

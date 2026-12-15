@@ -6,6 +6,11 @@ name and version**. `tools/list` adds seven persistent library operations and si
 [structured editing operations](structured-editing.md), not a new MCP method
 for every saved program.
 
+For a compact syntax upgrade, preserve the library directory and its version
+history. Check `examples/compact_pipeline.apx` with the selected compiler before
+saving new syntax. A program written with the new shorthand may not parse on
+an older server. Inspect the pinned source before rolling a client back.
+
 ## Enable for one workspace
 
 Create a dedicated directory **outside the checkout, build and distribution**.

@@ -4,6 +4,13 @@ Apodexis compiles to native Linux x86-64/glibc executables through a C99 fronten
 QBE 1.3 and the platform assembler/linker. The C value runtime implements checked
 operations; it does not interpret source, ASTs or bytecode.
 
+`compiler/apx_compact.inc` lowers compact forms to existing statements before
+code generation. Projections use bounded builders and a single evaluation of
+the input; guarded bindings become exhaustive cases. Renames visit the
+original annotated type, not its borrowed builder marker. Source and lowered
+depth checks both apply. Compare an exact expansion, not just equal output,
+when qualifying QBE, canonical identity and fuel parity.
+
 ```text
 UTF-8 source → parse/check → canonical source + checked AST
                                       ↓

@@ -1,5 +1,12 @@
 # Collections and record indexing
 
+For one result per selected item, `R [E n xs ? (> n 0) : (* n 2)]`
+evaluates the array once and checks the filter before doubling each match.
+Return an array or bind an explicitly typed array local. For a left fold,
+`R [fold acc 1 n xs : (* acc n)]` returns the seed on empty input.
+Use a final return for a fold. These are frontend forms, not library calls.
+See `examples/compact_pipeline.apx` for a complete module.
+
 `examples/stdlib/collections.apx` filters active members and groups them by team,
 with stable score order inside each team. For example, the input
 `[{"id":"a","team":"blue","score":9,"active":true},{"id":"b","team":"blue","score":2,"active":false}]`

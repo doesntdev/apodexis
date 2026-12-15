@@ -1,5 +1,9 @@
 # Change a saved tool
 
+Preserve authored syntax, not `fmt` output. Projections, folds, guarded bindings
+and expression functions expand into ordinary statements. For a replacement,
+send a complete declaration such as `F double n:i64->i64 = (* n 2)`.
+
 Requires the operator's `--library` server. Discover first: `apodexis_search` finds saved tools; `apodexis_find` searches language builtins. Pin `name` and `version`. Use `apodexis_symbols`, then `apodexis_read_symbol` and `apodexis_impact` with the exact `symbol`. Impact means reachable, not necessarily changed behavior.
 
 1. `apodexis_edit` with `name`, `expected_version` and `changes`. Each change has `op` and `symbol`. `replace` or `add`: include `source`, one complete declaration. `rename`: include `new_name`. `remove`: no other field. Up to 32 distinct targets. Preserve `main` and the interface unless explicitly changing it.

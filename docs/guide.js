@@ -23,7 +23,7 @@
     status.textContent = 'Searching…';
     panel.scrollTop = 0;
     try {
-      index ??= fetch('/spec/search.json').then(res => {
+      index ??= fetch('/spec/search.json?v=3').then(res => {
         if (!res.ok) throw new Error('Missing index');
         return res.json();
       });
@@ -35,7 +35,7 @@
         const title = name.toLowerCase();
         const haystack = `${title} ${group} ${text}`.toLowerCase();
         if (!words.every(word => haystack.includes(word))) continue;
-        const score = title === query ? 0 : title.startsWith(query) ? 1 : title.includes(query) ? 2 : 3;
+        const score = title === query || text.includes(`Short name: ${query}.`) ? 0 : title.startsWith(query) ? 1 : title.includes(query) ? 2 : 3;
         scored.push({ name, href, group, score });
       }
       scored.sort((a,b) => a.score - b.score || a.name.localeCompare(b.name));

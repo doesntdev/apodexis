@@ -10,12 +10,13 @@ compiler's structured diagnostics decide what is accepted.
 
 - Begin with exactly one `M module_name` at indentation zero.
 - Top-level declarations are `T Name struct`, `T Name enum`,
-  `F name parameter:Type ...->ReturnType`, and `X test_name`.
+  `F name parameter:Type ...->ReturnType` (optionally `= expression`), and `X test_name`.
 - Use two spaces per block level, never tabs. Blank lines are allowed.
 - Keep each declaration, statement, and expression on **one physical line**;
   parentheses do not enable multiline continuation. Long lines are valid.
 - There are no braces, commas between arguments,
-  semicolons, infix operators, expression statements, or implicit returns.
+  statement separators, infix arithmetic, expression statements, or implicit returns.
+  A semicolon starts a comment outside strings.
   There is no `B` statement for loop-breaking; top-level B metadata is separate.
 - `filter` takes the static name of a unary boolean function as its second
   argument. `sort_by`, `group_by` and `index_by` take a literal field name.

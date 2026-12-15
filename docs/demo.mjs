@@ -35,6 +35,9 @@ function builtin(name, args) {
     case '+': signature('i64','i64'); return a + b;
     case '-': signature('i64','i64'); return a - b;
     case '*': signature('i64','i64'); return a * b;
+    case '<=': signature('i64','i64'); return a <= b;
+    case '>=': signature('i64','i64'); return a >= b;
+    case '!=': return !builtin('=',args);
     case '>': signature('i64','i64'); return a > b;
     case '<': signature('i64','i64'); return a < b;
     case '=':
@@ -46,6 +49,22 @@ function builtin(name, args) {
     case 'str_trim': signature('str'); return a.replace(/^[ \t\n\r\f\v]+|[ \t\n\r\f\v]+$/g, '');
     case 'str_lower_ascii': signature('str'); return a.replace(/[A-Z]/g, x => x.toLowerCase());
     case 'str_upper_ascii': signature('str'); return a.replace(/[a-z]/g, x => x.toUpperCase());
+    case 'str_starts_with': signature('str','str'); return a.startsWith(b);
+    case 'str_ends_with': signature('str','str'); return a.endsWith(b);
+    case 'str_normalize':
+      signature('str');
+      return builtin('str_lower_ascii',[builtin('str_trim',[a]).replace(/[ \t\n\r\f\v]+/g,' ')]);
+    case 'str_repeat':
+      signature('str','i64');
+      if (b < 0 || b > 4096 || a.length*b > 4096) problem('Repeat exceeds the demo limit.');
+      return a.repeat(b);
+    case 'str_replace': {
+      signature('str','str','str');
+      if (!b) problem('Expected a nonempty needle.');
+      const pieces = a.split(b);
+      if ((pieces.length-1)*args[2].length > 4096) problem('Replacement exceeds the demo limit.');
+      return pieces.join(args[2]);
+    }
     case 'str_split':
       signature('str','str');
       if (!b) problem('Use a nonempty separator in the demo.');
@@ -56,6 +75,51 @@ function builtin(name, args) {
       return a.join(b);
     default: problem(`${name} isn’t in the browser subset. Try the native compiler.`);
   }
+}
+
+// Token groups, not string replacement: quoted punctuation is always data.
+const aliases = new Map(Object.entries({
+  trim:'str_trim', lower:'str_lower_ascii', upper:'str_upper_ascii',
+  split:'str_split', join:'str_join', normalize:'str_normalize', repeat:'str_repeat',
+  starts_with:'str_starts_with', ends_with:'str_ends_with', replace:'str_replace'
+}));
+function endOf(parts, start) {
+  const stack = [];
+  for (let i=start; i<parts.length; i++) {
+    const t = parts[i];
+    if (t === '(' || t === '[') stack.push(t === '(' ? ')' : ']');
+    else if ((t === ')' || t === ']') && stack.pop() !== t) problem('Unmatched closing bracket.');
+    if (!stack.length) return i+1;
+    if (stack.length > 40) problem('Browser depth limit reached.');
+  }
+  problem('Expected a complete expression.');
+}
+function statement(tokens, line, inline = false) {
+  let [op, id] = tokens;
+  const parts = tokens.slice(), body = [];
+  parts.shift();
+  if (!['A','R','L','S','?','E','L?','+=','-=','*='].includes(op))
+    problem(`Line ${line}: unsupported statement. See the playground guide.`);
+  if (inline && ['?','E','L?'].includes(op)) problem(`Line ${line}: expected one simple statement.`);
+  if (!['A','R','?'].includes(op)) {
+    if (!identifier.test(parts.shift() || '')) problem(`Line ${line}: expected a variable name.`);
+  }
+  const row = {op, id, parts, body, line};
+  if (op === 'L?') {
+    const rest = parts.splice(endOf(parts,0));
+    const mode = rest.shift();
+    if (!['else','none'].includes(mode) || rest.shift() !== 'R' || !rest.length)
+      problem(`Line ${line}: use else R or none R in the browser.`);
+    row.fallback = rest;
+    row.mode = mode;
+  } else if (op === 'E' || op === '?') {
+    const rest = parts.splice(endOf(parts,0));
+    if (rest.length) body.push(statement(rest,line,true));
+  } else if (['+=','-=','*='].includes(op)) {
+    row.op = 'S';
+    row.parts = ['(',op[0],id,...parts,')'];
+  }
+  return row;
 }
 
 function parse(source) {
@@ -78,19 +142,25 @@ function parse(source) {
       if (!identifier.test(id || '') || tests.has(id) || functions.has(id)) fail('Expected a new declaration name.');
       if (op === 'X' && parts.length === 2) tests.set(id, body);
       else {
-        const match = header.exec(line.split(';')[0].trim());
+        if (op !== 'F') fail('Expected an F function or X test.');
+        const equals = parts.indexOf('=');
+        const signature = (equals < 0 ? parts : parts.slice(0,equals));
+        const match = header.exec(`F ${id} ${signature.slice(2).join('')}`);
         if (!match) fail('Use a one-argument function like F main n:i64->i64 or an X test.');
         const [, name, param, input, output] = match;
         if (!identifier.test(param)) fail('Expected a parameter name.');
         functions.set(name, {param, input, output, body});
+        if (equals >= 0) {
+          if (equals === parts.length-1) fail('Missing function expression.');
+          body.push(statement(['R',...parts.slice(equals+1)],n+1));
+          return;
+        }
       }
       stack.push(body);
     } else {
-      if (!['A','R','L','S','?','E'].includes(op)) fail('This demo supports L, S, R, ?, E and A.');
-      const binding = ['L','S','E'].includes(op);
-      if (binding && !identifier.test(id || '')) fail('Expected a variable name.');
-      stack.at(-1).push({op, id, parts:parts.slice(binding ? 2 : 1), body, line:n+1});
-      if (op === '?' || op === 'E') stack.push(body);
+      const row = statement(parts,n+1);
+      stack.at(-1).push(row);
+      if ((op === '?' || op === 'E') && !row.body.length) stack.push(row.body);
     }
   });
   return {functions, tests};
@@ -106,7 +176,7 @@ export function preview(source, input) {
   function call(name, args, depth) {
     step(depth);
     const fn = functions.get(name);
-    if (!fn) return bounded(builtin(name, args));
+    if (!fn) return bounded(builtin(aliases.get(name) ?? name, args));
     if (args.length !== 1) problem(`${name} needs one argument.`);
     const env = new Map([[fn.param, type(args[0], fn.input)]]);
     const saved = line, value = execute(fn.body, env, depth+1);
@@ -142,10 +212,73 @@ export function preview(source, input) {
     if (pos !== parts.length) problem('Unexpected token. Use one expression per statement.');
     return result;
   }
+  function guard(row, env, depth) {
+    const [open, name, ...args] = row.parts;
+    if (open !== '(' || args.pop() !== ')' || functions.has(name)) problem('Expected a supported guarded call.');
+    if (row.mode === 'else' && name === 'parse_i64') {
+      const s = type(evaluate(args,env,depth),'str');
+      if (!/^-?\d+$/.test(s)) return undefined;
+      return bounded(Number(s));
+    }
+    if (row.mode === 'none' && name === 'array_get') {
+      const xs = evaluate(args.splice(0,endOf(args,0)),env,depth);
+      if (!Array.isArray(xs)) problem('array_get needs a list.');
+      const at = type(evaluate(args,env,depth),'i64');
+      return xs[at];
+    }
+    problem('The demo guards parse_i64 with else or array_get with none.');
+  }
+  function collect(parts,env,depth) {
+    const fold = parts[1] === 'fold';
+    const seq = parts.slice(2,-1);
+    const local = new Map(env);
+    const take = () => seq.splice(0,endOf(seq,0));
+    const fresh = name => {
+      if (!identifier.test(name || '') || local.has(name)) problem('Use a fresh binding name.');
+      return name;
+    };
+    let acc;
+    if (fold) {
+      acc = fresh(seq.shift());
+      local.set(acc,evaluate(take(),local,depth));
+    }
+    const item = fresh(seq.shift());
+    const xs = evaluate(take(),local,depth);
+    if (!Array.isArray(xs)) problem('Expected a list.');
+    let filter;
+    if (seq[0] === '?') { seq.shift(); filter = take(); }
+    if (seq.shift() !== ':' || endOf(seq,0) !== seq.length) problem('Use : followed by one expression.');
+    const items = [];
+    for (const x of xs) {
+      step(depth);
+      local.set(item,x);
+      if (filter && !type(evaluate(filter,local,depth),'bool')) continue;
+      const next = evaluate(seq,local,depth);
+      if (fold) {
+        if (!sameType(local.get(acc),next)) problem('Fold changed the accumulator type.');
+        local.set(acc,next);
+      } else {
+        if (!kind(next)) problem('Use a scalar projection.');
+        items.push(next);
+      }
+    }
+    return fold ? local.get(acc) : bounded(items);
+  }
   function execute(body, env, depth) {
     for (const row of body) {
       line = row.line;
       const {op, id, parts} = row;
+      if (op === 'L?') {
+        if (env.has(id)) problem('Use a fresh binding name.');
+        const value = guard(row,env,depth);
+        if (value === undefined) return evaluate(row.fallback,env,depth);
+        env.set(id,value);
+        continue;
+      }
+      if (op === 'R' && parts[0] === '[' && ['E','fold'].includes(parts[1]) && parts.includes(':')) {
+        if (endOf(parts,0) !== parts.length) problem('Unexpected token after collection.');
+        return collect(parts,env,depth);
+      }
       const value = evaluate(parts, env, depth);
       if (op === 'R') return value;
       if (op === 'A') {

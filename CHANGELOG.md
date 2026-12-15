@@ -4,6 +4,23 @@ Public source-release changes are recorded here.
 
 ## Unreleased
 
+### Compact authoring and delivery · 2026-12-15
+
+- Added expression functions, inline statements and match arms, guarded
+  bindings, filtered projections and folds, field shorthand and checked
+  updates. Ten short string names resolve to existing operations without
+  replacing declared user functions or adding runtime permissions.
+- Added `examples/compact_pipeline.apx`, an offline token profiler, a compact
+  syntax chapter and seven editable browser examples. The browser runs a
+  bounded subset. The full compiler and MCP reference list 287 built-ins.
+- Recorded [matched Astra results](docs/benchmarks.md#compact-native-authoring--2026-12-15-utc)
+  separately from prior studies. Neither token reduction target was met.
+- Loopback TCP now prepares isolated workers and supports optional client-first
+  readiness handling via `--connections`. The native runtime can borrow byte
+  slices and join stream segments without changing value semantics.
+
+### TCP and assets
+
 - `asset_read` can read an operator-selected, bounded binary snapshot in TCP programs. No filesystem permissions are added to workers.
 
 - `build --server` links a dedicated loopback TCP supervisor with bounded, isolated stream workers. See [startup and limits](docs/stdlib/tcp.md). The default JSON target, CLI streams and MCP remain separate.

@@ -17,8 +17,8 @@ To enable persistent tools, see the [library setup](tool-library.md).
 
 ## Hermes Agent
 
-Add this stdio server to `~/.hermes/config.yaml`, replacing the command with
-the absolute release-binary path:
+For a new entry, use `hermes mcp add apodexis -- /absolute/path/to/apodexis/bin/apx-mcp`.
+The corresponding stdio settings look like this:
 
 ```yaml
 mcp_servers:
@@ -39,6 +39,11 @@ the entry with:
 ```bash
 hermes mcp test apodexis
 ```
+
+For an existing server, keep its arguments (especially `--library`) and tool
+filters. Install the complete new kit alongside the old one, then use
+`hermes config set mcp_servers.apodexis.command /absolute/path/to/apodexis/bin/apx-mcp`
+and verify with `hermes mcp get apodexis --probe --json`.
 
 If the session still has the previous tool list, run `/reload mcp`. When discovery succeeds,
 Hermes utility wrappers expose the server's reference resources. Apodexis advertises
@@ -167,6 +172,20 @@ limit is 4; set 1–8. An empty `matches` list is an ordinary miss. Each entry
 includes a positional signature, detail, optional example text (empty when not
 provided) and a topic URI. `apodexis_search` still searches *saved tools*.
 Suggestions in diagnostic messages are hints, not edits or executable repairs.
+
+### Check compact syntax in the active client
+
+Call `apodexis_run` with these arguments. This is an execution check, not a
+write to the saved-tool library:
+
+```json
+{"source":"M projection\nF main xs:[i64]->[i64] = [E x xs ? (> x 0) : (* x 2)]\n","input":[-1,3,0,7],"limits":{"fuel":10000,"max_input_bytes":2048,"max_output_bytes":2048}}
+```
+
+Require `status: "ok"` and `output: [6,14]`. `apodexis_lookup` with
+`{"name":"trim"}` returns the `str_trim` signature. Short names do not add
+opcodes, tools or permissions. Preserve the original source when saving or
+editing; canonical output may be longer. See [compact forms](https://apodexis.dev/spec/compact.html).
 
 ## Reuse compiled tools in the same session
 

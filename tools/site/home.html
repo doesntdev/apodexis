@@ -1,7 +1,7 @@
 <main class="wrap" id="main">
 <section class="hero" aria-labelledby="hero-title">
 <div><h1 id="hero-title">A language for<br>humans <span>&amp; agents.</span></h1>
-<p>Apodexis is a typed programming language that compiles to native code. Write a function, test it in the same file, and let an AI agent call it as a tool.</p>
+<p>Apodexis is a compact, typed language that compiles to native code. Write a function, test it in the same file, and let an AI agent call it as a tool.</p>
 <div class="buttons"><a class="button primary" href="#get-started">Get started {{arrow}}</a><a class="button" href="/spec/">{{book}} Read the spec</a></div></div>
 <img src="/assets/workstation.png" alt="" width="202" height="132" fetchpriority="high">
 </section>
@@ -30,6 +30,7 @@
 <section class="split" id="why">
 <div><h2>What makes Apodexis different?</h2><p>People and agents work with the same source, tests and compiler diagnostics.</p><a class="more" href="/spec/syntax.html">Learn the syntax {{arrow}}</a></div>
 <div class="points">
+<div><h3><code>E</code> One line instead of a builder loop</h3><p>Filter a list and double the values you keep. The compiler sizes the output and checks the arithmetic. <a href="/?example=double#playground">Try the projection</a> or <a href="/spec/compact.html">see how it expands</a>.</p></div>
 <div><h3><code>F</code> A function doubles as a contract</h3><p>Declare what goes in and what comes out. A typed record at the boundary rejects missing or extra JSON fields before your code runs.</p></div>
 <div><h3><code>X</code> Tests travel with the code</h3><p>Put examples right below the function. The compiler can check a change and run those tests without a separate test harness.</p></div>
 <div><h3><code>_</code> Ask the compiler what fits</h3><p>Leave a typed hole in an unfinished expression. The compiler reports the expected type and location so a person or agent can fill it in. <a href="/spec/testing.html#typed-holes">See how repairs work</a>.</p></div>
@@ -45,12 +46,13 @@ bin/apodexis verify examples/double_values.apx --json</code></pre></div>
 <p class="caption">Building for an agent? <a href="https://github.com/doesntdev/apodexis/blob/main/docs/mcp-client-setup.md">Connect the MCP server ↗</a></p></div>
 </section>
 <section class="split" id="benchmarks">
-<div><h2>Benchmarks</h2><p>Three local Linux measurements from different revisions. These compare specific workloads, not overall language speed.</p><a class="more" href="https://github.com/doesntdev/apodexis/blob/main/docs/benchmarks.md">Results and methods ↗</a></div>
+<div><h2>Benchmarks</h2><p>Measured on specific tasks and builds. The authoring study counts model output, while the other measurements cover runtime behavior.</p><a class="more" href="https://github.com/doesntdev/apodexis/blob/main/docs/benchmarks.md">Results and methods ↗</a></div>
 <dl class="metrics">
+<div id="authoring"><dt>8.50%</dt><dd><strong>Fewer model output tokens</strong>Across 12 tasks, Astra averaged 90.61 output tokens per success with compact Apodexis, down from 99.03. Python used 71.06. All 108 submissions passed on the first try. <a href="https://github.com/doesntdev/apodexis/blob/main/docs/benchmarks.md#compact-native-authoring--2026-12-15-utc">Study details ↗</a></dd></div>
 <div id="mcp-reuse"><dt>1.202 ms</dt><dd><strong>Median call to a precompiled tool</strong>Down from 17.466 ms when compiling on every call. One validator input, 31 calls per mode after warmup.</dd></div>
 <div id="stream-memory"><dt>98.68%</dt><dd><strong>Less peak memory for a 32 MiB copy</strong>Streaming cut median peak RSS from 298,884 to 3,944 KiB across five rounds. All copied bytes matched.</dd></div>
 <div id="benchmark-oneshot"><dt>1.63 ms</dt><dd><strong>One-shot scalar program</strong>Median time including startup and JSON I/O. The same task took 20.26 ms in Node.js, 16.87 ms in Python, 1.22 ms in Rust and 1.08 ms in C. This measures a fresh process, not server throughput.</dd></div>
 </dl></section>
 <script type="application/json" id="examples">{{examples}}</script>
-<script type="module" src="/play.js"></script>
+<script type="module" src="/play.js?v=3"></script>
 </main>

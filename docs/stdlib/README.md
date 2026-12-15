@@ -1,5 +1,10 @@
 # Apodexis data standard library
 
+There are 287 built-ins. Short call names and compact loops are frontend
+spellings, not additional opcodes. See [text aliases](text.md#short-call-names)
+and [array transformations](collections.md). Use `apodexis_lookup` for a
+specific signature and `apodexis_find` for a task description.
+
 These are native language operations, not new MCP methods. Discover them via `apodexis://spec/stdlib` and `apodexis://spec/opcodes`. All the examples under `examples/stdlib/` have a `main` entrypoint and embedded `X` tests. From a built checkout or an extracted distribution:
 
 ```sh

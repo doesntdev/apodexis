@@ -16,10 +16,10 @@
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="preload" as="font" type="font/woff2" href="/assets/space.woff2" crossorigin>
 <script src="/theme.js"></script>
-<link rel="stylesheet" href="/site.css?v=2">
+<link rel="stylesheet" href="/site.css?v=3">
 <script src="/site.js" defer></script>
 <link rel="stylesheet" href="/guide.css">
-<script defer src="/guide.js"></script>
+<script defer src="/guide.js?v=3"></script>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
@@ -42,6 +42,7 @@
 <a href="/spec/first-program.html">Your first program</a>
 <strong>Language</strong>
 <a aria-current="page" href="/spec/syntax.html">Syntax and layout</a>
+<a href="/spec/compact.html">Compact syntax</a>
 <a href="/spec/functions.html">Functions and bindings</a>
 <a href="/spec/types.html">Types and operators</a>
 <a href="/spec/control-flow.html">Conditions and loops</a>
@@ -152,14 +153,14 @@ X boundary
 </table></div>
 <p><code>B</code> at top level is benchmark metadata, not a break statement. The grammar recognizes enum declarations, but it does not provide general construction of user enum values. Use <a href="variants.html">options and results</a> for tagged alternatives.</p>
 <h2 id="expression-grammar">Expression grammar</h2>
-<p>Calls put the operation first: <code>(+ a b)</code> means a plus b. Nest expressions to specify order: <code>(* (+ a b) c)</code>. Whitespace separates arguments. No commas, block colons, implicit returns or standalone expression statements.</p>
-<div class="codebox"><div>Notation<button class="icon" data-copy="code-2562" aria-label="Copy code"><svg class="copy" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button></div><pre id="code-2562"><code>call      = &quot;(&quot; name { argument } &quot;)&quot;
+<p>Calls put the operation first: <code>(+ a b)</code> means a plus b. Nest expressions to specify order: <code>(* (+ a b) c)</code>. Whitespace separates arguments. No commas or standalone expression statements. A colon can introduce a single inline match arm body, not a general block. See <a href="compact.html">compact syntax</a> for expression functions and short statements.</p>
+<div class="codebox"><div>Notation<button class="icon" data-copy="code-2698" aria-label="Copy code"><svg class="copy" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button></div><pre id="code-2698"><code>call      = &quot;(&quot; name { argument } &quot;)&quot;
 array     = &quot;[&quot; { expression } &quot;]&quot;
 field     = expression &quot;.&quot; name
 index     = expression &quot;[&quot; expression &quot;]&quot;
 </code></pre></div>
 <p>This is reading notation, not the full parser. Attach suffixes directly: <code>rows[(+ i 1)].price</code>. A space before <code>[</code> instead starts a separate array. See <a href="functions.html">functions</a> and <a href="records.html">record construction</a>.</p>
-<nav class="pager" aria-label="Adjacent articles"><a href="/spec/first-program.html"><small>← Previous</small>Your first program</a><a href="/spec/functions.html"><small>Next →</small>Functions and bindings</a></nav>
+<nav class="pager" aria-label="Adjacent articles"><a href="/spec/first-program.html"><small>← Previous</small>Your first program</a><a href="/spec/compact.html"><small>Next →</small>Compact syntax</a></nav>
 </article>
 <nav class="contents" aria-label="On this page"><strong>On this page</strong><a href="#source-layout">Source layout</a><a href="#statement-key">Statement key</a><a href="#expression-grammar">Expression grammar</a></nav>
 </main>

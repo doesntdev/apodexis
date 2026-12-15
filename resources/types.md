@@ -16,8 +16,14 @@ or `(f64 value)` explicitly. Integer literals are i64; decimal literals are f64.
 Arrays are homogeneous. `L empty:[str] []` is valid; an untyped empty array
 without an expected item type cannot be inferred.
 
+A projection uses the declared array return or a typed local, for example
+`L doubled:[i64] [E n values : (* n 2)]`. The source must be an array and
+an optional filter must be boolean. In a final `[fold ...]` return the seed
+sets the accumulator type. Updates preserve it. A guarded `L?` binds only
+the success payload; propagation requires a compatible enclosing return type.
+
 Struct declaration fields are each on their own indented line (`name:Type`).
-Construct with all named fields exactly once; read with `value.field` (canonical
+Construct with all named fields exactly once (`:x` supplies `x=x`); read with `value.field` (canonical
 `(. value field)`). Arrays support `values[index]` (canonical `(@ values index)`).
 Nested structs and arrays of structs are supported. Struct values are not maps:
 unknown fields, missing fields, and field type mismatches are errors.

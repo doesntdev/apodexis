@@ -4,7 +4,7 @@ Apodexis is a typed, compiled language for writing native programs and tools tha
 
 ## How to read a program
 
-Start at `F main`. Read the type before the arrow as the input and the type after it as the output. Now follow the indented lines until you reach `R`, the return statement. An `X` block shows what the author expects to happen.
+Start at `F main`. Read the type before the arrow as the input and the type after it as the output. Look for `=` followed by one expression, or follow the indented statements to `R`, the return statement. An `X` block shows what the author expects to happen.
 
 ```apx
 M increment
@@ -21,6 +21,7 @@ X next
 ## Choose a route
 
 - **New to Apodexis?** [Build and run your first program](first-program.html), then look up the [statement letters](syntax.html#statement-key).
+- **Writing less code?** Try a [filtered projection, fold or guarded binding](compact.html).
 - **Transforming JSON?** Start with the [input contract](json.html), then combine [records](records.html) and [arrays](arrays.html).
 - **Writing a command or service?** Compare [native build profiles](native.html) and [host permissions](effects.html).
 - **Building an agent tool?** Start with [diagnostics and tests](testing.html), then [compile and reuse a tool](agents.html).
@@ -40,11 +41,11 @@ Open [hello.apx](/?example=hello#playground). Replace `"World"` in the JSON inpu
 
 @hello
 
-`M` names the module. `F` declares a function. `L` names the first part of the greeting. `cat` joins two strings, and `R` returns the finished greeting. `X` introduces a test. `A` checks a condition and stops execution if it is false.
+`M` names the module. `F` declares a function. `greet` uses `=` to return one expression. `cat` joins two strings. `main` calls the helper, appends the exclamation mark and returns the result with `R`. `X` introduces a test. `A` checks a condition and stops execution if it is false.
 
 Change the exclamation mark in the function to a period without changing the test. Notice the failed assertion. Fix the test or use the reset arrow to restore the original file and input. Drafts last until you reload or leave the page.
 
-The playground is a small JavaScript interpreter for these examples, **not the native compiler**. It follows executed paths rather than checking every branch. Use one typed parameter, flat lists, `L`, `S`, `E`, `?`, `R`, `X` and `A`. It supports the sample operations, safe integers, a subset of string escapes and short inputs. It has no file or network operations. For full syntax, type checking, resource policy and diagnostics, use the compiler.
+The playground is a small JavaScript interpreter for these examples, **not the native compiler**. It follows executed paths rather than checking every branch. Use one typed parameter, flat lists and safe integers. Try [compact syntax](compact.html): expression functions, inline guards, checked updates, projections, folds, short string calls and early returns with `parse_i64` or `array_get`. Native-only features include structs, full variant matching, automatic error propagation and host operations. The demo limits source to 4,096 characters, JSON input to 2,048 and lists to 256 items. It has no file or network operations. For full syntax, type checking, resource policy and diagnostics, use the compiler.
 
 ## Build on Linux
 
@@ -111,7 +112,7 @@ X boundary
 
 ## Expression grammar
 
-Calls put the operation first: `(+ a b)` means a plus b. Nest expressions to specify order: `(* (+ a b) c)`. Whitespace separates arguments. No commas, block colons, implicit returns or standalone expression statements.
+Calls put the operation first: `(+ a b)` means a plus b. Nest expressions to specify order: `(* (+ a b) c)`. Whitespace separates arguments. No commas or standalone expression statements. A colon can introduce a single inline match arm body, not a general block. See [compact syntax](compact.html) for expression functions and short statements.
 
 ```text
 call      = "(" name { argument } ")"
@@ -122,6 +123,96 @@ index     = expression "[" expression "]"
 
 This is reading notation, not the full parser. Attach suffixes directly: `rows[(+ i 1)].price`. A space before `[` instead starts a separate array. See [functions](functions.html) and [record construction](records.html).
 
+# compact | Language | Compact syntax
+
+Use shorter forms to remove repeated steps without changing the checks a native program performs. Start with a loop, then compare its output with the shorter version.
+
+## Map and filter
+
+@double
+
+Read the return line from left to right: visit each `n` in `xs`, keep positive numbers, then double each one. Drop `? (> n 0)` to keep every number. The compiler evaluates the input once and checks the filter before evaluating the output expression.
+
+Here is the ordinary loop for the same transformation:
+
+```apx
+M double_loop
+F main xs:[i64]->[i64]
+  L out (buf i64 (# xs))
+  E n xs
+    ? (> n 0)
+      P out (* n 2)
+  R (finish out)
+X mixed
+  A (= (main [3 -1 2]) [6 4])
+```
+
+A projection must be the entire array return, an expression function’s body or a typed local initializer such as `L ys:[i64] [E x xs : (* x 2)]`. The destination supplies the item type. To sort the result, bind the list first and then `R (sort ys)`. The browser supports the return forms, not typed locals or builders.
+
+## Fold a list
+
+@positives
+
+The accumulator `t` starts at zero. Each positive `n` replaces `t` with `(+ t n)`. No matching values means the result is the seed, zero. A fold must be a final return or an entire function body. Use fresh names and a seed with an inferable type. For a plain sum use the native [sum operation](library-collections.html#fn-sum).
+
+## Guard a binding
+
+@parse
+
+`L?` unpacks a successful result and gives the rest of the block the name `n`. Here an error returns zero. For options, write `L? n (array_get xs 0) none R 0`. Both examples are supported in the browser. Neither form catches a runtime trap.
+
+The native compiler also supports `Z` as a fallback. Omit the `else` clause to propagate a result error or write a bare `none` to propagate absence. The enclosing function must return a compatible variant. Each guard expands to a [match](variants.html) and uses two levels of nesting. Use a full match if the error payload matters.
+
+```apx
+M next_number
+F main s:str->result i64 str
+  L? n (parse_i64 s)
+  R (ok (+ n 1))
+X increment
+  A (= (main "41") (ok 42))
+```
+
+## Short statements and field names
+
+| Write | Meaning |
+| --- | --- |
+| `F twice x:i64->i64 = (* x 2)` | A whole function with a single return. |
+| `? (< n 0) R 0` | Return immediately on a negative number. |
+| `E n xs += total n` | Visit every item and update a local. |
+| `+= n x`, `-= n x`, `*= n x` | Rebind a local with the checked binary operation. |
+| `ok n: R n` | One inline statement in a native match arm. |
+| `(Point :x :y)` | Supply the fields `x=x` and `y=y` in a native constructor. |
+
+Use an indented block for several statements. Inline `W` loops and match arms, field shorthand and user-defined records are native-only in this guide. Updates rebind a local; an earlier alias keeps its old value.
+
+## String aliases
+
+An alias calls the existing operation with the same parameters and failure behavior. A function or record declared under the short name wins. If in doubt, use the full name.
+
+| Short name | Operation |
+| --- | --- |
+| `trim` | [`str_trim`](library-text.html#fn-str_trim) |
+| `split` | [`str_split`](library-text.html#fn-str_split) |
+| `join` | [`str_join`](library-text.html#fn-str_join) |
+| `starts_with` | [`str_starts_with`](library-text.html#fn-str_starts_with) |
+| `ends_with` | [`str_ends_with`](library-text.html#fn-str_ends_with) |
+| `replace` | [`str_replace`](library-text.html#fn-str_replace) |
+| `normalize` | [`str_normalize`](library-text.html#fn-str_normalize) |
+| `lower` | [`str_lower_ascii`](library-text.html#fn-str_lower_ascii) |
+| `upper` | [`str_upper_ascii`](library-text.html#fn-str_upper_ascii) |
+| `repeat` | [`str_repeat`](library-text.html#fn-str_repeat) |
+
+## Verify the expansion
+
+```sh
+bin/apodexis verify examples/compact_pipeline.apx --json
+bin/apodexis fmt examples/compact_pipeline.apx
+```
+
+The [complete example](https://github.com/doesntdev/apodexis/blob/main/examples/compact_pipeline.apx) combines a guarded decode, projection, fold and named fields. Formatting expands shorthand and can introduce fresh local names. Keep the authored file for editing. A shorter source does not mean fewer runtime checks or a faster binary.
+
+The optional [profiler](https://github.com/doesntdev/apodexis/blob/main/tools/token_profile.py) counts source tokens and a JSON submission separately. These are tokenizer estimates, not provider usage. In the [matched authoring study](https://github.com/doesntdev/apodexis/blob/main/docs/benchmarks.md#compact-native-authoring--2026-12-15-utc), the new compiler and guide used 8.50% fewer output tokens than the previous Apodexis workflow, but 27.52% more than Python.
+
 # functions | Language | Functions and bindings
 
 A function’s parameter and return types are explicit. Local types can usually be inferred. Use small named helpers to make nested calls easier to read.
@@ -130,7 +221,7 @@ A function’s parameter and return types are explicit. Local types can usually 
 
 @square
 
-`square_of` has one `i64` parameter and returns an `i64`. Its caller supplies arguments by position. A helper can take several parameters: `F add x:i64 y:i64->i64` is called as `(add 2 3)`. A zero-argument function uses `F answer->i64` and `(answer)`.
+The `=` introduces a single return expression. `square_of` has one `i64` parameter and returns an `i64`. Its caller supplies arguments by position. A helper can take several parameters: `F add x:i64 y:i64->i64` is called as `(add 2 3)`. A zero-argument function uses `F answer->i64` and `(answer)`.
 
 A normal JSON program exposes one `main` with zero or one parameter. Group multiple inputs in a [struct](records.html). Helpers need not follow the entrypoint restriction. Every function path must return a value or deliberately trap. There are no closures or general function values.
 
@@ -138,7 +229,7 @@ A normal JSON program exposes one `main` with zero or one parameter. Group multi
 
 `L count 0` creates a binding and infers its type. `L count:i64 0` is explicit. Use annotations where the value is ambiguous: `L labels:[str] []` or `L owner:option str (none)`. Without an expected type, an empty list does not tell the compiler its element type.
 
-`S count (+ count 1)` rebinds the name to a new value of the same type. You cannot assign a string to an integer name or shadow an active local. An older alias keeps its original value. See [value updates](records.html#updates).
+`S count (+ count 1)` (or `+= count 1`) rebinds the name to a new value of the same type. You cannot assign a string to an integer name or shadow an active local. An older alias keeps its original value. See [value updates](records.html#updates).
 
 ## Calls versus statements
 
@@ -183,7 +274,7 @@ Use a guard to return early, an element loop to traverse a list, or a while loop
 
 @positives
 
-`E n values` visits each number once. The `?` block runs only when `n` is positive. `S` updates the binding outside that block. For an empty input, the result is the initial `0`.
+This [fold](compact.html#fold-a-list) visits each number once. `?` selects positive numbers and `(+ t n)` updates the running total. An empty list gives the initial `0`. The equivalent loop uses `E n values` with the indented line `? (> n 0) += total n` after binding `L total 0`.
 
 ## Guard a read
 
@@ -201,7 +292,7 @@ X empty
 
 ## Compact native programs
 
-A short form can express the same program without spelling out a builder and its capacity. The compiler expands these forms into ordinary checked statements. The browser playground only supports its original teaching subset. Use the native compiler for these examples.
+A short form can express the same program without spelling out a builder and its capacity. The compiler expands these forms into ordinary checked statements. Try [double.apx](/?example=double#playground) or [parse.apx](/?example=parse#playground) in the playground. See [compact syntax](compact.html) for native-only forms and expansion rules.
 
 ```apx
 M invoices
@@ -252,7 +343,7 @@ Strings are UTF-8. Decide whether a length means bytes or Unicode scalar values 
 
 @slug
 
-`str_trim` removes surrounding ASCII whitespace. `str_split` uses a literal separator, not a pattern. The empty separator traps. `str_join` places its second argument between items. This example preserves repeated spaces as repeated hyphens. ASCII lowercasing is not full Unicode case folding.
+`trim` is the short name of `str_trim`. It removes surrounding ASCII whitespace. `split` (`str_split`) uses a literal separator, not a pattern. The empty separator traps. `join` (`str_join`) places its second argument between items. This example preserves repeated spaces as repeated hyphens. `lower` converts ASCII letters only. See [all ten aliases](compact.html#string-aliases).
 
 ## Counting text
 
@@ -279,6 +370,10 @@ An array stores values of one type. Use a collection operation for a common tran
 @unique
 
 `unique` keeps the first occurrence of each value. `sort` returns a stable ascending result. Neither call changes the original. For `[4,2,4,1,3,2]`, the result is `[1,2,3,4]`.
+
+## Filter and map
+
+Use a [projection](compact.html#map-and-filter) to filter and transform an array in order. Use a builder for multiple outputs per item or conditional accumulation across statements.
 
 ## Indexing
 
@@ -318,6 +413,10 @@ X pair
 
 Every field appears exactly once in a constructor. The order can change. Field reads use `item.price` or `(. item price)`. You can nest records and arrays, but recursive by-value type cycles are rejected. See [exact JSON input](json.html#input).
 
+## Same-name fields
+
+When a local and field share a name, `:price` means `price=price`. You can combine shorthand and explicit values: `(Item :price quantity=2)`. Every field is still required exactly once.
+
 ## Updates
 
 `L sale (with item price=10)` constructs a new item with the old quantity. The original `item` does not change. There is no `item.price = 10` statement. Use `S item (with item price=10)` on a local binding if you need the new value under the old name.
@@ -355,6 +454,10 @@ F main names:[str]->str
 X empty
   A (= (main []) "Guest")
 ```
+
+## Early returns
+
+Use a [guarded binding](compact.html#guard-a-binding) for one fallback or propagation. Keep `C` to inspect a failure payload or perform more work in both branches.
 
 ## Results
 
@@ -555,6 +658,10 @@ The Model Context Protocol (MCP) lets a client use the same compiler that a pers
 Start `bin/apx-mcp` as a stdio server in a compatible client. Discover tools and resources at connection time. `apodexis_capabilities` describes the installed build. `apodexis_lookup` takes a built-in name. `apodexis_find` searches by goal. The [client setup guide](https://github.com/doesntdev/apodexis/blob/main/docs/mcp-client-setup.md) covers configuration.
 
 Pass complete source to `apodexis_verify`. Inspect diagnostics and [source tests](testing.html). To try a representative input once, use `apodexis_run` with the source, JSON value and [limits](effects.html#limits). A returned error variant is different from a failed execution.
+
+## Author compactly
+
+Read `apodexis://spec/compact` for syntax and all built-in signatures. `apodexis_lookup` resolves short names like `trim` to the canonical signature. Preserve authored text for edits: `apodexis_format` expands short forms. Check the installed server with the [native example](compact.html#verify-the-expansion) before relying on compact syntax.
 
 ## Compile once
 

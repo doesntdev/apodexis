@@ -2,6 +2,14 @@
 
 All operations are pure, locale-independent and use explicit Apodexis string lengths (embedded NUL bytes are preserved). String offsets in this group are UTF-8 byte offsets where applicable; `str_count` and `str_reverse` work in Unicode scalar values. No operation uses `regex.h`, locale APIs or external dependencies.
 
+## Short call names
+
+`trim`, `split`, `join`, `repeat`, `normalize`, `replace`, `starts_with` and
+`ends_with` stand for the matching `str_` operation. `lower` and `upper` map
+to `str_lower_ascii` and `str_upper_ascii`, not Unicode case folding.
+A local declaration with that short name wins. `find`, `slice` and `format`
+are not automatic aliases. Exact MCP lookup returns the canonical signature.
+
 ## Regex subset
 
 `regex_match(pattern, text) -> result bool str` requires a match of the entire input. `regex_search(pattern, text) -> result i64 str` returns the UTF-8 byte offset of the earliest matching start, or `-1` when no match exists. Both report invalid patterns as `err` strings. Patterns are limited to 256 scalar tokens and support:

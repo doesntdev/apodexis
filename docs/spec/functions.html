@@ -16,10 +16,10 @@
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="preload" as="font" type="font/woff2" href="/assets/space.woff2" crossorigin>
 <script src="/theme.js"></script>
-<link rel="stylesheet" href="/site.css?v=2">
+<link rel="stylesheet" href="/site.css?v=3">
 <script src="/site.js" defer></script>
 <link rel="stylesheet" href="/guide.css">
-<script defer src="/guide.js"></script>
+<script defer src="/guide.js?v=3"></script>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
@@ -42,6 +42,7 @@
 <a href="/spec/first-program.html">Your first program</a>
 <strong>Language</strong>
 <a href="/spec/syntax.html">Syntax and layout</a>
+<a href="/spec/compact.html">Compact syntax</a>
 <a aria-current="page" href="/spec/functions.html">Functions and bindings</a>
 <a href="/spec/types.html">Types and operators</a>
 <a href="/spec/control-flow.html">Conditions and loops</a>
@@ -80,24 +81,21 @@
 <h2 id="declarations-and-calls">Declarations and calls</h2>
 <div class="codebox"><div>Apodexis<button class="icon" data-copy="code-219" aria-label="Copy code"><svg class="copy" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button></div><pre id="code-219"><code>M square
 
-F square_of n:i64-&gt;i64
-  R (* n n)
-
-F main n:i64-&gt;i64
-  R (square_of n)
+F square_of n:i64-&gt;i64 = (* n n)
+F main n:i64-&gt;i64 = (square_of n)
 
 X negative
   A (= (square_of -4) 16)
 </code></pre></div>
 <p><a href="/?example=square#playground">Open square.apx in the playground →</a></p>
-<p><code>square_of</code> has one <code>i64</code> parameter and returns an <code>i64</code>. Its caller supplies arguments by position. A helper can take several parameters: <code>F add x:i64 y:i64-&gt;i64</code> is called as <code>(add 2 3)</code>. A zero-argument function uses <code>F answer-&gt;i64</code> and <code>(answer)</code>.</p>
+<p>The <code>=</code> introduces a single return expression. <code>square_of</code> has one <code>i64</code> parameter and returns an <code>i64</code>. Its caller supplies arguments by position. A helper can take several parameters: <code>F add x:i64 y:i64-&gt;i64</code> is called as <code>(add 2 3)</code>. A zero-argument function uses <code>F answer-&gt;i64</code> and <code>(answer)</code>.</p>
 <p>A normal JSON program exposes one <code>main</code> with zero or one parameter. Group multiple inputs in a <a href="records.html">struct</a>. Helpers need not follow the entrypoint restriction. Every function path must return a value or deliberately trap. There are no closures or general function values.</p>
 <h2 id="local-names">Local names</h2>
 <p><code>L count 0</code> creates a binding and infers its type. <code>L count:i64 0</code> is explicit. Use annotations where the value is ambiguous: <code>L labels:[str] []</code> or <code>L owner:option str (none)</code>. Without an expected type, an empty list does not tell the compiler its element type.</p>
-<p><code>S count (+ count 1)</code> rebinds the name to a new value of the same type. You cannot assign a string to an integer name or shadow an active local. An older alias keeps its original value. See <a href="records.html#updates">value updates</a>.</p>
+<p><code>S count (+ count 1)</code> (or <code>+= count 1</code>) rebinds the name to a new value of the same type. You cannot assign a string to an integer name or shadow an active local. An older alias keeps its original value. See <a href="records.html#updates">value updates</a>.</p>
 <h2 id="calls-versus-statements">Calls versus statements</h2>
 <p><code>(square_of n)</code> computes a value. Use <code>R (square_of n)</code> to return it or <code>L area (square_of n)</code> to keep it. A line containing only the call is not a statement. For sharing helpers across files, see <a href="modules.html">modules</a>.</p>
-<nav class="pager" aria-label="Adjacent articles"><a href="/spec/syntax.html"><small>← Previous</small>Syntax and layout</a><a href="/spec/types.html"><small>Next →</small>Types and operators</a></nav>
+<nav class="pager" aria-label="Adjacent articles"><a href="/spec/compact.html"><small>← Previous</small>Compact syntax</a><a href="/spec/types.html"><small>Next →</small>Types and operators</a></nav>
 </article>
 <nav class="contents" aria-label="On this page"><strong>On this page</strong><a href="#declarations-and-calls">Declarations and calls</a><a href="#local-names">Local names</a><a href="#calls-versus-statements">Calls versus statements</a></nav>
 </main>

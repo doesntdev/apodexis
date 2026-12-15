@@ -77,6 +77,9 @@ SYMBOLS = dict(zip('+ - * / % = != < <= > >= ! & | # @ .'.split(),
 def library():
     catalog = json.loads((ROOT / 'resources/schemas/mcp-agent-catalog.v1.json').read_text())['builtins']
     by_name = {x['name']: x['summary'] for x in catalog}
+    vocabulary = (ROOT / 'compiler/apx_vocabulary.h').read_text()
+    aliases = {canonical: short for short, canonical in re.findall(r'\{"(\w+)", "(\w+)"\}', vocabulary)}
+    assert len(aliases) == 10 and aliases.keys() <= by_name.keys()
     compact = (ROOT / 'resources/agent/spec/compact.md').read_text().split('## Builtins\n')[1]
     # Some catalog entries give only a second signature. Prefer the operation notes.
     notes_by_name = {
@@ -103,6 +106,8 @@ def library():
             summary = by_name.pop(name)
             detail = summary.split('; ', 1)[-1] if ' -> ' in summary else summary
             detail = notes_by_name.get(name, detail)
+            if name in aliases:
+                detail = f'Short name: {aliases[name]}. ' + detail
             search.append([name, f'{slug}.html#{anchor}', label, sig + ' ' + detail])
             entries.append(f'<section class="entry" id="{anchor}"><h2><a href="#{anchor}">{escape(name)}</a></h2>'
                            f'<code>{escape(sig)}</code><p>{escape(detail)}</p></section>')
@@ -180,7 +185,7 @@ def handbook():
         content = render(sidebar, navigation='\n'.join(nav), crumb=crumb, heading=escape(title), article=html,
                          sections=('<strong>On this page</strong>'+sections if sections else ''), pager=''.join(pager))
         page(path, f'{title} · Apodexis', intro, content,
-             '<link rel="stylesheet" href="/guide.css">\n<script defer src="/guide.js"></script>')
+             '<link rel="stylesheet" href="/guide.css">\n<script defer src="/guide.js?v=3"></script>')
     emit('spec/search.json', json.dumps(search, ensure_ascii=False, indent=1) + '\n')
     paths = ['/'] + [href(x[0]) for x in pages]
     urls = '\n'.join(f'<url><loc>https://apodexis.dev{p}</loc></url>' for p in paths)

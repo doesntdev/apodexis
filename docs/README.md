@@ -9,6 +9,8 @@ see the [site build instructions](../tools/site/README.md).
 
 | Guide | Purpose |
 | --- | --- |
+| [Compact syntax](https://apodexis.dev/spec/compact.html) | Compare the playground examples with their checked native expansions. |
+| [Token efficiency](benchmarks.md#compact-native-authoring--2026-12-15-utc) | Source, JSON and provider measurements; [offline profiler](../tools/token_profile.py). |
 | [Specification](specification.md) | Reading order and implemented language/tooling boundaries. |
 | [Native backend](qbe-native-backend.md) | C/QBE architecture, compiler C API, build requirements and execution limits. |
 | [Native applications](stdlib/native-applications.md) | Build a CLI with arguments, binary streams and exit codes. See the [file copy example](../examples/filecopy.apx). |

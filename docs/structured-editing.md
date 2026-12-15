@@ -6,6 +6,14 @@ only on `apx-mcp --library DIR` or `apodexis mcp --library DIR`. The plain serve
 and operator-approved tools do not expose them. No file path, policy or host
 grants are accepted. This is separate from compiler-issued formatting repairs.
 
+## Compact source and rename sites
+
+Send the exact authored declaration, including an expression body if present.
+Preview shows source edits, not the generated builder or match tree. Renaming
+a type used by a projection rewrites its annotated source site once. Inspect
+changes to names like `trim`: a user declaration takes precedence over a
+short string call. Use the canonical `str_trim` when the built-in is intended.
+
 ## Try an edit
 
 Each example is the `params` object of an MCP `tools/call` request after

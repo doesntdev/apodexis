@@ -2,7 +2,10 @@
 
 The standard library provides pure operations (including special `with` and `json_decode` lowering)
 and explicitly controlled host operations. See also **Extended standard library** below. Core primitives and essential pure
-libraries are listed below; use only these implemented names and signatures. All calls are prefix
+libraries are listed below by canonical name. The short calls `trim`, `split`, `join`,
+`replace`, `repeat`, `normalize`, `starts_with` and `ends_with` omit `str_`.
+`lower` and `upper` mean `str_lower_ascii` and `str_upper_ascii`. The same
+signatures apply. A declaration with a short name takes precedence. All calls are prefix
 expressions on one source line. In signatures below, T is notation for the
 actual concrete type, not a user-defined generic parameter. Numeric operations
 have exactly two operands unless stated otherwise.

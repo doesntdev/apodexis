@@ -1,4 +1,4 @@
-import { preview } from './demo.mjs';
+import { preview } from './demo.mjs?v=3';
 
 const get = id => document.getElementById(id);
 const source = get('source'), input = get('input'), colors = get('colors'), gutter = get('gutter');
@@ -15,11 +15,11 @@ function highlight() {
   const code = source.value;
   gutter.textContent = code.split('\n').map((_, i) => i+1).join('\n') + '\n';
   const nodes = document.createDocumentFragment();
-  const tokens = /"(?:[^"\\]|\\.)*"|;.*|\b(?:str|i64|bool)\b|\b[MFELRSXA]\b|\?|\b\d+\b|(?<=[( ])\w+(?= )|\w+|[^\w]/g;
+  const tokens = /"(?:[^"\\]|\\.)*"|;.*|\b(?:str|i64|bool)\b|\b(?:[MFELRSXA]|fold|else|none)\b|\?|[+*-]=|\b\d+\b|(?<=[( ])\w+(?= )|\w+|[^\w]/g;
   for (const match of code.matchAll(tokens)) {
     const word = match[0];
     const style = word.startsWith('"') ? 'string' : word.startsWith(';') ? 'comment'
-      : /^[MFELRSXA?]$/.test(word) ? 'key' : /^(str|i64|bool)$/.test(word) ? 'type'
+      : /^(?:[MFELRSXA?]|fold|else|none|[+*-]=)$/.test(word) ? 'key' : /^(str|i64|bool)$/.test(word) ? 'type'
       : /^\d+$/.test(word) ? 'number' : code[match.index-1] === '(' || code.slice(Math.max(0,match.index-2),match.index) === 'F ' ? 'fn' : '';
     if (!style) nodes.append(word);
     else {
@@ -53,7 +53,15 @@ function show(name) {
   get('pick').value = name;
   get('tip').textContent = example.hint;
   get('lesson').href = `/spec/${example.chapter}.html`;
-  for (const tab of document.querySelectorAll('[data-file]')) tab.setAttribute('aria-pressed', tab.dataset.file === name);
+  for (const tab of document.querySelectorAll('[data-file]')) {
+    tab.setAttribute('aria-pressed', tab.dataset.file === name);
+    if (tab.dataset.file === name) {
+      const parent = tab.parentElement;
+      const edge = tab.offsetLeft + tab.offsetWidth;
+      if (tab.offsetLeft < parent.scrollLeft) parent.scrollLeft = tab.offsetLeft;
+      else if (edge > parent.scrollLeft + parent.clientWidth) parent.scrollLeft = edge - parent.clientWidth;
+    }
+  }
   source.value = draft?.source ?? example.source;
   input.value = draft?.input ?? JSON.stringify(example.input);
   source.scrollTop = source.scrollLeft = input.scrollTop = 0;

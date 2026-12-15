@@ -8,6 +8,7 @@ controlled execution over MCP for agent workflows.
 
 **Start here:** [Project website](https://apodexis.dev/) ·
 [Playground](https://apodexis.dev/#playground) ·
+[Compact syntax](https://apodexis.dev/spec/compact.html) ·
 [Reader’s guide](https://apodexis.dev/spec/) ·
 [Language specification](docs/specification.md) ·
 [Initial setup](#initial-setup) · [Examples](#examples) ·
@@ -186,6 +187,10 @@ The formatter shows the expanded form with generated local names. Use the
 for filters, folds and early returns. The optional [token profiler](tools/token_profile.py)
 counts source and JSON separately (Python with `tiktoken==0.14.0`):
 `python3 tools/token_profile.py examples/compact_pipeline.apx`. It does not invoke a model.
+In [108 matched Astra trials](docs/benchmarks.md#compact-native-authoring--2026-12-15-utc),
+the compact workflow used 8.50% fewer provider output tokens per success than
+the previous Apodexis workflow, but 27.52% more than Python. The trials used
+specific builds and guides; the figures are not per-program guarantees.
 
 Verify the original example and run the supplied JSON input:
 

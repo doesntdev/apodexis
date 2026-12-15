@@ -5,6 +5,11 @@ The native stdio MCP server provides `apodexis_compile`, `apodexis_invoke` and
 program with different JSON inputs, then release its handle. These are MCP tools,
 not new CLI commands. `apodexis_run` and ordinary CLI execution remain available.
 
+A compact submission and its exact expansion can share a canonical source
+hash but differ in `source_text_hash`. Keep the original text for editing.
+An artifact handle belongs to the compiler process that issued it. After a
+server upgrade verify and compile the source again to get a new handle.
+
 ## Author, verify, compile, invoke
 
 Initialize MCP and send `notifications/initialized` before calling tools. Read the
