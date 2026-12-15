@@ -313,8 +313,33 @@ static void projection(const char *d){
     require(apx_builtin_opcode("json_decode_fields")==57&&apx_builtin_opcode("json_decode")==55&&apx_builtin_opcode("json_encode")==56,"projection appends intrinsic 57");
 }
 
+static void data_collections(const char *d){
+    expression("i64", "(sum [3 -1 3 2 -1])", "6", NULL,d);
+    expression("i64", "(sum [9223372036854775807 1])", NULL, "R102",d);
+    expression("f64", "(sum [])", "0.0", NULL,d);
+    expression("[i64]", "(sort [])", "[]", NULL,d);
+    expression("option str", "(min [])", "{\"tag\":\"none\"}", NULL,d);
+    expression("[str]", "(unique [\"x\\0y\" \"x\" \"x\\0y\"])", "[\"x\\u0000y\",\"x\"]",NULL,d);
+    expression("result map str str", "(map_finish (map_push (buf map str 0) \"x\" \"y\"))",NULL,"R301",d);
+    native("M legacy\nF sum x:i64->i64\n  R (+ x 1)\nF main->i64\n  R (sum 41)\n","null","42",NULL,d);
+    native("M later\nF main a:[bool]->[bool]\n  R (filter a truth)\nF truth x:bool->bool\n  R x\n","[true,false,true]","[true,true]",NULL,d);
+    native("M once_only\nF keep x:i64->bool\n  ? (= x 2)\n    Z \"second\"\n  R true\nF main->[i64]\n  R (filter [1 2 3] keep)\n","null","second","R999",d);
+    invalid("M field\nT Point struct\n  x:i64\nF main rows:[Point]->map [Point]\n  R (group_by rows x)\n","T101");
+    invalid("M field\nT Point struct\n  x:i64\nF main rows:[Point]->[Point]\n  R (sort_by rows missing)\n","N101");
+    invalid("M bad\nF main->[i64]\n  R (filter [1] missing)\n","N101");
+    invalid("M bad\nF yes x:str->bool\n  R true\nF main->[i64]\n  R (filter [1] yes)\n","T101");
+    invalid("M bad\nF yes x:i64->i64\n  R 1\nF main->[i64]\n  R (filter [1] yes)\n","T101");
+    invalid("M bad\nF main->i64\n  R (sum [true])\n","T101");
+    invalid("M bad\nF main->[i64]\n  R (sort data=[3])\n","N104");
+    invalid("M bad\nF main->i64\n  L out (map_push (buf map i64 1) \"k\" false)\n  R 1\n","T101");
+    char file[4096];snprintf(file,sizeof file,"%s/pred.apx",d);
+    save(file,"M pred\nV yes\nV use\nF yes x:i64->bool\n  R (> x 0)\nF use x:[i64]->[i64]\n  R (filter (reverse x) yes)\n");
+    native("M imported\nI p \"pred\"\nF main a:[i64]->[i64]\n  R (filter (p::use a) p::yes)\n","[3,-1,8]","[8,3]",NULL,d);
+    require(!unlink(file),"predicate module cleanup");
+}
+
 int main(void){
-    char directory[]=".build/pure-libraries-XXXXXX";require(mkdtemp(directory)!=NULL,"owned native scratch");projection(directory);json_encoding(directory);json_decoding(directory);decode_semantic();decode_resources(directory);decode_declared(directory);semantic();direct_runtime();strings(directory);numbers(directory);collections(directory);
+    char directory[]=".build/pure-libraries-XXXXXX";require(mkdtemp(directory)!=NULL,"owned native scratch");data_collections(directory);projection(directory);json_encoding(directory);json_decoding(directory);decode_semantic();decode_resources(directory);decode_declared(directory);semantic();direct_runtime();strings(directory);numbers(directory);collections(directory);
     char path[4096];const char *files[]={"source.apx","input.json","output"};for(size_t i=0;i<3;i++){snprintf(path,sizeof path,"%s/%s",directory,files[i]);require(!unlink(path),"fixture cleanup");}require(!rmdir(directory),"scratch cleanup");
     printf("pure libraries: %u native cases, %u semantic cases, %u checks PASS\n",native_cases,semantic_cases,checks);return 0;
 }

@@ -1,7 +1,7 @@
 # Apodexis standard library: every implemented builtin
 
-The standard library provides 56 pure operations (including special `with` and `json_decode` lowering)
-and nine explicitly controlled host operations. Core primitives and essential pure
+The standard library provides pure operations (including special `with` and `json_decode` lowering)
+and explicitly controlled host operations. See also **Extended standard library** below. Core primitives and essential pure
 libraries are listed below; use only these implemented names and signatures. All calls are prefix
 expressions on one source line. In signatures below, T is notation for the
 actual concrete type, not a user-defined generic parameter. Numeric operations
@@ -39,7 +39,7 @@ alias snapshots, normal item typing, eager item evaluation and capacity traps.
 `(buf Point 3)`. It is not a quoted string or generic bracket expression.
 Use `array_cat`, `array_get`, `array_set`, `array_slice`, and `with` for immutable
 value operations; the string/conversion/map additions are documented below.
-There is no sort builtin or reflection. Use `json_encode`/`json_decode` for typed JSON
+Use `sort` for scalar arrays or `sort_by` for record fields. There is no reflection. Use `json_encode`/`json_decode` for typed JSON
 documents, and loops
 and builders when incremental array construction is needed. For an upper-bound number of appended items,
 choose a capacity that covers that bound; allocation does not extend capacity.
@@ -284,3 +284,29 @@ permission. Tests, verify, default MCP and standalone artifacts without a truste
 broker channel have no grants. Capability errors are ordinary result values;
 resource/fuel/safety traps are still terminal. The broker enforces byte/request
 bounds, and the native runtime/driver retain memory, CPU and wall deadlines.
+
+<!-- generated extension signatures: tools/sync_stdlib.py -->
+
+## Extended standard library
+
+The following are additional checked operations. Existing declarations of the same name take precedence.
+Only named `filter` predicates are callable as arguments. Selectors are literal field names.
+Map builders use `(buf map T capacity)`; `map_push` returns a new builder snapshot.
+Sorting is stable. `unique` preserves first occurrences. Input arrays remain unchanged.
+Memory, output, depth and fuel exhaustion are terminal even for result-returning operations.
+
+### Collections
+
+- `sort`: (sort values) -> [T]; stable ascending scalar sort, strings by unsigned UTF-8 bytes.
+- `reverse`: (reverse values) -> [T]; fresh reverse-order array.
+- `unique`: (unique values) -> [T]; keep first occurrence of each scalar, in input order.
+- `sum`: (sum values) -> T; checked i64 or finite f64, in input order; zero for empty.
+- `min`: (min values) -> option T; lowest scalar, none for empty.
+- `max`: (max values) -> option T; highest scalar, none for empty.
+- `contains`: (contains values item) -> bool; structural membership.
+- `sort_by`: (sort_by rows field) -> [Row]; stable ascending scalar field.
+- `index_by`: (index_by rows field) -> result map Row str; unique str key or err duplicate_key.
+- `group_by`: (group_by rows field) -> map [Row]; group in input order by str field.
+- `filter`: (filter values predicate) -> [T]; static function predicate:T->bool, evaluated once per element.
+- `map_push`: (map_push builder key item) -> builder map T; append str-keyed entry to a local (buf map T capacity).
+- `map_finish`: (map_finish builder) -> result map T str; batch materialize singleton entries and reject duplicate keys.

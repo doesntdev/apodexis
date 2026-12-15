@@ -8882,6 +8882,84 @@
       "category": "pure-library",
       "summary": "(json_decode_fields T text) -> result T str; strict typed JSON projection ignoring only unknown struct fields recursively. Required fields, maps, tagged wrappers, parsing and resource failures retain json_decode semantics; evaluates text once.",
       "opcode": 57
+    },
+    {
+      "name": "sort",
+      "category": "pure-library",
+      "summary": "(sort values) -> [T]; stable ascending scalar sort, strings by unsigned UTF-8 bytes.",
+      "opcode": 58
+    },
+    {
+      "name": "reverse",
+      "category": "pure-library",
+      "summary": "(reverse values) -> [T]; fresh reverse-order array.",
+      "opcode": 59
+    },
+    {
+      "name": "unique",
+      "category": "pure-library",
+      "summary": "(unique values) -> [T]; keep first occurrence of each scalar, in input order.",
+      "opcode": 60
+    },
+    {
+      "name": "sum",
+      "category": "pure-library",
+      "summary": "(sum values) -> T; checked i64 or finite f64, in input order; zero for empty.",
+      "opcode": 61
+    },
+    {
+      "name": "min",
+      "category": "pure-library",
+      "summary": "(min values) -> option T; lowest scalar, none for empty.",
+      "opcode": 62
+    },
+    {
+      "name": "max",
+      "category": "pure-library",
+      "summary": "(max values) -> option T; highest scalar, none for empty.",
+      "opcode": 63
+    },
+    {
+      "name": "contains",
+      "category": "pure-library",
+      "summary": "(contains values item) -> bool; structural membership.",
+      "opcode": 64
+    },
+    {
+      "name": "sort_by",
+      "category": "pure-library",
+      "summary": "(sort_by rows field) -> [Row]; stable ascending scalar field.",
+      "opcode": 65
+    },
+    {
+      "name": "index_by",
+      "category": "pure-library",
+      "summary": "(index_by rows field) -> result map Row str; unique str key or err duplicate_key.",
+      "opcode": 66
+    },
+    {
+      "name": "group_by",
+      "category": "pure-library",
+      "summary": "(group_by rows field) -> map [Row]; group in input order by str field.",
+      "opcode": 67
+    },
+    {
+      "name": "filter",
+      "category": "pure-library",
+      "summary": "(filter values predicate) -> [T]; static function predicate:T->bool, evaluated once per element.",
+      "opcode": 68
+    },
+    {
+      "name": "map_push",
+      "category": "pure-library",
+      "summary": "(map_push builder key item) -> builder map T; append str-keyed entry to a local (buf map T capacity).",
+      "opcode": 69
+    },
+    {
+      "name": "map_finish",
+      "category": "pure-library",
+      "summary": "(map_finish builder) -> result map T str; batch materialize singleton entries and reject duplicate keys.",
+      "opcode": 70
     }
   ],
   "protocol_schemas": [

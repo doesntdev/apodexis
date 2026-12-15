@@ -2,6 +2,7 @@
  * User identifiers only occur in integer byte data, never IL symbol names. */
 #include "apx_qbe.h"
 #include "../runtime/apx_runtime.h"
+#include "../runtime/stdlib/opcodes.h"
 #include <stdio.h>
 #include <string.h>
 #include <inttypes.h>
@@ -148,6 +149,12 @@ static void private_uses(FunctionEmitter *f, ApxExpr *e, int self_push, unsigned
         return;
     }
     ApxArg *a=e->args;
+    /* Field positions and static predicate names do not denote local slots. */
+    if (e->kind == APX_CALL_EXPR && (e->opcode == 18 ||
+        (e->opcode >= APX_OP_sort_by && e->opcode <= APX_OP_filter))) {
+        private_uses(f, a->expr, 0, 0);
+        return;
+    }
     if (e->kind==APX_CALL_EXPR && a && a->expr->kind==APX_VAR_EXPR &&
         ((e->opcode>=21 && e->opcode<=23) ||
          (e->opcode==20 && self_push && a->expr->binding==binding))) {
@@ -195,6 +202,38 @@ static unsigned inline_cost(ApxFunction *callee) {
         if (!scalar_type(p->type) || ++params>INLINE_PARAMETERS) return 0;
     return leaf_expression(callee,callee->body->expr,&nodes)?nodes:0;
 }
+static char *expression(FunctionEmitter *f, ApxExpr *e);
+/* Filter lowers to a bounded native loop. No caller-supplied address, dynamic
+ * dispatch, callback registry or speculative second evaluation of the input. */
+static char *emit_filter(FunctionEmitter *f, ApxExpr *e) {
+    Emitter *owner = f->owner;
+    ApxFunction *predicate = e->args->next->expr->function;
+    ApxType *item = e->args->expr->type->a;
+    char *array = expression(f, e->args->expr);
+    char *length = call1(f, "$apx_length_raw", 'l', 'l', array);
+    char *index = slot(f), *used = slot(f);
+    char *result = call1(f, "$apx_array_new", 'l', 'l', length);
+    char *check = label(f), *body = label(f), *keep = label(f), *next = label(f), *done = label(f);
+    store(f, index, "0"); store(f, used, "0");
+    jump(f, check); start(f, check);
+    char *i = load(f, index), *more = temp(f);
+    apx_buf_printf(&f->body, "    %s =w csltl %s, %s\n", more, i, length);
+    branch(f, more, body, done); start(f, body); charge(f, 2);
+    char *boxed = call2(f, "$apx_at_raw", 'l', array, i);
+    char *value = unbox(f, item, boxed);
+    char *yes = call1(f, symbol(owner->ctx, "$f", predicate->index), 'w', native_type(item), value);
+    branch(f, yes, keep, next); start(f, keep);
+    char *n = load(f, used), *increment = temp(f);
+    ApxBuffer args; apx_buf_init(&args, owner->ctx);
+    apx_buf_printf(&args, "l %s, l %s, l %s", result, n, boxed);
+    call(f, "$apx_array_put", 0, args.data);
+    apx_buf_printf(&f->body, "    %s =l add %s, 1\n", increment, n);
+    store(f, used, increment); jump(f, next); start(f, next);
+    char *step = temp(f);
+    apx_buf_printf(&f->body, "    %s =l add %s, 1\n", step, i);
+    store(f, index, step); jump(f, check); start(f, done);
+    return call2(f, "$apx_filter_finish", 'l', result, load(f, used));
+}
 static char *expression(FunctionEmitter *f, ApxExpr *e) {
     Emitter *owner = f->owner; ApxArg *a; size_t i; char **values, *result;
     switch (e->kind) {
@@ -227,6 +266,15 @@ static char *expression(FunctionEmitter *f, ApxExpr *e) {
     }
     case APX_CALL_EXPR: break;
     default: apx_fail(owner->ctx, "E101", "codegen", "unsupported_native_construct", e->span, "non-executable expression reached native emitter"); return NULL;
+    }
+    if (e->opcode == APX_OP_filter) return emit_filter(f, e);
+    if (e->opcode == APX_OP_sum || (e->opcode >= APX_OP_sort_by && e->opcode <= APX_OP_group_by)) {
+        char *rows = expression(f,e->args->expr);
+        unsigned marker = e->opcode == APX_OP_sum ? e->type->kind == APX_F64 : e->args->next->expr->binding;
+        char *key = call1(f,"$apx_int",'l','l',number(f,marker));
+        ApxBuffer args; apx_buf_init(&args,owner->ctx);
+        apx_buf_printf(&args,"w %d, l %s, l %s",e->opcode,rows,key);
+        return unbox(f,e->type,call(f,"$apx_builtin",'l',args.data));
     }
     if (e->opcode == 18) {
         ApxType *receiver = e->args->expr->type;

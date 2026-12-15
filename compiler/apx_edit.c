@@ -75,7 +75,9 @@ static int expr_refs(ApxEditIndex *idx, int owner, ApxExpr *e) {
         return 1;
     if (e->kind == APX_TYPE_EXPR)
         return type_refs(idx, owner, e->marker);
-    if (e->kind == APX_CALL_EXPR && (e->function || e->record)) {
+    if (e->kind == APX_VAR_EXPR && e->function)
+        return reference(idx, owner, e->function->name, e->span);
+    if (e->kind == APX_CALL_EXPR && !e->opcode && (e->function || e->record)) {
         const char *name = e->function ? e->function->name : e->record->name;
         size_t pos = e->span.start + 1;
         while (pos < e->span.end && isspace((unsigned char)idx->source[pos]))

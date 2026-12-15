@@ -63,6 +63,18 @@ int main(void) {
     ApxChange duplicate[] = {rename[0], rename[0]};
     assert(!strcmp(apx_edit_apply(idx, duplicate, 2, &out, &diag, NULL), "symbol_conflict"));
     apx_edit_free(idx);
+    const char *source_filter = "M app\nF keep x:i64->bool\n  R (> x 0)\n"
+                                "F main v:[i64]->[i64]\n  R (filter v keep)\n"
+                                "X ok_case\n  A (= (main [2 -1]) [2])\n";
+    assert(!apx_edit_index(source_filter, &idx, &diag));
+    unsigned char reach[APX_EDIT_SYMBOLS] = {1};
+    apx_edit_impact(idx, reach);
+    assert(reach[1] && reach[2]);
+    ApxChange rename_filter = {"rename", "keep", "positive", NULL};
+    assert(!apx_edit_apply(idx, &rename_filter, 1, &out, &diag, NULL));
+    assert(strstr(out, "F positive x:i64") && strstr(out, "(filter v positive)"));
+    free(out);
+    apx_edit_free(idx);
     puts("edit graph: exact spans, typed references, transitive impact, batch isolation and rejection "
          "PASS");
 }

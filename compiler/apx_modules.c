@@ -62,6 +62,21 @@ static size_t type_ref(Link *l,Module *m,Token *t,size_t n,size_t at,char **repl
  if(!strcmp(t[at].text,"option")||!strcmp(t[at].text,"builder")||!strcmp(t[at].text,"map"))return type_ref(l,m,t,n,at+1,repl,depth+1);
  if(!rename_ref(l,m,t,n,at,repl,1))return n;
  return at+2<n&&!strcmp(t[at+1].text,"::")?at+3:at+1;}
+/* The final operand of filter is a statically named function. Match the
+ * closing parenthesis so nested calls, array literals and suffixes remain
+ * ordinary operands. Do not rewrite a field name inside the first operand. */
+static int filter_ref(Link *l,Module *m,Token *t,size_t n,size_t open,char **repl){
+    size_t close=open+2, depth=1;
+    for(;close<n;close++){
+        if(!strcmp(t[close].text,"("))depth++;
+        else if(!strcmp(t[close].text,")") && !--depth)break;
+    }
+    if(close>=n || close<open+4)return 1;
+    size_t at=close-1;
+    if(at>=open+5 && !strcmp(t[at-1].text,"::"))at-=2;
+    if(at<=open+2 || t[at-1].end==t[at].start || !ident(t[at].text))return 1;
+    return rename_ref(l,m,t,n,at,repl,0);
+}
 static int assemble_module(Link *l,Module *m,int root_module){size_t pos=0;int in_type=0;
  while(m->source[pos]){size_t start=pos;while(m->source[pos]&&m->source[pos]!='\n')pos++;size_t end=pos;if(m->source[pos])pos++;size_t n=end-start,count=0;Token *t=tokenize(m->source+start,n,&count);if(!t){l->error="module_allocation_failed";return 0;}
   if(!count){token_free(t,count);if(!emit(l,m->source+start,pos-start))return 0;continue;}int top=t[0].start==0;const char *head=t[0].text;
@@ -72,7 +87,9 @@ static int assemble_module(Link *l,Module *m,int root_module){size_t pos=0;int i
   if(top&&!strcmp(head,"F")){for(size_t i=2;i<count;i++)if(!strcmp(t[i].text,":")||!strcmp(t[i].text,"->")){size_t next=type_ref(l,m,t,count,i+1,repl,0);i=next?next-1:i;}}
   else if(in_type&&!top){for(size_t i=1;i<count;i++)if(!strcmp(t[i].text,":")){size_t next=type_ref(l,m,t,count,i+1,repl,0);i=next?next-1:i;}}
   else if(!top&&!strcmp(head,"L")&&count>3&&!strcmp(t[2].text,":"))type_ref(l,m,t,count,3,repl,0);
-  for(size_t i=0;i+1<count&&!l->error;i++)if(!strcmp(t[i].text,"(")){if(!rename_ref(l,m,t,count,i+1,repl,0))break;if(i+2<count&&(!strcmp(t[i+1].text,"buf")||!strcmp(t[i+1].text,"map")||!strcmp(t[i+1].text,"json_decode")||!strcmp(t[i+1].text,"json_decode_fields")))type_ref(l,m,t,count,i+2,repl,0);}
+  for(size_t i=0;i+1<count&&!l->error;i++)if(!strcmp(t[i].text,"(")){if(!rename_ref(l,m,t,count,i+1,repl,0))break;
+   if(!strcmp(t[i+1].text,"filter")&&!symbol(m,"filter")&&!filter_ref(l,m,t,count,i,repl))break;
+   if(i+2<count&&(!strcmp(t[i+1].text,"buf")||!strcmp(t[i+1].text,"map")||!strcmp(t[i+1].text,"json_decode")||!strcmp(t[i+1].text,"json_decode_fields")))type_ref(l,m,t,count,i+2,repl,0);}
   /* A remaining namespace token is not a legal field/binding expression. */
   for(size_t i=0;i<count&&!l->error;i++)if(!strcmp(t[i].text,"::")&&!repl[i])l->error="invalid_qualified_reference";
   size_t cursor=0;for(size_t i=0;i<count&&!l->error;i++){if(!emit(l,m->source+start+cursor,t[i].start-cursor))break;if(!emit(l,repl[i]?repl[i]:t[i].text,repl[i]?strlen(repl[i]):strlen(t[i].text)))break;cursor=t[i].end;}

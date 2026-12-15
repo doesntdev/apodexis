@@ -16,6 +16,9 @@ compiler's structured diagnostics decide what is accepted.
 - There are no braces, colons after block headers, commas between arguments,
   semicolons, infix operators, expression statements, or implicit returns.
   There is no `B` statement for loop-breaking; top-level B metadata is separate.
+- `filter` takes the static name of a unary boolean function as its second
+  argument. `sort_by`, `group_by` and `index_by` take a literal field name.
+  Neither form introduces general function values or reflection.
 - Use simple ASCII names, distinct functions/types/test names, and descriptive
   locals. Functions and types may refer to declarations elsewhere in the module.
 - Every function has an explicit return type. A zero-argument header is

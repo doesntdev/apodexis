@@ -4,6 +4,7 @@
 #include "apx_qbe.h"
 #include "apx_hash.h"
 #include "apx_unicode.h"
+#include "../runtime/stdlib/opcodes.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -30,12 +31,23 @@ static const char *const builtin_names[] = {
     "str_i64", "str_f64", "map", "map_get", "map_put", "map_remove", "map_has",
     "map_keys", "map_values", "array_get", "array_set", "array_slice", "array_cat", "with", "json_decode", "json_encode", "json_decode_fields"
 };
+typedef struct { const char *name, *args, *result; } StdOp;
+static const StdOp std_ops[] = {
+#define APX_OP(code, name, args, out, doc) [code] = {#name, args, out},
+#include "../runtime/stdlib/registry.def"
+#undef APX_OP
+};
+static const StdOp *std_op(int code) {
+    return code >= 58 && (size_t)code < sizeof std_ops / sizeof *std_ops && std_ops[code].name ? &std_ops[code] : NULL;
+}
 int apx_builtin_opcode(const char *name) {
     static const char *const host_names[]={"fs_read","fs_write","env_get","clock_ms","random_hex","http_get","http_request","pqc_seal","pqc_open"};
     unsigned i;
     for(i=0;i<sizeof host_names/sizeof host_names[0];i++)if(!strcmp(name,host_names[i]))return 1001+(int)i;
     for (i = 0; i < sizeof builtin_names / sizeof builtin_names[0]; ++i)
         if (!strcmp(name, builtin_names[i])) return (int)i + 1;
+    for (i = 58; i < sizeof std_ops / sizeof *std_ops; i++)
+        if (std_ops[i].name && !strcmp(name, std_ops[i].name)) return (int)i;
     return 0;
 }
 void apx_fail(ApxContext *ctx, const char *code, const char *phase,
@@ -804,9 +816,16 @@ static ApxType *infer_pure(Checker *c, ApxExpr *e, ApxType *expected) {
     if(op==48||op==49)return type_new(c->ctx,APX_ARRAY,op==48?str:left->a,NULL);
     return left;
 }
+#include "apx_stdlib.inc"
 static ApxType *infer_call(Checker *c, ApxExpr *e, ApxType *expected) {
     int op = apx_builtin_opcode(e->text); ApxArg *a = e->args; ApxType *left, *primitive; size_t count = 2;
+    /* Existing programs may already declare names such as sum or filter. */
+    if (std_op(op) && (apx_find_function(c->program,e->text) || apx_find_decl(c->program,e->text))) op=0;
     e->opcode = op;
+    if (std_op(op)) {
+        if (op <= APX_OP_map_finish) return collection_check(c,e,expected);
+        return stdlib_fixed(c,e);
+    }
     if (op >= 30 && op <= 57) return infer_pure(c,e,expected);
     if(op>=1001&&op<=1009){
         int bad=0;positional(c,e,op==1004?0:op==1002?2:1);
@@ -959,6 +978,8 @@ static void infer_unvisited_arguments(Checker *c, ApxExpr *e, ApxType *expected,
         if ((op == 17 || op == 19) && a != e->args) hint = type_new(c->ctx, APX_I64, NULL, NULL);
         if ((op == 55 || op == 57) && a == e->args->next) hint = type_new(c->ctx, APX_STR, NULL, NULL);
         if (a->expr->type || a->expr->kind == APX_TYPE_EXPR || (op == 18 && a != e->args)) continue;
+        if (e->kind == APX_CALL_EXPR && e->opcode >= APX_OP_sort_by &&
+            e->opcode <= APX_OP_filter && a != e->args) continue;
         infer(c, a->expr, hint);
     }
 }

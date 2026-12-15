@@ -8,6 +8,8 @@ ApxValue *apx_float(double value);
 ApxValue *apx_bool(int32_t value);
 ApxValue *apx_string(const char *bytes, int64_t length);
 ApxValue *apx_array_new(int64_t count);
+/* Private generated construction only: publish the initialized prefix. */
+ApxValue *apx_filter_finish(ApxValue *array,int64_t kept);
 /* Generated i64 collection ABI. Put is construction-only, before publication.
  * Both packed and legacy arrays support allocation-free typed reads. */
 ApxValue *apx_array_i64_new(int64_t count);

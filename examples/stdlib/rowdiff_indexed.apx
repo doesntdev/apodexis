@@ -1,0 +1,59 @@
+M rowdiff_indexed
+
+T Row struct
+  id:str
+  hash:str
+
+T Input struct
+  before:[Row]
+  after:[Row]
+
+T Diff struct
+  added:[str]
+  removed:[str]
+  changed:[str]
+
+F compare input:Input before:map Row after:map Row->Diff
+  L added (buf str (# input.after))
+  L removed (buf str (# input.before))
+  L changed (buf str (# input.after))
+  E row input.after
+    C (map_get before row.id)
+      some old
+        ? (!= old.hash row.hash)
+          P changed row.id
+      none
+        P added row.id
+  E row input.before
+    ? (! (map_has after row.id))
+      P removed row.id
+  R (Diff added=(finish added) removed=(finish removed) changed=(finish changed))
+
+F main input:Input->result Diff str
+  C (index_by input.before id)
+    err problem
+      R (err "duplicate id in before")
+    ok before
+      C (index_by input.after id)
+        err problem
+          R (err "duplicate id in after")
+        ok after
+          R (ok (compare input before after))
+
+X unchanged_rows
+  A (= (main (Input before=[(Row id="a" hash="1")] after=[(Row id="a" hash="1")])) (ok (Diff added=[] removed=[] changed=[])))
+
+X added_id
+  A (= (main (Input before=[(Row id="a" hash="1")] after=[(Row id="a" hash="1") (Row id="b" hash="2")])) (ok (Diff added=["b"] removed=[] changed=[])))
+
+X removed_id
+  A (= (main (Input before=[(Row id="a" hash="1") (Row id="b" hash="2")] after=[(Row id="a" hash="1")])) (ok (Diff added=[] removed=["b"] changed=[])))
+
+X changed_id
+  A (= (main (Input before=[(Row id="a" hash="1")] after=[(Row id="a" hash="2")])) (ok (Diff added=[] removed=[] changed=["a"])))
+
+X duplicate_before_id
+  A (= (main (Input before=[(Row id="a" hash="1") (Row id="a" hash="2")] after=[])) (err "duplicate id in before"))
+
+X duplicate_after_id
+  A (= (main (Input before=[] after=[(Row id="a" hash="1") (Row id="a" hash="2")])) (err "duplicate id in after"))

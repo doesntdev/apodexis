@@ -4,6 +4,7 @@
  */
 #define _POSIX_C_SOURCE 200809L
 #include "apx_runtime.h"
+#include "stdlib/opcodes.h"
 #include <ctype.h>
 #include <errno.h>
 #include <inttypes.h>
@@ -551,12 +552,17 @@ static ApxValue *pure_builtin(int32_t op,ApxValue *a,ApxValue *b,ApxValue *c){
     }
     apx_trap("invalid pure-library opcode");return NULL;
 }
-ApxValue *apx_builtin3(int32_t op,ApxValue *a,ApxValue *b,ApxValue *c){return pure_builtin(op,a,b,c);}
+static ApxValue *std_dispatch(int op,ApxValue *a,ApxValue *b,ApxValue *c);
+ApxValue *apx_builtin3(int32_t op,ApxValue *a,ApxValue *b,ApxValue *c){
+    if(op>=58 && op<1000)return std_dispatch(op,a,b,c);
+    return pure_builtin(op,a,b,c);
+}
 static ApxValue *language_json_encode(ApxValue *v);
 static int host_fd=-1;
 static ApxValue *host_builtin(int32_t op,ApxValue *a,ApxValue *b);
 ApxValue *apx_builtin(int32_t op, ApxValue *a, ApxValue *b) {
     if(op>=1001&&op<=1009)return host_builtin(op,a,b);
+    if(op>=58 && op<1000)return std_dispatch(op,a,b,NULL);
     if(op==56)return language_json_encode(a);
     if(op>=30&&op<=54)return pure_builtin(op,a,b,NULL);
     if (op >= 1 && op <= 5) {
@@ -1002,6 +1008,7 @@ size_t apx_json_key_length(ApxValue *v,size_t i){return v&&v->kind==VRECORD&&i<v
 void apx_json_reset(void){reset_memory();}
 
 static ApxValue *host_error(const char *message){return apx_variant("err",apx_string(message,(int64_t)strlen(message)));}
+#include "stdlib/dispatch.inc"
 static ApxValue *host_builtin(int32_t op,ApxValue *a,ApxValue *b){
     static const char *const names[]={"fs_read","fs_write","env_get","clock_ms","random_hex","http_get","http_request","pqc_seal","pqc_open"};
     if(host_fd<0)return host_error("capability_denied");
