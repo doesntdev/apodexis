@@ -1,6 +1,6 @@
 ## collections
 
-T is a concrete type; Row a struct. Scalar sort keys: i64, f64, bool, str. Sort ascending, stable; strings compare UTF-8 bytes. unique keeps first occurrences. Only filter accepts a function name. Field selectors are literal. group_by preserves row order. index_by and map_finish reject duplicate keys. Map keys enumerate sorted; insertion returns a new value.
+Sort: stable ascending, literal field for sort_by. unique keeps first occurrences. group_by keeps row order. index_by/map_finish reject duplicate keys. filter needs a named predicate. Scalar keys: i64, finite f64, bool, str (UTF-8 byte order). Group and index fields must be strings. Map keys enumerate sorted.
 
 ```text
 (map T) -> map T  ; empty typed string-keyed map

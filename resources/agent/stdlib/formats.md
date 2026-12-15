@@ -1,6 +1,6 @@
 ## formats
 
-json_decode requires exact fields; json_decode_fields ignores extra struct fields recursively, still requires declared ones. Pass the type itself, not a string. JSON Pointer returns encoded JSON text; escape ~ as ~0 and / as ~1. XML returns a tree with name, attributes, text, children; no DTD. YAML supports only flat block maps. Use json_decode on returned JSON text.
+Pass types unquoted. json_decode_fields ignores extras. JSON Pointer: ~ becomes ~0, / becomes ~1. Decode selected JSON text. XML subset; flat YAML maps. json_decode requires exact fields; projection still requires declared fields recursively. XML returns a tree with name, attributes, text, children; no DTD.
 
 ```text
 (json_decode T str) -> result T str

@@ -1,6 +1,6 @@
 ## basic
 
-N means matching i64 or f64, T/U are placeholders. Operators are prefix. Both boolean operands run. Checked indexing and builder capacity trap.
+N=i64 or f64 of matching type. Boolean operands are eager. Checked indexing and builder capacity trap.
 
 ```text
 (+ N N) -> N
@@ -18,7 +18,7 @@ N means matching i64 or f64, T/U are placeholders. Operators are prefix. Both bo
 (& bool bool) -> bool
 (| bool bool) -> bool
 (cat str str) -> str
-(# array_or_str) -> i64
+(# array_map_or_str) -> i64
 (@ [T] i64) -> T
 (. Row field) -> field_type
 (buf T capacity:i64) -> builder T

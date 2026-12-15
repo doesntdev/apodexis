@@ -15,7 +15,7 @@ APX_DOC("!", "apodexis://stdlib/basic", "(! bool) -> bool", "Negate a bool.", ""
 APX_DOC("&", "apodexis://stdlib/basic", "(& bool bool) -> bool", "Compute deterministic bool conjunction.", "", "")
 APX_DOC("|", "apodexis://stdlib/basic", "(| bool bool) -> bool", "Compute deterministic bool disjunction.", "", "")
 APX_DOC("cat", "apodexis://stdlib/basic", "(cat str str) -> str", "Concatenate two strings.", "", "")
-APX_DOC("#", "apodexis://stdlib/basic", "(# array_or_str) -> i64", "Return array length or UTF-8 string byte length.", "", "")
+APX_DOC("#", "apodexis://stdlib/basic", "(# array_map_or_str) -> i64", "Return array or map size, or UTF-8 string byte length.", "", "")
 APX_DOC("@", "apodexis://stdlib/basic", "(@ [T] i64) -> T", "Read an array element by zero-based i64 index.", "", "")
 APX_DOC(".", "apodexis://stdlib/basic", "(. Row field) -> field_type", "Read a declared struct field.", "", "")
 APX_DOC("buf", "apodexis://stdlib/basic", "(buf T capacity:i64) -> builder T", "Create a local-only bounded builder with an explicit capacity.", "", "builders allocate buffer capacity")

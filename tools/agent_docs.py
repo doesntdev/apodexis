@@ -20,25 +20,41 @@ FAMILIES = {
 }
 GUIDES = {'editing':'saved tools, versions, replace a declaration and preview',
           'modules':'imports, exports and inline bundles', 'effects':'operator policies and host boundaries'}
-NOTES = {
-    'basic':'N means matching i64 or f64, T/U are placeholders. Operators are prefix. Both boolean operands run. Checked indexing and builder capacity trap.',
-    'collections':'T is a concrete type; Row a struct. Scalar sort keys: i64, f64, bool, str. Sort ascending, stable; strings compare UTF-8 bytes. unique keeps first occurrences. Only filter accepts a function name. Field selectors are literal. group_by preserves row order. index_by and map_finish reject duplicate keys. Map keys enumerate sorted; insertion returns a new value.',
-    'text':'str_chars, str_char, str_slice and str_find use Unicode scalar positions; #, pad widths and regex_search use UTF-8 bytes. Case folding and whitespace are ASCII. Regex supports ^ $ . ASCII classes/ranges and ? * +, no alternation or groups. Match covers all input; search returns first byte offset or -1. str_format substitutes {} and escapes {{ }}. Empty delimiters/needles for splitting/replacement trap.',
-    'math':'Spatial functions: finite f64, radians, right handed. Vectors [f64], matrices [[f64]] by row, quaternion xyzw. Invalid shapes, domains or nonfinite results trap. Decimal functions: canonical signed decimal strings, scale 0..9, signed i64 scaled result. Modes: 0 truncate, 1 nearest ties away, 2 nearest ties to even, 3 floor. Round inputs to scale before exact-scale arithmetic. Multiply/divide truncate. Invalid decimals, scale, domain, overflow or empty statistics trap. Statistics: 1..4096 items, population unless sample specified.',
-    'csv':'Rows must be rectangular. Comma delimiter; doubled quotes, quoted multiline cells, LF/CRLF. csv_encode emits LF without trailing newline. Typed rows: pass a flat struct name, not a string. First row must name all fields once, any order. Cells: str, i64, f64, bool (true/false); no trimming. Check err before using output.',
-    'dates':'Proleptic Gregorian YYYY-MM-DD, years 0001..9999. Dates are days since 1970-01-01. Timestamps are Unix seconds, strict YYYY-MM-DDTHH:MM:SSZ or ±HH:MM up to 14:00. Format UTC. No leap seconds, fractions or local timezone. Month addition clamps. ISO durations use whole seconds (days, hours, minutes, seconds).',
-    'binary':'Pack/unpack words: signed i32/i64, unsigned u16/u32, finite IEEE f32/f64. le/be byte order. Float packing accepts arrays. Out-of-range fields trap. Bytes = [i64], each 0..255. Base64 is canonical standard padded, including zero spare bits. Hex is even-length lowercase. Invalid bytes trap in hashing; validate first. sha256_join hashes raw concatenation. NUL is valid UTF-8.',
-    'formats':'json_decode requires exact fields; json_decode_fields ignores extra struct fields recursively, still requires declared ones. Pass the type itself, not a string. JSON Pointer returns encoded JSON text; escape ~ as ~0 and / as ~1. XML returns a tree with name, attributes, text, children; no DTD. YAML supports only flat block maps. Use json_decode on returned JSON text.',
-    'archive':'Bytes are [i64] in 0..255. One gzip member, one named ZIP output, multiple ZIP entries readable. Relative safe file names only. No extraction to disk. 8 MiB and expansion bounds apply.',
-    'stream':'Pass carry, next UTF-8 chunk and final bool. First output item is next carry; remainder are complete records. Final flush emits a trailing fragment. LF/CRLF; CSV preserves quoted newlines. 1 MiB carry, 8 MiB combined, at most 100000 records.',
-    'effects':'Only build --cli enables cli_* streams; otherwise reads return err capability_denied and writes return 77. Other host operations return err capability_denied in authoring MCP and source tests. No ambient access. See apodexis://guide/effects for CLI/serving distinctions.',
+# Decision rules are shared by compact and topic views. Signatures alone omit
+# units, failure cases and the meaning of numeric selectors.
+ROUNDING = 'Modes: 0 truncate, 1 nearest ties away, 2 nearest ties to even, 3 floor.'
+RULES = {
+    'basic': 'N=i64 or f64 of matching type. Boolean operands are eager.',
+    'collections': 'Sort: stable ascending, literal field for sort_by. unique keeps first occurrences. group_by keeps row order. index_by/map_finish reject duplicate keys. filter needs a named predicate.',
+    'text': 'str_char, str_slice, str_find use Unicode scalar positions; # and padding use UTF-8 bytes. regex_search: byte offset or -1. ASCII case/space. Empty split delimiters trap.',
+    'math': 'Decimal strings: scale 0..9. '+ROUNDING+' Exact arithmetic requires representable inputs. Overflow traps. Multiply/divide truncate. Radians, row-major matrices, xyzw quaternions.',
+    'csv': 'Rectangular; quoted newlines, doubled quotes. Decode with flat struct name; exact headers once each, any order.',
+    'dates': 'Gregorian YYYY-MM-DD, days since 1970-01-01. Month shifts clamp to month end. Unix seconds, Z or offset up to ±14:00.',
+    'binary': 'Bytes 0..255. Padded Base64 with zero spare bits. hex_decode needs lowercase. Pack floats as arrays. JSON fragments must be valid or trap.',
+    'formats': 'Pass types unquoted. json_decode_fields ignores extras. JSON Pointer: ~ becomes ~0, / becomes ~1. Decode selected JSON text. XML subset; flat YAML maps.',
+    'archive': 'In memory only; single gzip member, safe relative ZIP names. 8 MiB and expansion limits.',
+    'stream': 'UTF-8 LF/CRLF: item 0 is next carry, then complete records. Flush final=true. CSV keeps quoted newlines.',
+    'effects': 'Streams only in build --cli ([str] to i64); otherwise cli_read returns err, writers 77. Other host calls need operator grants.',
+}
+EXTRA = {
+    'basic': 'Checked indexing and builder capacity trap.',
+    'collections': 'Scalar keys: i64, finite f64, bool, str (UTF-8 byte order). Group and index fields must be strings. Map keys enumerate sorted.',
+    'text': 'Regex supports ^ $ . ASCII classes/ranges and ? * +, no alternation or groups. Match covers all input. str_format substitutes {} and escapes {{ }}. Empty replacement needles trap.',
+    'math': 'Canonical signed decimals; scaled result must fit i64. Invalid scale, domain or empty statistics trap. Statistics: 1..4096 items, population unless sample specified. Spatial: finite f64, right handed. Invalid shapes, domains or nonfinite results trap.',
+    'csv': 'Comma delimiter, LF/CRLF. csv_encode emits LF without trailing newline. Cells: str, i64, f64, bool (true/false); no trimming.',
+    'dates': 'Years 0001..9999. Strict YYYY-MM-DDTHH:MM:SSZ or ±HH:MM. Format UTC. No leap seconds, fractions or local timezone. ISO durations use whole seconds.',
+    'binary': 'Pack/unpack le/be: i32/i64, u16/u32, finite IEEE f32/f64. Out-of-range fields trap. Hex has even length. Hashing invalid bytes traps. sha256_join hashes raw concatenation. NUL is valid UTF-8.',
+    'formats': 'json_decode requires exact fields; projection still requires declared fields recursively. XML returns a tree with name, attributes, text, children; no DTD.',
+    'archive': 'Create one named ZIP entry; read multiple. Never extract to disk.',
+    'stream': '1 MiB carry, 8 MiB combined, at most 100000 records.',
+    'effects': 'Authoring MCP and source tests deny host access. See apodexis://guide/effects for CLI/serving distinctions.',
 }
 # These compiler intrinsics have no monomorphic registry signature.
 SPECIAL = {
     **{n:'N N -> N' for n in '+ - * /'.split()}, '%':'i64 i64 -> i64',
     **{n:'N N -> bool' for n in '< <= > >='.split()}, '=':'T T -> bool', '!=':'T T -> bool',
     '!':'bool -> bool', '&':'bool bool -> bool', '|':'bool bool -> bool', 'cat':'str str -> str',
-    '#':'array_or_str -> i64', '@':'[T] i64 -> T', '.':'Row field -> field_type',
+    '#':'array_map_or_str -> i64', '@':'[T] i64 -> T', '.':'Row field -> field_type',
     'buf':'T capacity:i64 -> builder T', 'push':'builder T, T -> builder T',
     'finish':'builder T -> [T]', 'cap':'builder T -> i64', 'count':'builder T -> i64',
     'i64':'N -> i64', 'f64':'N -> f64', 'ok':'T -> result T U', 'err':'U -> result T U',
@@ -131,7 +147,7 @@ def generate(entries,registry):
         sig=signature(name,summary,(params,output) if params else None)
         detail=summary
         if name=='decimal_round':
-            detail='Scale 0..9. Modes: 0 truncate, 1 nearest ties away, 2 nearest ties to even, 3 floor. Invalid decimal, scale, mode or overflow traps.'
+            detail='Scale 0..9. '+ROUNDING+' Invalid decimal, scale, mode or overflow traps.'
         if name=='sort_by': detail='Stable ascending sort. Use a literal scalar field name, not a variable or expression.'
         if topic=='effects':detail+=' Denied in authoring MCP.'
         rows.append((name,topic,sig,detail,EXAMPLES.get(name,''),ALIAS.get(name,'')))
@@ -145,15 +161,17 @@ def generate(entries,registry):
              '', '## Builtins','', 'Notation: `(name positional_types) -> return_type`; labels like `scale:i64` describe positions, not named arguments. T, U, N and Row are placeholders. Existing functions take precedence over extension names.']
     for topic,title in FAMILIES.items():
         index.append('- `'+topic+'`: '+title)
-        lines=['## '+topic,'',NOTES[topic],'','```text']
+        lines=['## '+topic,'',RULES[topic]+' '+EXTRA[topic],'','```text']
+        compact.extend(['','## '+topic, RULES[topic], '```text'])
         for name,group,sig,detail,example,alias in rows:
             if group!=topic: continue
             hint=detail.partition('; ')[2].rstrip('.') if '; ' in detail else ''
             if name=='sort_by': hint='stable, literal field'
             if name=='decimal_round': hint='explicit mode'
-            lines.append(sig+('  ; '+hint if hint and len(hint)<=66 else ''))
+            compact.append(sig)
+            lines.append(sig+('  ; '+hint if hint and len(hint)<=66 and hint not in ('radians for angular operations; finite result required','finite result required') else ''))
         lines+=['```']
-        compact+=['']+[line.split('  ; ',1)[0] for line in lines if line.startswith('(')]
+        compact.append('```')
         examples=[ex for _,group,_,_,ex,_ in rows if group==topic and ex]
         lines+=['','Types and argument labels describe positions, not named arguments. Call with values as in the core guide.']
         if examples:lines+=['','Examples:','```text',*examples,'```']

@@ -1,6 +1,6 @@
 ## dates
 
-Proleptic Gregorian YYYY-MM-DD, years 0001..9999. Dates are days since 1970-01-01. Timestamps are Unix seconds, strict YYYY-MM-DDTHH:MM:SSZ or ±HH:MM up to 14:00. Format UTC. No leap seconds, fractions or local timezone. Month addition clamps. ISO durations use whole seconds (days, hours, minutes, seconds).
+Gregorian YYYY-MM-DD, days since 1970-01-01. Month shifts clamp to month end. Unix seconds, Z or offset up to ±14:00. Years 0001..9999. Strict YYYY-MM-DDTHH:MM:SSZ or ±HH:MM. Format UTC. No leap seconds, fractions or local timezone. ISO durations use whole seconds.
 
 ```text
 (date_parse str) -> result i64 str  ; Gregorian YYYY-MM-DD to days since 1970-01-01

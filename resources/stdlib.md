@@ -16,7 +16,7 @@ have exactly two operands unless stated otherwise.
 | `!` | `(! value)`: bool -> bool negation. |
 | `&`, `\|` | `(operator a b)`: bool, bool -> bool. Both operands evaluate; no short-circuiting. The actual disjunction builtin is `|`. |
 | `cat` | `(cat a b)`: str, str -> str concatenation. Exactly two strings. |
-| `#` | `(# value)`: array or str -> i64. Arrays count elements; strings count UTF-8 bytes. |
+| `#` | `(# value)`: array, map or str -> i64. Arrays count elements, maps count keys, strings count UTF-8 bytes. |
 | `@` | `values[index]`, canonical `(@ values index)`: [T], i64 -> T, zero-based. Negative or out-of-range index traps. No string indexing. |
 | `.` | `value.field`, canonical `(. value field)`: declared struct -> field type; no dynamic properties or methods. |
 | `buf` | `(buf T capacity)`: type T and i64 capacity -> builder T. Capacity must be nonnegative. |
@@ -374,6 +374,8 @@ Memory, output, depth and fuel exhaustion are terminal even for result-returning
 - `str_hex_decode`: (str_hex_decode hex) -> result str str; accepts either hex case
 
 ### Math
+
+Decimal scale 0..9. Modes: 0 truncate, 1 nearest ties away, 2 nearest ties to even, 3 floor. Arithmetic requires inputs exactly representable at the specified scale.
 
 - `decimal_add`: (decimal_add left right scale) -> fixed-scale exact sum
 - `decimal_sub`: (decimal_sub left right scale) -> fixed-scale exact difference

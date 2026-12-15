@@ -8858,7 +8858,7 @@
     {
       "name": "#",
       "category": "collection",
-      "summary": "Return array length or UTF-8 string byte length."
+      "summary": "Return array or map size, or UTF-8 string byte length."
     },
     {
       "name": "@",

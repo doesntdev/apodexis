@@ -1,6 +1,6 @@
 ## stream
 
-Pass carry, next UTF-8 chunk and final bool. First output item is next carry; remainder are complete records. Final flush emits a trailing fragment. LF/CRLF; CSV preserves quoted newlines. 1 MiB carry, 8 MiB combined, at most 100000 records.
+UTF-8 LF/CRLF: item 0 is next carry, then complete records. Flush final=true. CSV keeps quoted newlines. 1 MiB carry, 8 MiB combined, at most 100000 records.
 
 ```text
 (stream_lines carry:str chunk:str final:bool) -> result [str] str

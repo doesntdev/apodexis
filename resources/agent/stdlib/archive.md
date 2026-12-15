@@ -1,6 +1,6 @@
 ## archive
 
-Bytes are [i64] in 0..255. One gzip member, one named ZIP output, multiple ZIP entries readable. Relative safe file names only. No extraction to disk. 8 MiB and expansion bounds apply.
+In memory only; single gzip member, safe relative ZIP names. 8 MiB and expansion limits. Create one named ZIP entry; read multiple. Never extract to disk.
 
 ```text
 (archive_gzip_encode [i64]) -> result [i64] str  ; one gzip member

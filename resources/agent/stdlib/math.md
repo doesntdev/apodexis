@@ -1,6 +1,6 @@
 ## math
 
-Spatial functions: finite f64, radians, right handed. Vectors [f64], matrices [[f64]] by row, quaternion xyzw. Invalid shapes, domains or nonfinite results trap. Decimal functions: canonical signed decimal strings, scale 0..9, signed i64 scaled result. Modes: 0 truncate, 1 nearest ties away, 2 nearest ties to even, 3 floor. Round inputs to scale before exact-scale arithmetic. Multiply/divide truncate. Invalid decimals, scale, domain, overflow or empty statistics trap. Statistics: 1..4096 items, population unless sample specified.
+Decimal strings: scale 0..9. Modes: 0 truncate, 1 nearest ties away, 2 nearest ties to even, 3 floor. Exact arithmetic requires representable inputs. Overflow traps. Multiply/divide truncate. Radians, row-major matrices, xyzw quaternions. Canonical signed decimals; scaled result must fit i64. Invalid scale, domain or empty statistics trap. Statistics: 1..4096 items, population unless sample specified. Spatial: finite f64, right handed. Invalid shapes, domains or nonfinite results trap.
 
 ```text
 (decimal_add str str scale:i64) -> str
@@ -33,33 +33,33 @@ Spatial functions: finite f64, radians, right handed. Vectors [f64], matrices [[
 (decimal_sum [str] scale:i64) -> str
 (decimal_is_negative str) -> bool
 (decimal_hypot str str scale:i64) -> str
-(sin f64) -> f64  ; radians for angular operations; finite result required
-(cos f64) -> f64  ; radians for angular operations; finite result required
-(tan f64) -> f64  ; radians for angular operations; finite result required
-(asin f64) -> f64  ; radians for angular operations; finite result required
-(acos f64) -> f64  ; radians for angular operations; finite result required
-(atan f64) -> f64  ; radians for angular operations; finite result required
-(sqrt f64) -> f64  ; radians for angular operations; finite result required
-(cbrt f64) -> f64  ; radians for angular operations; finite result required
-(fabs f64) -> f64  ; radians for angular operations; finite result required
-(exp f64) -> f64  ; radians for angular operations; finite result required
-(exp2 f64) -> f64  ; radians for angular operations; finite result required
-(log f64) -> f64  ; radians for angular operations; finite result required
-(log2 f64) -> f64  ; radians for angular operations; finite result required
-(log10 f64) -> f64  ; radians for angular operations; finite result required
-(floor f64) -> f64  ; radians for angular operations; finite result required
-(ceil f64) -> f64  ; radians for angular operations; finite result required
-(round f64) -> f64  ; radians for angular operations; finite result required
-(trunc f64) -> f64  ; radians for angular operations; finite result required
-(sinh f64) -> f64  ; radians for angular operations; finite result required
-(cosh f64) -> f64  ; radians for angular operations; finite result required
-(tanh f64) -> f64  ; radians for angular operations; finite result required
+(sin f64) -> f64
+(cos f64) -> f64
+(tan f64) -> f64
+(asin f64) -> f64
+(acos f64) -> f64
+(atan f64) -> f64
+(sqrt f64) -> f64
+(cbrt f64) -> f64
+(fabs f64) -> f64
+(exp f64) -> f64
+(exp2 f64) -> f64
+(log f64) -> f64
+(log2 f64) -> f64
+(log10 f64) -> f64
+(floor f64) -> f64
+(ceil f64) -> f64
+(round f64) -> f64
+(trunc f64) -> f64
+(sinh f64) -> f64
+(cosh f64) -> f64
+(tanh f64) -> f64
 (atan2 f64 f64) -> f64  ; radians, atan2(y,x)
-(pow f64 f64) -> f64  ; finite result required
-(hypot f64 f64) -> f64  ; finite result required
-(fmod f64 f64) -> f64  ; finite result required
-(fmin f64 f64) -> f64  ; finite result required
-(fmax f64 f64) -> f64  ; finite result required
+(pow f64 f64) -> f64
+(hypot f64 f64) -> f64
+(fmod f64 f64) -> f64
+(fmin f64 f64) -> f64
+(fmax f64 f64) -> f64
 (clamp f64 f64 f64) -> f64  ; inclusive, ordered bounds
 (lerp f64 f64 f64) -> f64  ; linear interpolation
 (is_finite f64) -> bool  ; finite predicate

@@ -26,7 +26,7 @@ Call `(function arg1 arg2)` or `(function)`; functions take positional arguments
 - Use `(some x)` / `(none)` or `(ok x)` / `(err e)` with an expected type. Match both arms with `C`: `some x` and `none`, or `ok x` and `err e`. An error value does not return automatically. Keep return types consistent on every path.
 - All updates produce values. `L b (buf T capacity)` fixes the item type and capacity. `P b x` retains the append; `(count b)` is used length, `(cap b)` capacity, `(finish b)` returns `[T]`. Builders are local only. Old aliases never change. Update records with `(with p x=3)`.
 - `(+ a b)` etc.: `+ - * / %` binary, same numeric type; `%` integers only, integer division truncates toward zero. Compare `= !=` structurally except builders; `< <= > >=` numeric only. `(! b)` negates. `(& a b)` and `(| a b)` evaluate **both** sides: guard an index with `?`, not `&`.
-- `(# xs)` array length or UTF-8 byte length. Index from 0. `(array_get xs i)` returns an option. `(cat a b)` joins two strings. `(str_i64 n)` formats; `(parse_i64 s)` returns `result i64 str`. `(map T)` creates a map; `(map_get m key)` returns an option, `S m (map_put m key value)` writes back. Keys enumerate in UTF-8 byte order.
+- `(# xs)` array/map size or UTF-8 byte length. Index from 0. `(array_get xs i)` returns an option. `(cat a b)` joins two strings. `(str_i64 n)` formats; `(parse_i64 s)` returns `result i64 str`. `(map T)` creates a map; `(map_get m key)` returns an option, `S m (map_put m key value)` writes back. Keys enumerate in UTF-8 byte order.
 - `main` takes zero arguments (JSON null) or one JSON input. Arrays and scalars map directly; maps and structs are objects. Exact struct fields; no missing/extra fields, numeric strings or boolean-to-integer coercion. Direct option/result inputs unsupported; tagged values are accepted in typed map payloads. Outputs: `{"tag":"ok","value":...}`, `{"tag":"err","error":...}`, `{"tag":"some","value":...}`, `{"tag":"none"}`. Don't wrap plain output unless requested.
 
 ## Two complete modules (use separately)
@@ -64,6 +64,9 @@ Verify exact source and run representative inputs. Host calls denied in MCP. Unc
 
 Notation: `(name positional_types) -> return_type`; labels like `scale:i64` describe positions, not named arguments. T, U, N and Row are placeholders. Existing functions take precedence over extension names.
 
+## basic
+N=i64 or f64 of matching type. Boolean operands are eager.
+```text
 (+ N N) -> N
 (- N N) -> N
 (* N N) -> N
@@ -79,7 +82,7 @@ Notation: `(name positional_types) -> return_type`; labels like `scale:i64` desc
 (& bool bool) -> bool
 (| bool bool) -> bool
 (cat str str) -> str
-(# array_or_str) -> i64
+(# array_map_or_str) -> i64
 (@ [T] i64) -> T
 (. Row field) -> field_type
 (buf T capacity:i64) -> builder T
@@ -93,7 +96,11 @@ Notation: `(name positional_types) -> return_type`; labels like `scale:i64` desc
 (err U) -> result T U
 (some T) -> option T
 (none) -> option T
+```
 
+## collections
+Sort: stable ascending, literal field for sort_by. unique keeps first occurrences. group_by keeps row order. index_by/map_finish reject duplicate keys. filter needs a named predicate.
+```text
 (map T) -> map T
 (map_get map T str) -> option T
 (map_put map T str T) -> map T
@@ -119,7 +126,11 @@ Notation: `(name positional_types) -> return_type`; labels like `scale:i64` desc
 (filter [T] predicate:T->bool) -> [T]
 (map_push builder map T str T) -> builder map T
 (map_finish builder map T) -> result map T str
+```
 
+## text
+str_char, str_slice, str_find use Unicode scalar positions; # and padding use UTF-8 bytes. regex_search: byte offset or -1. ASCII case/space. Empty split delimiters trap.
+```text
 (str_chars str) -> i64
 (str_char str i64) -> option str
 (str_slice str start:i64 count:i64) -> str
@@ -152,7 +163,11 @@ Notation: `(name positional_types) -> return_type`; labels like `scale:i64` desc
 (str_is_ascii str) -> bool
 (str_hex_encode str) -> str
 (str_hex_decode str) -> result str str
+```
 
+## math
+Decimal strings: scale 0..9. Modes: 0 truncate, 1 nearest ties away, 2 nearest ties to even, 3 floor. Exact arithmetic requires representable inputs. Overflow traps. Multiply/divide truncate. Radians, row-major matrices, xyzw quaternions.
+```text
 (decimal_add str str scale:i64) -> str
 (decimal_sub str str scale:i64) -> str
 (decimal_mul str str scale:i64) -> str
@@ -234,13 +249,21 @@ Notation: `(name positional_types) -> return_type`; labels like `scale:i64` desc
 (quat_rotate [f64] [f64]) -> [f64]
 (quat_matrix [f64]) -> [[f64]]
 (quat_slerp [f64] [f64] f64) -> [f64]
+```
 
+## csv
+Rectangular; quoted newlines, doubled quotes. Decode with flat struct name; exact headers once each, any order.
+```text
 (table_decode Row [[str]]) -> result [Row] str
 (csv_decode Row str) -> result [Row] str
 (csv_parse str) -> result [[str]] str
 (csv_encode [[str]]) -> result str str
 (csv_select [[str]] headers:[str]) -> result [[str]] str
+```
 
+## dates
+Gregorian YYYY-MM-DD, days since 1970-01-01. Month shifts clamp to month end. Unix seconds, Z or offset up to ±14:00.
+```text
 (date_parse str) -> result i64 str
 (date_format i64) -> result str str
 (date_add_days i64 amount:i64) -> result i64 str
@@ -261,7 +284,11 @@ Notation: `(name positional_types) -> return_type`; labels like `scale:i64` desc
 (date_month_length year:i64 month:i64) -> result i64 str
 (timestamp_parts i64) -> result [i64] str
 (date_from_parts year:i64 month:i64 day:i64) -> result i64 str
+```
 
+## binary
+Bytes 0..255. Padded Base64 with zero spare bits. hex_decode needs lowercase. Pack floats as arrays. JSON fragments must be valid or trap.
+```text
 (bytes_check [i64]) -> result [i64] str
 (bytes_length [i64]) -> result i64 str
 (bytes_concat [i64] [i64]) -> result [i64] str
@@ -311,7 +338,11 @@ Notation: `(name positional_types) -> return_type`; labels like `scale:i64` desc
 (json_elements str) -> [str]
 (json_object map str) -> str
 (json_array [str]) -> str
+```
 
+## formats
+Pass types unquoted. json_decode_fields ignores extras. JSON Pointer: ~ becomes ~0, / becomes ~1. Decode selected JSON text. XML subset; flat YAML maps.
+```text
 (json_decode T str) -> result T str
 (json_encode T) -> str
 (json_decode_fields T str) -> result T str
@@ -335,16 +366,28 @@ Notation: `(name positional_types) -> return_type`; labels like `scale:i64` desc
 (format_input_fits str) -> bool
 (yaml_text_escape str) -> str
 (yaml_decode_compact str) -> result str str
+```
 
+## archive
+In memory only; single gzip member, safe relative ZIP names. 8 MiB and expansion limits.
+```text
 (archive_gzip_encode [i64]) -> result [i64] str
 (archive_gzip_decode [i64]) -> result [i64] str
 (archive_zip_create [i64] str) -> result [i64] str
 (archive_zip_list [i64]) -> result [str] str
 (archive_zip_get [i64] str) -> result [i64] str
+```
 
+## stream
+UTF-8 LF/CRLF: item 0 is next carry, then complete records. Flush final=true. CSV keeps quoted newlines.
+```text
 (stream_lines carry:str chunk:str final:bool) -> result [str] str
 (stream_csv_records carry:str chunk:str final:bool) -> result [str] str
+```
 
+## effects
+Streams only in build --cli ([str] to i64); otherwise cli_read returns err, writers 77. Other host calls need operator grants.
+```text
 (fs_read relative_path:str) -> result str str
 (fs_write relative_path:str contents:str) -> result i64 str
 (env_get name:str) -> result str str
@@ -360,3 +403,4 @@ Notation: `(name positional_types) -> return_type`; labels like `scale:i64` desc
 (cli_write [i64]) -> i64
 (cli_print str) -> i64
 (cli_error str) -> i64
+```

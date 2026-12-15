@@ -86,6 +86,28 @@ class MCP(unittest.TestCase):
                 self.assertEqual(uris[:3],['language','types','stdlib'])
                 self.assertTrue({'core','index','compact'}<=set(uris[3:]))
 
+    def test_compact_decisions(self):
+        def page(uri):
+            return self.client.rpc('resources/read',dict(uri='apodexis://'+uri))['contents'][0]['text']
+        compact=page('spec/compact')
+        # Signatures alone cannot distinguish the four legal modes. Use the
+        # published mapping, then check its meaning against the native runtime.
+        for guide in [compact,page('spec/stdlib'),page('stdlib/math'),
+                      self.client.call('lookup',name='decimal_round')['matches'][0]['detail']]:
+            modes=re.findall(r'(\d) (truncate|nearest ties away|nearest ties to even|floor)',guide)
+            self.assertEqual(dict(modes),{'0':'truncate','1':'nearest ties away',
+                                          '2':'nearest ties to even','3':'floor'})
+        expressions=' '.join(f'(decimal_round "{v}" 2 {mode})' for mode in range(4)
+                             for v in ('1.025','-1.035'))
+        result=self.client.call('run',source=f'M cents\nF main->[str]\n  R [{expressions}]\n',
+                                input=None,limits=dict(fuel=10000,max_input_bytes=100,max_output_bytes=4096))
+        self.assertEqual(result['output'],['1.02','-1.03','1.03','-1.04','1.02','-1.04','1.02','-1.04'])
+        for rule in ['stable ascending','first occurrence','literal field','Unicode scalar',
+                     'byte offset','YYYY-MM-DD','clamp','14:00','~0','~1','flat struct',
+                     'zero spare bits','xyzw','radians','relative','carry','--cli','77']:
+            with self.subTest(rule=rule):self.assertIn(rule.lower(),compact.lower())
+        self.assertEqual(len(re.findall(r'^\([^ )]+(?: |\))',compact,re.M)),len(OPS))
+
     def test_missing_string_prefix_is_advice_only(self):
         for name in ('starts_with','split','ends_with','trim','find','slice','format','get','opaque_fn'):
             with self.subTest(name=name):

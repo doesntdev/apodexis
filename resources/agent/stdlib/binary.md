@@ -1,6 +1,6 @@
 ## binary
 
-Pack/unpack words: signed i32/i64, unsigned u16/u32, finite IEEE f32/f64. le/be byte order. Float packing accepts arrays. Out-of-range fields trap. Bytes = [i64], each 0..255. Base64 is canonical standard padded, including zero spare bits. Hex is even-length lowercase. Invalid bytes trap in hashing; validate first. sha256_join hashes raw concatenation. NUL is valid UTF-8.
+Bytes 0..255. Padded Base64 with zero spare bits. hex_decode needs lowercase. Pack floats as arrays. JSON fragments must be valid or trap. Pack/unpack le/be: i32/i64, u16/u32, finite IEEE f32/f64. Out-of-range fields trap. Hex has even length. Hashing invalid bytes traps. sha256_join hashes raw concatenation. NUL is valid UTF-8.
 
 ```text
 (bytes_check [i64]) -> result [i64] str  ; validate every byte is in 0..255

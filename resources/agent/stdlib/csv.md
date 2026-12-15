@@ -1,6 +1,6 @@
 ## csv
 
-Rows must be rectangular. Comma delimiter; doubled quotes, quoted multiline cells, LF/CRLF. csv_encode emits LF without trailing newline. Typed rows: pass a flat struct name, not a string. First row must name all fields once, any order. Cells: str, i64, f64, bool (true/false); no trimming. Check err before using output.
+Rectangular; quoted newlines, doubled quotes. Decode with flat struct name; exact headers once each, any order. Comma delimiter, LF/CRLF. csv_encode emits LF without trailing newline. Cells: str, i64, f64, bool (true/false); no trimming.
 
 ```text
 (table_decode Row [[str]]) -> result [Row] str

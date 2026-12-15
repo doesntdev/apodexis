@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import re
 import textwrap
-from agent_docs import generate
+from agent_docs import ROUNDING, generate
 
 ROOT = Path(__file__).resolve().parents[1]
 OPS = ROOT / 'runtime/stdlib'
@@ -64,6 +64,8 @@ def main():
     for group, spec in rows:
         if prior != group:
             lines += ['', '### '+group.title(), '']
+            if group == 'math':
+                lines += ['Decimal scale 0..9. '+ROUNDING+' Arithmetic requires inputs exactly representable at the specified scale.', '']
             prior = group
         lines.append('- `'+spec['name']+'`: '+spec['summary'])
     pages, _ = generate(entries, {spec['name']:(group, a, r) for group,spec,a,r in definitions})

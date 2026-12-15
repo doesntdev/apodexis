@@ -1,6 +1,6 @@
 ## text
 
-str_chars, str_char, str_slice and str_find use Unicode scalar positions; #, pad widths and regex_search use UTF-8 bytes. Case folding and whitespace are ASCII. Regex supports ^ $ . ASCII classes/ranges and ? * +, no alternation or groups. Match covers all input; search returns first byte offset or -1. str_format substitutes {} and escapes {{ }}. Empty delimiters/needles for splitting/replacement trap.
+str_char, str_slice, str_find use Unicode scalar positions; # and padding use UTF-8 bytes. regex_search: byte offset or -1. ASCII case/space. Empty split delimiters trap. Regex supports ^ $ . ASCII classes/ranges and ? * +, no alternation or groups. Match covers all input. str_format substitutes {} and escapes {{ }}. Empty replacement needles trap.
 
 ```text
 (str_chars str) -> i64  ; Unicode scalar count
