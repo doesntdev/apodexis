@@ -34,6 +34,12 @@ library names or operation availability.
 - Functions, structs, arrays, typed string-keyed maps, option/result values and
   matching, local builders, assertions, traps and `X` source tests are supported.
   Checked postfix reads and `P` builder writeback normalize to prefix operations.
+- [Compact native forms](spec/control-flow.html#compact-native-programs) include
+  single-line guards and loop bodies, typed expression functions, guarded
+  option/result bindings, array projections, folds and checked updates. The
+  formatter expands them into statements with the same checks and fuel charges.
+  Short call names are aliases, not new runtime operations. Use the native
+  compiler rather than the subset browser interpreter for these forms.
 - Values preserve immutable snapshots. Local updates replace bindings without
   mutating aliases. Integer arithmetic, indexing and builder capacities are
   checked; statements and loop iterations consume deterministic fuel.

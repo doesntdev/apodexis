@@ -3,6 +3,55 @@
 Separate studies have different source revisions and timing boundaries. Do not
 combine their medians or relabel older observations as current-source results.
 
+## Compact native authoring — 2026-12-15 UTC
+
+**The candidate used 8.50% fewer provider output tokens than the preceding
+Apodexis build, but 27.52% more than Python.** The measured accuracy target
+was met. Both reduction targets were missed.
+
+GPT-6.3 Astra (medium, Codex 0.177.4, no fallback) received the same brevity
+instruction for each [matched contract](../benchmarks/token_efficiency/README.md).
+Eight new utilities and two maintenance behaviors, each maintenance behavior
+as both a helper edit and a full rewrite, made 12 tasks. Three rotations of
+three conditions yielded 108 fresh threads, excluding the route preflight.
+All 108 first submissions passed, with no retries, false passes or replay
+drift. Each condition made 462 held-out calls including replays, 1,386 in all.
+
+| Workflow | First / exact | Source | JSON answer | Provider output | Input + output | Median / mean model seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Previous Apodexis | 36 / 36 | 73.47 | 85.14 | 99.03 | 9,643.44 | 3.785 / 3.856 |
+| Compact Apodexis | 36 / 36 | 67.58 | 76.31 | 90.61 | 9,630.03 | 3.491 / 3.705 |
+| Python 3.14 | 36 / 36 | 38.75 | 47.00 | 71.06 | 4,675.47 | 3.361 / 3.700 |
+
+Token columns are per exact success, including all attempts. Source and
+serialized answer use `o200k_base` (tiktoken 0.14.0); provider output is the
+reported usage, including reasoning. Model time excludes validation. The
+Apodexis lanes used each release's compact guide (4,922 and 4,917 proxy
+tokens), native MCP verification and isolated execution. Python used an
+import allowlist, prior knowledge and Bubblewrap. This compares workflows,
+not an isolated compiler effect or a general model-speed claim.
+
+| Whole lane | Source | JSON answer | Input | Cached input (subset) | Output | Reasoning (subset) | MCP calls during trials |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Previous | 2,645 | 3,065 | 343,599 | 9,984 | 3,565 | 120 | 744 |
+| Compact | 2,433 | 2,747 | 343,419 | 15,104 | 3,262 | 143 | 744 |
+| Python | 1,395 | 1,692 | 165,759 | 16,640 | 2,558 | 472 | 0 |
+
+- Generated source fell **8.02%**, short of the 30% target. Serialized
+  answers fell 10.38%. Total provider tokens fell just 0.14% because input
+  dominated these short tasks. Cached tokens are a subset of input, not added again.
+- The target was **20% fewer** provider output tokens than Python. Compact
+  Apodexis used fewer on four tasks, not across the suite. The three
+  conditions tied on accuracy, so there is no comparative repair evidence.
+- Compared with the previous build, output fell on ten tasks. The full cap
+  rewrite went from 258 to 172 output tokens across three repetitions. The
+  ledger rose from 372 to 476; the cap helper edit rose from 139 to 147.
+
+Protocol SHA-256: `c76bf44272d148cc2d2237687480ec3cebbee89d1f2659c96324903503e6f50b`.
+Receipt seal SHA-256: `e382ad5a7384a64b07f997fe2e9976e83b839e1af657e80ec21b1555850573dd`.
+Two offline audits produced identical report bytes; separate receipt accounting
+confirmed trial identities, token totals and outcomes. Raw receipts stay private.
+
 ## Streaming copy memory
 
 Local Linux x86-64, kernel 7.3.8-1-cachyos, GCC 16.2.1, 2026-12-15 UTC.

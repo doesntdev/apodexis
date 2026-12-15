@@ -54,7 +54,7 @@ than with established languages without a suitable comparison.
 | --- | --- |
 | Native compilation | Source → C frontend → QBE IL → assembly → native ELF. No interpreter or JIT fallback. |
 | Language | Functions, structs, arrays, typed string-keyed maps, conditionals, loops, option/result values and matching, local builders, assertions and traps. |
-| Authoring | Checked `row.field` and `rows[index]` reads, inferred unambiguous locals, and `P` builder writeback. Arithmetic and ordinary calls remain prefix expressions. |
+| Authoring | Checked `row.field` and `rows[index]` reads, inferred unambiguous locals, `P` builder writeback, inline guards and loops, expression functions, guarded bindings, field shorthand, comprehensions and folds. Arithmetic and ordinary calls remain prefix expressions. |
 | Pure libraries | Stable sorting, indexing, grouping, named filters, typed CSV/JSON, date and decimal operations, regex, bytes, SHA-256, archives, XML/YAML profiles and incremental framing. |
 | Modules | Explicit imports/exports, sibling-file CLI resolution and inline MCP bundles. |
 | Testing | `X` source tests; combined format/check/test verification; native conformance, regression and sandbox tests. |
@@ -173,7 +173,21 @@ X signed_values
   A (= (main [1 -2 0]) [2 -4 0])
 ```
 
-Verify it and run the supplied JSON input:
+The same transformation has a compact spelling in the native compiler:
+
+```apodexis
+M double_values
+F main values:[i64]->[i64] = [E value values : (* value 2)]
+```
+
+The compiler sizes a checked builder from the array and visits elements in order.
+The formatter shows the expanded form with generated local names. Use the
+[compact form reference](resources/language.md#compact-forms-optional-same-checked-prefix-canonical-expansion)
+for filters, folds and early returns. The optional [token profiler](tools/token_profile.py)
+counts source and JSON separately (Python with `tiktoken==0.14.0`):
+`python3 tools/token_profile.py examples/compact_pipeline.apx`. It does not invoke a model.
+
+Verify the original example and run the supplied JSON input:
 
 ```sh
 bin/apodexis capabilities
@@ -231,6 +245,7 @@ See the [types and JSON ABI reference](resources/types.md) for exact rules.
 | [Double values](examples/double_values.apx) | Typed JSON array input, iteration, checked arithmetic and builder writeback. |
 | [Row diff](examples/rowdiff.apx) | Structured input/output, deterministic added/removed/changed IDs, and duplicate handling. |
 | [Compact authoring](examples/compact_authoring.apx) | Postfix reads, local inference and immutable builder snapshots. |
+| [Compact pipeline](examples/compact_pipeline.apx) | Guarded JSON decoding, a filtered projection, shorthand record fields, a checked fold and inline updates. |
 | [Configuration validator](examples/config_validator.apx) and [usage/maintenance](docs/config-validator.md) | Typed JSON document decoding, strict nested configuration checks, accumulated domain errors and native-MCP maintenance. |
 | [File report](examples/file_report/main.apx) and [report module](examples/file_report/report.apx) | Imports/exports, maps, strict parsing and explicitly granted file operations. |
 | [Application encryption](examples/pqc/main.apx) and [typed module](examples/pqc/pqc.apx) | CMS ML-KEM-768 seal/open with separate operator public/private-key grants; [setup and limits](docs/post-quantum.md). |
