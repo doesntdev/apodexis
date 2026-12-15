@@ -392,6 +392,10 @@ endif
 test-repo-brief: all
 	python3 -B tests/test_repo_brief.py
 
+.PHONY: test-request-profile
+test-request-profile: all
+	python3 -B benchmarks/request_profile/check.py
+
 .PHONY: test-tcp-server
 test-tcp-server: all
 	python3 -B tests/test_tcp_server.py -v
