@@ -297,11 +297,10 @@ test-sanitize: all test-library-sanitize
 	$(CC) $(CFLAGS) -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -DAPX_LIBRARY_ONLY -Icompiler tests/test_pure_libraries.c $(FRONTEND) runtime/apx_runtime.c -o $(BUILD)/test-pure-libraries-sanitized -lm
 	ASAN_OPTIONS=detect_leaks=1:abort_on_error=1 UBSAN_OPTIONS=halt_on_error=1 $(BUILD)/test-pure-libraries-sanitized
 
-test: animator test-stdlib test-library test-serving test-http-credentials test-http all test-support test-memory $(BUILD)/test-compiled-artifacts $(BUILD)/test-native-json $(BUILD)/test-native-calls $(BUILD)/test-native-shapes $(BUILD)/test-native-collections $(BUILD)/test-native-scalars $(BUILD)/test-conformance $(BUILD)/test-mcp $(BUILD)/test-regressions $(BUILD)/test-sandbox $(BUILD)/test-unicode $(BUILD)/test-frontend $(BUILD)/test-diagnostics $(BUILD)/test-diagnostic-transport $(BUILD)/test-authoring-syntax $(BUILD)/test-authoring-native $(BUILD)/test-reference-programs $(BUILD)/test-authoring-mcp $(BUILD)/test-pure-libraries $(BUILD)/test-modules $(BUILD)/test-host $(BUILD)/test-application-foundation
+test: test-stdlib test-library test-serving test-http-credentials test-http all test-support test-memory $(BUILD)/test-compiled-artifacts $(BUILD)/test-native-json $(BUILD)/test-native-calls $(BUILD)/test-native-shapes $(BUILD)/test-native-collections $(BUILD)/test-native-scalars $(BUILD)/test-conformance $(BUILD)/test-mcp $(BUILD)/test-regressions $(BUILD)/test-sandbox $(BUILD)/test-unicode $(BUILD)/test-frontend $(BUILD)/test-diagnostics $(BUILD)/test-diagnostic-transport $(BUILD)/test-authoring-syntax $(BUILD)/test-authoring-native $(BUILD)/test-reference-programs $(BUILD)/test-authoring-mcp $(BUILD)/test-pure-libraries $(BUILD)/test-modules $(BUILD)/test-host $(BUILD)/test-application-foundation
 	$(BUILD)/test-native-json
 	$(BUILD)/test-native-calls
 	$(BUILD)/test-native-shapes
-	bin/apodexis test apps/animator/animator.apx --json
 	bin/apodexis test examples/filecopy.apx --json
 	$(BUILD)/test-pure-libraries
 	$(BUILD)/test-modules
@@ -389,20 +388,12 @@ endif
 test-repo-brief: all
 	python3 -B tests/test_repo_brief.py
 
-.PHONY: animator test-kinetics
-animator: bin/animator
-bin/animator: bin/apodexis $(BUILD)/apx_runtime.o $(BUILD)/apx_start.o $(QBE) apps/animator/animator.apx
-	@set -eu; scratch=$$(mktemp -d $(BUILD)/kinetics.XXXXXX); \
-	trap 'rm -f "$$scratch/animator"; rmdir "$$scratch"' EXIT; \
-	bin/apodexis build apps/animator/animator.apx --cli -o "$$scratch/animator"; \
-	mv "$$scratch/animator" bin/animator
-
-test-kinetics: all animator
+.PHONY: test-native-cli
+test-native-cli: all
 	bin/apodexis test examples/filecopy.apx --json
 	bin/apodexis test examples/stdlib/spatial.apx --json
 	bin/apodexis test examples/stdlib/wire.apx --json
-	bin/apodexis test apps/animator/animator.apx --json
-	python3 -B tests/test_kinetics.py
+	python3 -B tests/test_native_cli.py
 
 smoke: test
 
@@ -413,11 +404,10 @@ ifeq ($(DIST_PROFILE),sqlite)
 DIST_NAME := apodexis-linux-amd64-sqlite
 dist: sqlite
 endif
-dist: all animator
+dist: all
 	rm -rf $(BUILD)/dist/$(DIST_NAME)
 	mkdir -p $(BUILD)/dist/$(DIST_NAME)/bin $(BUILD)/dist/$(DIST_NAME)/.build/tools $(BUILD)/dist/$(DIST_NAME)/third_party/qbe
-	cp bin/apodexis bin/apx-mcp bin/animator $(BUILD)/dist/$(DIST_NAME)/bin/
-	cp -R apps $(BUILD)/dist/$(DIST_NAME)/
+	cp bin/apodexis bin/apx-mcp $(BUILD)/dist/$(DIST_NAME)/bin/
 ifeq ($(DIST_PROFILE),sqlite)
 	cp bin/apodexis-sqlite $(BUILD)/dist/$(DIST_NAME)/bin/
 endif
@@ -505,5 +495,5 @@ dist-pqc: pqc http-tls third_party/OPENSSL-LICENSE third_party/openssl-pqc-prove
 
 clean:
 	rm -rf $(BUILD)
-	rm -f bin/apodexis bin/apx-mcp bin/apodexis-sqlite bin/animator
+	rm -f bin/apodexis bin/apx-mcp bin/apodexis-sqlite
 	$(MAKE) -C $(QBE_SOURCE) clean

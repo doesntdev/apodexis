@@ -80,7 +80,10 @@ operator-granted effects, not new authoring MCP permissions.
 
 ## Native applications
 
-`make animator` builds [Kinetics](apps/animator/README.md) directly from Apodexis source. `bin/animator --help` lists the motion controls. Use `bin/apodexis build examples/filecopy.apx --cli -o ./copy` for a minimal binary filter. See [native CLI, geometry and binary APIs](docs/stdlib/native-applications.md) and `make test-kinetics`.
+Use `bin/apodexis build examples/filecopy.apx --cli -o ./copy` to build a
+standalone binary filter. Run `./copy --help` or pipe bytes through it. See
+[native CLI, geometry and binary APIs](docs/stdlib/native-applications.md).
+`make test-native-cli` checks command-line behavior and numeric codecs.
 
 ## Initial setup
 

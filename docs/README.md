@@ -9,7 +9,7 @@ For authoring, read the [language specification entry point](specification.md).
 | --- | --- |
 | [Specification](specification.md) | Reading order and implemented language/tooling boundaries. |
 | [Native backend](qbe-native-backend.md) | C/QBE architecture, compiler C API, build requirements and execution limits. |
-| [Native applications](stdlib/native-applications.md) | Build a CLI with arguments, binary streams and exit codes. See [Kinetics](../apps/animator/README.md) for a complete program. |
+| [Native applications](stdlib/native-applications.md) | Build a CLI with arguments, binary streams and exit codes. See the [file copy example](../examples/filecopy.apx). |
 | [Standard library](stdlib/README.md) | Typed records, files, CSV, dates, decimals, bytes, archives, and [stream lifetimes](stdlib/stream.md#iteration-lifetimes). |
 | [MCP client setup](mcp-client-setup.md) | Local stdio configuration, discovery, timeouts and troubleshooting. |
 | [Compiled tools](compiled-artifacts.md) | Session-scoped compile/invoke/release, sealed storage, strict responses and operator limits. |

@@ -108,7 +108,7 @@ process exit zero. ABI errors, traps and resource failures are separate failures
 
 ## Standalone CLI
 
-`bin/animator --help` runs the bundled native motion author. Its source is in `apps/animator/`. Compile your own with `bin/apodexis build examples/filecopy.apx --cli -o ./copy`. The explicit CLI profile takes `[str]` and returns `i64` with operator-selected input and output. See `docs/stdlib/native-applications.md`. Both profiles use system glibc including libm.
+Compile a standalone binary filter with `bin/apodexis build examples/filecopy.apx --cli -o ./copy`. The explicit CLI profile takes `[str]` and returns `i64` with operator-selected input and output. See `docs/stdlib/native-applications.md`. Both profiles use system glibc including libm.
 
 ## JSON entrypoints and limits
 

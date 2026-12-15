@@ -10,10 +10,11 @@ Public source-release changes are recorded here.
 - Builtin search distinguishes standard streams from files and ranks actions with their operands. Related operations and topic URIs appear in existing details and family pages. No MCP schema change.
 - Eligible streaming loops now reclaim temporary storage across iterations, including through helpers. CLI byte writes validate before emitting bounded blocks. Unbounded retained state still requires memory. See [scope and measurements](docs/benchmarks.md#streaming-copy-memory).
 
-### Native applications and Kinetics
+### Native applications
 
 - Opt-in `build --cli` with UTF-8 arguments, application exit codes, raw streams and create-only named output. Existing JSON/MCP entrypoints stay separate.
-- Finite floating-point and spatial math using system libm, endian-aware codecs and JSON fragment editing. `make animator` builds the Iria GLB motion author written entirely in Apodexis.
+- Finite floating-point and spatial math using system libm, endian-aware codecs and JSON fragment editing.
+- Kinetics moved to its own project. Run `make animator` and `make kinetics-profile` from the Kinetics checkout. The compiler build, tests and distributions no longer include the application. Use `make test-native-cli` for the generic CLI, spatial math and wire-format checks.
 
 
 ### Agent documentation

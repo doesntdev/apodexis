@@ -47,7 +47,7 @@ markers. There is no dynamic JSON or new ABI/backend path.
 The [repo brief example](repo-brief.md) runs fetch/validation/pagination/reporting
 inside compiled Apodexis using the existing HTTP module and fixed broker grants.
 Its Python3 CLI and served fixtures/oracle are optional; default native
-`all/check/test` use C and glibc (libc and libm), including the native animator build.
+`all/check/test` use C and glibc (libc and libm).
 
 ## Implementation layout
 

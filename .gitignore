@@ -3,7 +3,6 @@
 /bin/apodexis
 /bin/apodexis-sqlite
 /bin/apx-mcp
-/bin/animator
 /third_party/qbe/*.o
 /third_party/qbe/*/*.o
 /third_party/qbe/qbe
