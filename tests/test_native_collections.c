@@ -64,7 +64,7 @@ static void linked(int literal){
 #ifdef APX_ARENA_ASAN
         "-O1","-g","-fno-omit-frame-pointer","-fsanitize=address,undefined",
 #endif
-        "tests/test_native_collections.c",obj,"-o",exe,NULL};require(!run(cc),"link actual compiled-entry observer");char *args[]={exe,NULL};require(!run(args),"real compiled-entry packing/allocation");
+        "tests/test_native_collections.c",obj,"-lm","-o",exe,NULL};require(!run(cc),"link actual compiled-entry observer");char *args[]={exe,NULL};require(!run(args),"real compiled-entry packing/allocation");
     unlink(ssa);unlink(assembly);unlink(obj);unlink(exe);
 }
 static void encoded_is(ApxValue *v,const char *expected){

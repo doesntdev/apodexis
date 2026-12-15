@@ -82,7 +82,7 @@ static void representation(const char *dir,int inspect_ir){
 #ifdef APX_ARENA_ASAN
         "-O1","-g","-fno-omit-frame-pointer","-fsanitize=address,undefined",
 #endif
-        "tests/test_native_scalars.c",object,"-o",exe,NULL};
+        "tests/test_native_scalars.c",object,"-lm","-o",exe,NULL};
     require(!execute(link,NULL),"link allocation observer to actual generated entry");
     char *run[]={exe,NULL};require(!execute(run,NULL),"constant real linked-entry allocation");
     free(il);free(canonical);free(diagnostic);

@@ -79,7 +79,7 @@ def exercise(app, old_binary, directory):
                 assert '`' + op['name'] + '`' in guide, op
         programs = sorted((app/'examples/stdlib').glob('*.apx'))
         required = {'collections', 'rowdiff_indexed', 'table', 'read_chunks', 'typed_csv', 'csv',
-                    'dates', 'text', 'math', 'binary', 'formats', 'sqlite', 'archive', 'stream', 'stream_count'}
+                    'dates', 'text', 'math', 'spatial', 'wire', 'binary', 'formats', 'sqlite', 'archive', 'stream', 'stream_count'}
         assert required <= {p.stem for p in programs}
         total = 0
         for p in programs:
@@ -124,6 +124,8 @@ def exercise(app, old_binary, directory):
         assert checked('dates', '1970-01-01T00:30:00+01:00') == '1969-12-31T23:30:00Z'
         assert client.run('text', 1, None) == 'hello world: alpha, beta'
         assert client.run('math', 1, ['-1.50', '3.01']) == '1.51'
+        assert client.run('spatial', 1, 0.0) == [1.0, 0.0, 0.0]
+        assert client.run('wire', 1, [1.0]) == [0, 0, 128, 63]
         assert checked('binary', [97, 0, 98]) == 'YQBi'
         assert json.loads(checked('formats', '<r><a>1</a></r>'))['children'][0]['text'] == '1'
         assert checked('archive', list(gzip.compress(b'abc', mtime=0))) == [97, 98, 99]

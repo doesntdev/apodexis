@@ -78,6 +78,10 @@ keys without scanning every pair of rows. These operations work in saved tools
 without host permissions. Database queries and chunk reads are separate
 operator-granted effects, not new authoring MCP permissions.
 
+## Native applications
+
+`make animator` builds [Kinetics](apps/animator/README.md) directly from Apodexis source. `bin/animator --help` lists the motion controls. Use `bin/apodexis build examples/filecopy.apx --cli -o ./copy` for a minimal binary filter. See [native CLI, geometry and binary APIs](docs/stdlib/native-applications.md) and `make test-kinetics`.
+
 ## Initial setup
 
 ### Requirements
@@ -110,7 +114,7 @@ verified HTTPS is an explicit optional OpenSSL build (`make http-tls`). Neither
 uses curl or libcurl. V3 policies default to required hybrid-PQ HTTPS.
 Application encryption separately uses an optional static OpenSSL 4.1+ helper
 (`make pqc PQC_OPENSSL_PREFIX=/absolute/path/to/verified-sdk`). Default builds and
-pure workers remain libc-only. See the [HTTP client guide](docs/http-client.md)
+pure workers use glibc (libc and libm). See the [HTTP client guide](docs/http-client.md)
 and [post-quantum guide](docs/post-quantum.md) for keys, profiles and trust limits.
 
 ### Build from a source checkout
@@ -251,6 +255,7 @@ path while keeping its distribution intact.
 | `pseudocode SOURCE` | Print a deterministic, non-authoritative readable projection. |
 | `bundle SOURCE` | Assemble explicit sibling modules into a single source; `--json` returns a structured bundle. |
 | `emit-qbe SOURCE -o NEW.ssa` | Write checked QBE IL to a new artifact path. |
+| `build SOURCE --cli -o NEW_EXECUTABLE` | Build an argv/stream application with application exit status. |
 | `build SOURCE -o NEW_EXECUTABLE` | Build a native ELF executable at a new path. |
 | `capabilities` | Report the current native backend, target and tooling surface. |
 | `pqc-keygen ABSOLUTE_NEW_DIRECTORY --json` | Operator-only ML-KEM-768 key generation with the optional crypto helper; no language/MCP key generation. |

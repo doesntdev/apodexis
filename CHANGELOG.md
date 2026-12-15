@@ -4,6 +4,12 @@ Public source-release changes are recorded here.
 
 ## Unreleased
 
+### Native applications and Kinetics
+
+- Opt-in `build --cli` with UTF-8 arguments, application exit codes, raw streams and create-only named output. Existing JSON/MCP entrypoints stay separate.
+- Finite floating-point and spatial math using system libm, endian-aware codecs and JSON fragment editing. `make animator` builds the Iria GLB motion author written entirely in Apodexis.
+
+
 ### Agent documentation
 
 - Added a single-page reference for all 202 builtins, a short core, topic index,

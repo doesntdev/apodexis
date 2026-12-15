@@ -64,11 +64,6 @@ Verify exact source and run representative inputs. Host calls denied in MCP. Unc
 
 Notation: `(name positional_types) -> return_type`; labels like `scale:i64` describe positions, not named arguments. T, U, N and Row are placeholders. Existing functions take precedence over extension names.
 
-## basic
-
-N means matching i64 or f64, T/U are placeholders. Operators are prefix. Both boolean operands run. Checked indexing and builder capacity trap.
-
-```text
 (+ N N) -> N
 (- N N) -> N
 (* N N) -> N
@@ -98,13 +93,7 @@ N means matching i64 or f64, T/U are placeholders. Operators are prefix. Both bo
 (err U) -> result T U
 (some T) -> option T
 (none) -> option T
-```
 
-## collections
-
-T is a concrete type; Row a struct. Scalar sort keys: i64, f64, bool, str. Sort ascending, stable; strings compare UTF-8 bytes. unique keeps first occurrences. Only filter accepts a function name. Field selectors are literal. group_by preserves row order. index_by and map_finish reject duplicate keys. Map keys enumerate sorted; insertion returns a new value.
-
-```text
 (map T) -> map T
 (map_get map T str) -> option T
 (map_put map T str T) -> map T
@@ -130,13 +119,7 @@ T is a concrete type; Row a struct. Scalar sort keys: i64, f64, bool, str. Sort 
 (filter [T] predicate:T->bool) -> [T]
 (map_push builder map T str T) -> builder map T
 (map_finish builder map T) -> result map T str
-```
 
-## text
-
-str_chars, str_char, str_slice and str_find use Unicode scalar positions; #, pad widths and regex_search use UTF-8 bytes. Case folding and whitespace are ASCII. Regex supports ^ $ . ASCII classes/ranges and ? * +, no alternation or groups. Match covers all input; search returns first byte offset or -1. str_format substitutes {} and escapes {{ }}. Empty delimiters/needles for splitting/replacement trap.
-
-```text
 (str_chars str) -> i64
 (str_char str i64) -> option str
 (str_slice str start:i64 count:i64) -> str
@@ -169,13 +152,7 @@ str_chars, str_char, str_slice and str_find use Unicode scalar positions; #, pad
 (str_is_ascii str) -> bool
 (str_hex_encode str) -> str
 (str_hex_decode str) -> result str str
-```
 
-## math
-
-Canonical signed decimal strings, scale 0..9, signed i64 scaled result. Modes: 0 truncate, 1 nearest ties away, 2 nearest ties to even, 3 floor. Round inputs to scale before exact-scale arithmetic. Multiply/divide truncate. Invalid decimals, scale, domain, overflow or empty statistics trap. Statistics: 1..4096 items, population unless sample specified.
-
-```text
 (decimal_add str str scale:i64) -> str
 (decimal_sub str str scale:i64) -> str
 (decimal_mul str str scale:i64) -> str
@@ -206,25 +183,64 @@ Canonical signed decimal strings, scale 0..9, signed i64 scaled result. Modes: 0
 (decimal_sum [str] scale:i64) -> str
 (decimal_is_negative str) -> bool
 (decimal_hypot str str scale:i64) -> str
-```
+(sin f64) -> f64
+(cos f64) -> f64
+(tan f64) -> f64
+(asin f64) -> f64
+(acos f64) -> f64
+(atan f64) -> f64
+(sqrt f64) -> f64
+(cbrt f64) -> f64
+(fabs f64) -> f64
+(exp f64) -> f64
+(exp2 f64) -> f64
+(log f64) -> f64
+(log2 f64) -> f64
+(log10 f64) -> f64
+(floor f64) -> f64
+(ceil f64) -> f64
+(round f64) -> f64
+(trunc f64) -> f64
+(sinh f64) -> f64
+(cosh f64) -> f64
+(tanh f64) -> f64
+(atan2 f64 f64) -> f64
+(pow f64 f64) -> f64
+(hypot f64 f64) -> f64
+(fmod f64 f64) -> f64
+(fmin f64 f64) -> f64
+(fmax f64 f64) -> f64
+(clamp f64 f64 f64) -> f64
+(lerp f64 f64 f64) -> f64
+(is_finite f64) -> bool
+(vec_add [f64] [f64]) -> [f64]
+(vec_sub [f64] [f64]) -> [f64]
+(vec_dot [f64] [f64]) -> f64
+(vec_distance [f64] [f64]) -> f64
+(vec_len [f64]) -> f64
+(vec_unit [f64]) -> [f64]
+(vec_scale [f64] f64) -> [f64]
+(vec_cross [f64] [f64]) -> [f64]
+(mat_identity i64) -> [[f64]]
+(mat_transpose [[f64]]) -> [[f64]]
+(mat_mul [[f64]] [[f64]]) -> [[f64]]
+(mat_vec [[f64]] [f64]) -> [f64]
+(mat_inverse [[f64]]) -> [[f64]]
+(quat_axis [f64] f64) -> [f64]
+(quat_euler [f64]) -> [f64]
+(quat_from_to [f64] [f64]) -> [f64]
+(quat_mul [f64] [f64]) -> [f64]
+(quat_inv [f64]) -> [f64]
+(quat_rotate [f64] [f64]) -> [f64]
+(quat_matrix [f64]) -> [[f64]]
+(quat_slerp [f64] [f64] f64) -> [f64]
 
-## csv
-
-Rows must be rectangular. Comma delimiter; doubled quotes, quoted multiline cells, LF/CRLF. csv_encode emits LF without trailing newline. Typed rows: pass a flat struct name, not a string. First row must name all fields once, any order. Cells: str, i64, f64, bool (true/false); no trimming. Check err before using output.
-
-```text
 (table_decode Row [[str]]) -> result [Row] str
 (csv_decode Row str) -> result [Row] str
 (csv_parse str) -> result [[str]] str
 (csv_encode [[str]]) -> result str str
 (csv_select [[str]] headers:[str]) -> result [[str]] str
-```
 
-## dates
-
-Proleptic Gregorian YYYY-MM-DD, years 0001..9999. Dates are days since 1970-01-01. Timestamps are Unix seconds, strict YYYY-MM-DDTHH:MM:SSZ or ±HH:MM up to 14:00. Format UTC. No leap seconds, fractions or local timezone. Month addition clamps. ISO durations use whole seconds (days, hours, minutes, seconds).
-
-```text
 (date_parse str) -> result i64 str
 (date_format i64) -> result str str
 (date_add_days i64 amount:i64) -> result i64 str
@@ -245,13 +261,7 @@ Proleptic Gregorian YYYY-MM-DD, years 0001..9999. Dates are days since 1970-01-0
 (date_month_length year:i64 month:i64) -> result i64 str
 (timestamp_parts i64) -> result [i64] str
 (date_from_parts year:i64 month:i64 day:i64) -> result i64 str
-```
 
-## binary
-
-Bytes = [i64], each 0..255. Base64 is canonical standard padded, including zero spare bits. Hex is even-length lowercase. Invalid bytes trap in hashing; validate first. sha256_join hashes raw concatenation. NUL is valid UTF-8.
-
-```text
 (bytes_check [i64]) -> result [i64] str
 (bytes_length [i64]) -> result i64 str
 (bytes_concat [i64] [i64]) -> result [i64] str
@@ -272,13 +282,36 @@ Bytes = [i64], each 0..255. Base64 is canonical standard padded, including zero 
 (bytes_repeat [i64] count:i64) -> result [i64] str
 (bytes_xor [i64] [i64]) -> result [i64] str
 (bytes_pad [i64] target:i64 pad_byte:i64) -> result [i64] str
-```
+(pack_u16_le i64) -> [i64]
+(unpack_u16_le [i64] offset:i64) -> i64
+(pack_u32_le i64) -> [i64]
+(unpack_u32_le [i64] offset:i64) -> i64
+(pack_i32_le i64) -> [i64]
+(unpack_i32_le [i64] offset:i64) -> i64
+(pack_i64_le i64) -> [i64]
+(unpack_i64_le [i64] offset:i64) -> i64
+(pack_f32_le [f64]) -> [i64]
+(unpack_f32_le [i64] offset:i64) -> f64
+(pack_f64_le [f64]) -> [i64]
+(unpack_f64_le [i64] offset:i64) -> f64
+(pack_u16_be i64) -> [i64]
+(unpack_u16_be [i64] offset:i64) -> i64
+(pack_u32_be i64) -> [i64]
+(unpack_u32_be [i64] offset:i64) -> i64
+(pack_i32_be i64) -> [i64]
+(unpack_i32_be [i64] offset:i64) -> i64
+(pack_i64_be i64) -> [i64]
+(unpack_i64_be [i64] offset:i64) -> i64
+(pack_f32_be [f64]) -> [i64]
+(unpack_f32_be [i64] offset:i64) -> f64
+(pack_f64_be [f64]) -> [i64]
+(unpack_f64_be [i64] offset:i64) -> f64
+(bytes_join [[i64]]) -> [i64]
+(json_members str) -> map str
+(json_elements str) -> [str]
+(json_object map str) -> str
+(json_array [str]) -> str
 
-## formats
-
-json_decode requires exact fields; json_decode_fields ignores extra struct fields recursively, still requires declared ones. Pass the type itself, not a string. JSON Pointer returns encoded JSON text; escape ~ as ~0 and / as ~1. XML returns a tree with name, attributes, text, children; no DTD. YAML supports only flat block maps. Use json_decode on returned JSON text.
-
-```text
 (json_decode T str) -> result T str
 (json_encode T) -> str
 (json_decode_fields T str) -> result T str
@@ -302,34 +335,16 @@ json_decode requires exact fields; json_decode_fields ignores extra struct field
 (format_input_fits str) -> bool
 (yaml_text_escape str) -> str
 (yaml_decode_compact str) -> result str str
-```
 
-## archive
-
-Bytes are [i64] in 0..255. One gzip member, one named ZIP output, multiple ZIP entries readable. Relative safe file names only. No extraction to disk. 8 MiB and expansion bounds apply.
-
-```text
 (archive_gzip_encode [i64]) -> result [i64] str
 (archive_gzip_decode [i64]) -> result [i64] str
 (archive_zip_create [i64] str) -> result [i64] str
 (archive_zip_list [i64]) -> result [str] str
 (archive_zip_get [i64] str) -> result [i64] str
-```
 
-## stream
-
-Pass carry, next UTF-8 chunk and final bool. First output item is next carry; remainder are complete records. Final flush emits a trailing fragment. LF/CRLF; CSV preserves quoted newlines. 1 MiB carry, 8 MiB combined, at most 100000 records.
-
-```text
 (stream_lines carry:str chunk:str final:bool) -> result [str] str
 (stream_csv_records carry:str chunk:str final:bool) -> result [str] str
-```
 
-## effects
-
-Host operations return err capability_denied in authoring MCP and source tests. No ambient access. See apodexis://guide/effects for CLI/serving distinctions.
-
-```text
 (fs_read relative_path:str) -> result str str
 (fs_write relative_path:str contents:str) -> result i64 str
 (env_get name:str) -> result str str
@@ -341,4 +356,7 @@ Host operations return err capability_denied in authoring MCP and source tests. 
 (pqc_open strict_request_json:str) -> result str str
 (sqlite_query str) -> result str str
 (fs_read_chunk str) -> result str str
-```
+(cli_read count:i64) -> result [i64] str
+(cli_write [i64]) -> i64
+(cli_print str) -> i64
+(cli_error str) -> i64

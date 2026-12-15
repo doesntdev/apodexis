@@ -170,7 +170,7 @@ static void linked(size_t index){
 #ifdef APX_ARENA_ASAN
         "-O1","-g","-fno-omit-frame-pointer","-fsanitize=address,undefined",
 #endif
-        "tests/test_native_shapes.c",obj,"-o",exe,NULL};require(!run(cc),"link real entry observer");char *args[]={exe,NULL};require(!run(args),"linked allocation/reset proof");
+        "tests/test_native_shapes.c",obj,"-lm","-o",exe,NULL};require(!run(cc),"link real entry observer");char *args[]={exe,NULL};require(!run(args),"linked allocation/reset proof");
 }
 static const ApxSchema si={.kind=APX_SCHEMA_I64};
 static const ApxSchema sa={.kind=APX_SCHEMA_ARRAY,.item=&si};

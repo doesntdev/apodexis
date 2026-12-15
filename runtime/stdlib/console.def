@@ -1,0 +1,4 @@
+APX_OP(1020, cli_read, "I", "RAI", "(cli_read count) -> result [i64] str; CLI input, EOF is empty")
+APX_OP(1021, cli_write, "AI", "I", "(cli_write bytes) -> i64; CLI output, returns 0 on success")
+APX_OP(1022, cli_print, "S", "I", "(cli_print text) -> i64; CLI text stdout, returns 0 on success")
+APX_OP(1023, cli_error, "S", "I", "(cli_error text) -> i64; CLI text stderr, returns 0 on success")

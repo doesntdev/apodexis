@@ -4,12 +4,15 @@
 #include "dates.inc"
 #include "text.inc"
 #include "math.inc"
-/* Standalone native images link only the runtime and libc. Keep the same
+#include "spatial.inc"
+/* Standalone native images link the runtime and glibc (libc + libm). Keep the same
  * SHA implementation as the compiler under a distinct linker symbol. */
 #define apx_sha256 binary_sha256
 #include "../../compiler/apx_hash.c"
 #undef apx_sha256
 #include "binary.inc"
+#include "console.inc"
+#include "wire.inc"
 #include "formats.inc"
 #include "archive.inc"
 #include "stream.inc"
@@ -38,6 +41,8 @@ static ApxValue *std_dispatch(int op, ApxValue *a, ApxValue *b, ApxValue *c) {
         return std_archive(op, a, b, c);
     if (op >= 230 && op < 250)
         return std_stream(op, a, b, c);
+    if (op >= APX_OP_sin && op <= APX_OP_quat_slerp) return std_spatial(op,a,b,c);
+    if (op >= APX_OP_pack_u16_le && op <= APX_OP_json_array) return std_wire(op,a,b);
     apx_trap("unknown standard library operation");
     return NULL;
 }

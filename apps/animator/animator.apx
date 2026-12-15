@@ -1,0 +1,884 @@
+M animator
+; Native applications consume the caller's selected streams. No file names in guest code.
+T Scene struct
+  doc:map str
+  binary:[i64]
+  views:[str]
+  accessors:[str]
+  clips:[str]
+  nodes:[str]
+  joints:[i64]
+
+F lookup fields:map str key:str->str
+  C (map_get fields key)
+    some item
+      R item
+    none
+      Z "missing GLB field or joint"
+
+F number raw:str->i64
+  C (json_decode i64 raw)
+    ok val
+      R val
+    err why
+      Z "expected an integer field"
+
+F index_of fields:map str key:str->i64
+  R (number (lookup fields key))
+
+F label fields:map str key:str->str
+  C (json_decode str (lookup fields key))
+    ok val
+      R val
+    err why
+      Z "expected a string field"
+
+F vector raw:str->[f64]
+  C (json_decode [f64] raw)
+    ok val
+      R val
+    err why
+      Z "invalid rest vector"
+
+F indices raw:str->[i64]
+  C (json_decode [i64] raw)
+    ok val
+      R val
+    err why
+      Z "invalid joint list"
+
+F offset fields:map str->i64
+  ? (map_has fields "byteOffset")
+    R (index_of fields "byteOffset")
+  R 0
+
+F input_blob->[i64]
+  L parts (buf [i64] 4294967295)
+  W true
+    C (cli_read 65536)
+      ok block
+        ? (= (# block) 0)
+          R (bytes_join (finish parts))
+        P parts block
+      err problem
+        Z "cannot read input"
+  Z "unreachable"
+
+
+F check_layout a:map str v:map str->bool
+  L kind (label a "type")
+  L units 1
+  ? (= kind "VEC2")
+    S units 2
+  ? (= kind "VEC3")
+    S units 3
+  ? (= kind "VEC4")
+    S units 4
+  ? (= kind "MAT4")
+    S units 16
+  ? (& (= units 1) (!= kind "SCALAR"))
+    Z "unsupported accessor type"
+  L component (index_of a "componentType")
+  L width 4
+  ? (! (contains [5120 5121 5122 5123 5125 5126] component))
+    Z "invalid accessor component"
+  ? (<= component 5121)
+    S width 1
+  ? (| (= component 5122) (= component 5123))
+    S width 2
+  L n (index_of a "count")
+  L start (offset a)
+  L element (* width units)
+  L step element
+  ? (map_has v "byteStride")
+    S step (index_of v "byteStride")
+    ? (| (!= (% step 4) 0) (> step 252))
+      Z "invalid byte stride"
+  ? (| (< n 1) (| (< start 0) (< step element)))
+    Z "bad accessor layout"
+  ? (| (!= (% start width) 0) (!= (% (+ (offset v) start) width) 0))
+    Z "misaligned accessor"
+  ? (> (+ (+ start element) (* (- n 1) step)) (index_of v "byteLength"))
+    Z "accessor outside bufferView"
+  R true
+
+F hierarchy nodes:[str] joints:[i64] skin:map str->bool
+  L parents (map i64)
+  L i 0
+  E raw nodes
+    L node (json_members raw)
+    ? (map_has node "children")
+      E child (indices (lookup node "children"))
+        A (require_static child (# nodes))
+        L key (str_i64 child)
+        ? (map_has parents key)
+          Z "node has multiple parents"
+        S parents (map_put parents key i)
+    S i (+ i 1)
+  L root (index_of skin "skeleton")
+  ? (| (map_has parents (str_i64 root)) (! (contains joints root)))
+    Z "expected root skeleton"
+  S i 0
+  W (< i (# nodes))
+    L steps 0
+    L id i
+    W (map_has parents (str_i64 id))
+      C (map_get parents (str_i64 id))
+        some parent
+          S id parent
+        none
+          Z "missing parent"
+      S steps (+ steps 1)
+      ? (>= steps (# nodes))
+        Z "cyclic node hierarchy"
+    ? (& (contains joints i) (!= id root))
+      Z "joint not reachable from skeleton root"
+    S i (+ i 1)
+  R true
+
+F decode_glb raw:[i64]->Scene
+  ? (< (# raw) 28)
+    Z "truncated GLB"
+  ? (| (!= (unpack_u32_le raw 0) 1179937895) (!= (unpack_u32_le raw 4) 2))
+    Z "expected a glTF 2.0 binary file"
+  ? (!= (unpack_u32_le raw 8) (# raw))
+    Z "GLB length mismatch"
+  L size (unpack_u32_le raw 12)
+  L pos (+ size 20)
+  ? (| (!= (unpack_u32_le raw 16) 1313821514) (!= (% size 4) 0))
+    Z "invalid JSON chunk"
+  L length (unpack_u32_le raw pos)
+  ? (| (!= (unpack_u32_le raw (+ pos 4)) 5130562) (!= (% length 4) 0))
+    Z "expected aligned BIN chunk"
+  S pos (+ pos 8)
+  ? (!= (+ pos length) (# raw))
+    Z "expected exactly one embedded BIN chunk"
+  L doc (map str)
+  C (bytes_to_text (array_slice raw 20 size))
+    ok text
+      S doc (json_members text)
+    err bad
+      Z "invalid UTF-8 JSON chunk"
+  ? (!= (label (json_members (lookup doc "asset")) "version") "2.0")
+    Z "unsupported asset version"
+  ? (map_has doc "extensionsRequired")
+    Z "required extensions are not supported"
+  L buffers (json_elements (lookup doc "buffers"))
+  ? (!= (# buffers) 1)
+    Z "one buffer required"
+  L buffer (json_members buffers[0])
+  L bytes (index_of buffer "byteLength")
+  ? (| (map_has buffer "uri") (| (> bytes length) (< bytes (- length 3))))
+    Z "bad embedded buffer length or external buffer"
+  L views (json_elements (lookup doc "bufferViews"))
+  E view views
+    L v (json_members view)
+    L begin (offset v)
+    L len (index_of v "byteLength")
+    ? (| (!= (index_of v "buffer") 0) (| (< begin 0) (| (<= len 0) (> (+ begin len) bytes))))
+      Z "bufferView outside payload"
+  L accesses (json_elements (lookup doc "accessors"))
+  E raw_access accesses
+    L acc (json_members raw_access)
+    L view_id (index_of acc "bufferView")
+    ? (| (map_has acc "sparse") (| (< view_id 0) (>= view_id (# views))))
+      Z "sparse or invalid accessor"
+    A (check_layout acc (json_members views[view_id]))
+  L nodes (json_elements (lookup doc "nodes"))
+  L skins (json_elements (lookup doc "skins"))
+  ? (!= (# skins) 1)
+    Z "expected one skin"
+  L joints (indices (lookup (json_members skins[0]) "joints"))
+  E j joints
+    ? (| (< j 0) (>= j (# nodes)))
+      Z "bad skin joint index"
+  ? (| (= (# joints) 0) (!= (# (unique joints)) (# joints)))
+    Z "empty skin or duplicate joint"
+  A (hierarchy nodes joints (json_members skins[0]))
+  A (check_static doc (# accesses) (# views))
+  L clips:[str] []
+  ? (map_has doc "animations")
+    S clips (json_elements (lookup doc "animations"))
+  R (Scene doc=doc binary=(array_slice raw pos length) views=views accessors=accesses clips=clips nodes=nodes joints=joints)
+
+; Strip only a provably separate contiguous trailing animation region. Refuse
+; shared geometry rather than writing a body with broken accessor indices.
+F require_static id:i64 limit:i64->bool
+  ? (| (< id 0) (>= id limit))
+    Z "bad or shared static reference"
+  R true
+
+F check_static doc:map str limit:i64 views:i64->bool
+  E skin (json_elements (lookup doc "skins"))
+    L fields (json_members skin)
+    ? (map_has fields "inverseBindMatrices")
+      A (require_static (index_of fields "inverseBindMatrices") limit)
+  E mesh (json_elements (lookup doc "meshes"))
+    E primitive (json_elements (lookup (json_members mesh) "primitives"))
+      L fields (json_members primitive)
+      ? (map_has fields "indices")
+        A (require_static (index_of fields "indices") limit)
+      E ref (map_values (json_members (lookup fields "attributes")))
+        A (require_static (number ref) limit)
+      ? (map_has fields "targets")
+        E target (json_elements (lookup fields "targets"))
+          E ref (map_values (json_members target))
+            A (require_static (number ref) limit)
+  ? (map_has doc "images")
+    E image (json_elements (lookup doc "images"))
+      L fields (json_members image)
+      ? (map_has fields "uri")
+        Z "external images not supported"
+      A (require_static (index_of fields "bufferView") views)
+  R true
+
+F strip s:Scene->Scene
+  L top (# s.accessors)
+  L oldest top
+  L ids (buf i64 (* 2 top))
+  E raw s.clips
+    L samplers (json_elements (lookup (json_members raw) "samplers"))
+    E entry samplers
+      L item (json_members entry)
+      E key ["input" "output"]
+        L v (index_of item key)
+        A (require_static v top)
+        ? (< v oldest)
+          S oldest v
+        P ids v
+  ? (!= (# (unique (finish ids))) (- top oldest))
+    Z "animation accessors must form a suffix"
+  L boundary (# s.views)
+  L start (# s.binary)
+  L i oldest
+  W (< i top)
+    L id (index_of (json_members s.accessors[i]) "bufferView")
+    ? (< id boundary)
+      S boundary id
+    L k (offset (json_members s.views[id]))
+    ? (< k start)
+      S start k
+    S i (+ i 1)
+  L kept (array_slice s.accessors 0 oldest)
+  L retained (array_slice s.views 0 boundary)
+  E raw kept
+    A (require_static (index_of (json_members raw) "bufferView") boundary)
+  E raw retained
+    L v (json_members raw)
+    ? (> (+ (offset v) (index_of v "byteLength")) start)
+      Z "animation buffers must follow static data"
+  A (check_static s.doc oldest boundary)
+  ? (!= (% start 4) 0)
+    Z "unaligned animation payload"
+  L blank:[str] []
+  R (with s doc=(map_remove s.doc "animations") clips=blank views=retained accessors=kept binary=(array_slice s.binary 0 start))
+
+F encode_glb s:Scene->[i64]
+  L doc (map_put s.doc "accessors" (json_array s.accessors))
+  S doc (map_put doc "bufferViews" (json_array s.views))
+  L buffer (json_members (json_elements (lookup doc "buffers"))[0])
+  S buffer (map_put buffer "byteLength" (str_i64 (# s.binary)))
+  S doc (map_put doc "buffers" (json_array [(json_object buffer)]))
+  ? (> (# s.clips) 0)
+    S doc (map_put doc "animations" (json_array s.clips))
+  L body (json_object doc)
+  L padding (% (- 4 (% (# body) 4)) 4)
+  L json (text_to_bytes (cat body (str_repeat " " padding)))
+  L size (+ 28 (+ (# json) (# s.binary)))
+  R (bytes_join [(pack_u32_le 1179937895) (pack_u32_le 2) (pack_u32_le size) (pack_u32_le (# json)) (pack_u32_le 1313821514) json (pack_u32_le (# s.binary)) (pack_u32_le 5130562) s.binary])
+
+T Report struct
+  joints:i64
+  clips:[str]
+  binary_bytes:i64
+  accessors:i64
+
+F summary s:Scene->i64
+  L names (buf str (# s.clips))
+  E raw s.clips
+    L c (json_members raw)
+    ? (map_has c "name")
+      P names (label c "name")
+    ? (! (map_has c "name"))
+      P names "(unnamed)"
+  L report (Report joints=(# s.joints) clips=(finish names) binary_bytes=(# s.binary) accessors=(# s.accessors))
+  R (cli_print (cat (json_encode report) "\n"))
+
+; Author in metres in the character's local Y-up, +Z-forward bind space.
+T Style struct
+  name:str
+  stride:f64
+  period:f64
+  stance:f64
+  reach:f64
+  roll:f64
+  land:f64
+  flat:f64
+  lift:f64
+  intensity:f64
+  arms:f64
+  air:[[f64]]
+  humerus:[f64]
+  bend:[f64]
+
+F style clip:str->Style
+  ? (= clip "Walk")
+    R (Style name=clip stride=1.42 period=1.067 stance=0.586 reach=0.347 roll=50.0 land=-15.0 flat=0.093 lift=0.431 intensity=0.0 arms=1.0 air=[[0.14 -0.365 0.252 57.0] [0.31 -0.176 0.211 40.0] [0.51 0.009 0.156 10.0] [0.66 0.159 0.149 -7.0] [0.84 0.321 0.153 -20.0]] humerus=[-23.0 -13.0 5.0 20.0 26.0 14.0 -5.0 -20.0] bend=[7.0 10.0 18.0 23.0 23.0 16.0 9.0 7.0])
+  ? (= clip "Jog")
+    R (Style name=clip stride=2.11 period=0.74 stance=0.342 reach=0.301 roll=51.0 land=-6.0 flat=0.053 lift=0.202 intensity=0.55 arms=1.0 air=[[0.12 -0.448 0.307 64.0] [0.29 -0.379 0.432 82.0] [0.48 -0.19 0.411 72.0] [0.65 0.061 0.235 28.0] [0.83 0.283 0.147 -5.0]] humerus=[-40.0 -16.0 16.0 29.0 12.0 -21.0 -46.0 -51.0] bend=[52.0 63.0 75.0 78.0 71.0 59.0 48.0 46.0])
+  ? (= clip "Sprint")
+    R (Style name=clip stride=3.22 period=0.633 stance=0.241 reach=0.288 roll=49.0 land=0.0 flat=0.032 lift=0.171 intensity=1.0 arms=1.0 air=[[0.12 -0.556 0.355 76.0] [0.27 -0.476 0.571 104.0] [0.39 -0.318 0.631 111.0] [0.53 -0.169 0.493 82.0] [0.67 -0.036 0.327 52.0] [0.81 0.194 0.175 6.0] [0.91 0.312 0.143 -10.0]] humerus=[-52.0 -11.0 30.0 25.0 -19.0 -55.0 -71.0 -73.0] bend=[80.0 91.0 94.0 96.0 76.0 69.0 70.0 77.0])
+  Z "unknown gait: expected Walk, Jog or Sprint"
+
+F rad degrees:f64->f64
+  R (* 0.017453292519943295 degrees)
+
+F rot x:f64 y:f64 z:f64->[f64]
+  R (quat_euler [(rad x) (rad y) (rad z)])
+
+F localq parent:[f64] absolute:[f64]->[f64]
+  R (quat_mul (quat_inv parent) absolute)
+
+F square x:f64->f64
+  R (* x x)
+
+F smooth x:f64 lo:f64 hi:f64->f64
+  L u (clamp (/ (- x lo) (- hi lo)) 0.0 1.0)
+  R (* (square u) (- 3.0 (* 2.0 u)))
+
+F hermite a:f64 b:f64 m:f64 n:f64 t:f64->f64
+  L u (- 1.0 t)
+  R (+ (lerp a b (smooth t 0.0 1.0)) (* (* u t) (- (* u m) (* t n))))
+
+F cyclic values:[f64] phase:f64->f64
+  L count (# values)
+  L x (* phase (f64 count))
+  L i (% (i64 x) count)
+  L before values[(% (- (+ i count) 1) count)]
+  L after values[(% (+ i 2) count)]
+  L a values[i]
+  L b values[(% (+ i 1) count)]
+  R (hermite a b (* 0.5 (- b before)) (* 0.5 (- after a)) (- x (floor x)))
+
+; A non-uniform Hermite spline. The endpoint velocities match the moving floor.
+F slope points:[[f64]] index:i64 axis:i64 velocity:f64->f64
+  ? (| (= index 0) (= index (- (# points) 1)))
+    ? (= axis 1)
+      R velocity
+    R 0.0
+  L a points[(- index 1)]
+  L b points[(+ index 1)]
+  R (/ (- b[axis] a[axis]) (- b[0] a[0]))
+
+F sample points:[[f64]] u:f64 v:f64->[f64]
+  L i 0
+  W (< points[(+ i 1)][0] u)
+    S i (+ i 1)
+  L j (+ i 1)
+  L width (- points[j][0] points[i][0])
+  L t (clamp (/ (- u points[i][0]) width) 0.0 1.0)
+  L keys (buf f64 3)
+  E axis [1 2 3]
+    P keys (hermite points[i][axis] points[j][axis] (* width (slope points i axis v)) (* width (slope points j axis v)) t)
+  R (finish keys)
+
+; Roll the sole about its contact point, including the toe hinge.
+F support pitch:f64 curl:f64->[f64]
+  L orientation (rot pitch 0.0 0.0)
+  L heel (quat_rotate orientation [0.0 -0.102 -0.048])
+  L ball (quat_rotate orientation [0.0 -0.102 0.116])
+  L toe (vec_add (quat_rotate orientation [0.0 -0.07 0.112]) (quat_rotate (rot (+ pitch curl) 0.0 0.0) [0.0 -0.032 0.06]))
+  L height (* -1.0 (fmin heel[1] (fmin ball[1] toe[1])))
+  ? (> pitch 0.0)
+    R [height (- 0.172 toe[2])]
+  R [height (- -0.048 heel[2])]
+
+T Step struct
+  goal:[f64]
+  foot:[f64]
+  toe:[f64]
+
+F ankle gait:Style phase:f64 side:f64->Step
+  L q phase
+  L pitch (+ (* gait.land (- 1.0 (smooth q 0.0 gait.flat))) (* gait.roll (smooth q gait.lift gait.stance)))
+  L curl (* -0.52 (fmax 0.0 pitch))
+  L bottom (support pitch curl)
+  L z (+ bottom[1] (- gait.reach (* gait.stride q)))
+  L y bottom[0]
+  L swing 0.0
+  ? (> q gait.stance)
+    L duration (- 1.0 gait.stance)
+    L a (/ (- q gait.stance) duration)
+    L last (support gait.land 0.0)
+    L start [0.0 (+ (- gait.reach (* gait.stride gait.stance)) bottom[1]) bottom[0] gait.roll]
+    L end [1.0 (+ gait.reach last[1]) last[0] gait.land]
+    L path (array_cat (array_cat [start] gait.air) [end])
+    L target (sample path a (* (* -1.0 gait.stride) duration))
+    S z target[0]
+    S pitch target[2]
+    S curl (* (* -0.52 gait.roll) (- 1.0 (smooth a 0.0 0.3)))
+    S swing (square (sin (* 3.141592653589793 a)))
+    S y (fmax target[1] (+ (support pitch curl)[0] (* 0.008 swing)))
+  L x (+ (lerp 0.088 0.071 gait.intensity) (* swing (lerp 0.016 0.03 gait.intensity)))
+  R (Step goal=[(* side x) (+ y 0.0015) z] foot=(rot pitch (* side 2.5) 0.0) toe=(rot curl 0.0 0.0))
+
+T Rig struct
+  ids:map i64
+  rest:map [f64]
+  names:[str]
+
+F nodeid rig:Rig name:str->i64
+  C (map_get rig.ids name)
+    some i
+      R i
+    none
+      Z "missing required joint"
+
+F bind rig:Rig name:str->[f64]
+  C (map_get rig.rest name)
+    some v
+      R v
+    none
+      Z "missing Iria joint"
+
+F rig_for s:Scene->Rig
+  L ids (map i64)
+  L rest (map [f64])
+  E id s.joints
+    L raw (json_members s.nodes[id])
+    L name (label raw "name")
+    ? (| (map_has ids name) (| (map_has raw "matrix") (| (map_has raw "scale") (map_has raw "rotation"))))
+      Z "expected unique joint names and a translation-only bind pose"
+    L xyz (vector (lookup raw "translation"))
+    ? (!= (# xyz) 3)
+      Z "invalid joint translation"
+    S ids (map_put ids name id)
+    S rest (map_put rest name xyz)
+  L names ["Hips" "Spine" "Chest" "Neck" "Head"]
+  E prefix ["Left" "Right"]
+    E suffix ["UpperLeg" "LowerLeg" "Foot" "Shoulder" "UpperArm" "LowerArm" "Hand" "Toe" "Lap" "Coat" "Hem" "ArmTwist" "ThighTwist" "Twist" "Lock" "Curl"]
+      L name (cat prefix suffix)
+      ? (map_has ids name)
+        S names (array_cat names [name])
+  E name ["Scarf" "Ribbon" "Pouch" "Tail" "Pennant" "PennantTip" "Tabard" "Skirt"]
+    ? (map_has ids name)
+      S names (array_cat names [name])
+  L rig (Rig ids=ids rest=rest names=names)
+  E chain [["Hips" "Spine" "Chest" "Neck" "Head"] ["Hips" "LeftUpperLeg" "LeftLowerLeg" "LeftFoot"] ["Hips" "RightUpperLeg" "RightLowerLeg" "RightFoot"] ["Chest" "LeftShoulder" "LeftUpperArm" "LeftLowerArm" "LeftHand"] ["Chest" "RightShoulder" "RightUpperArm" "RightLowerArm" "RightHand"]]
+    L parent (nodeid rig chain[0])
+    L i 1
+    W (< i (# chain))
+      L id (nodeid rig chain[i])
+      L children (indices (lookup (json_members s.nodes[parent]) "children"))
+      ? (! (contains children id))
+        Z "unexpected joint hierarchy"
+      S parent id
+      S i (+ i 1)
+  R rig
+
+; Blend the hip height into each leg's reachable envelope before IK.
+F limit_height rig:Rig prefix:str hip:[f64] pelvis:[f64] foot:Step->f64
+  L shift (quat_rotate pelvis (bind rig (cat prefix "UpperLeg")))
+  L delta (vec_sub foot.goal (vec_add hip shift))
+  L length (- (+ (vec_len (bind rig (cat prefix "LowerLeg"))) (vec_len (bind rig (cat prefix "Foot")))) 0.004)
+  L room (- (square length) (+ (square delta[0]) (square delta[2])))
+  L limit (+ (- foot.goal[1] shift[1]) (sqrt (fmax room 0.02)))
+  R (* 0.5 (- (+ hip[1] limit) (hypot (- hip[1] limit) 0.011)))
+
+F elbow angle:f64 width:f64 side:f64->[f64]
+  L a (rad angle)
+  R (vec_unit [(* side width) (* -1.0 (cos a)) (sin a)])
+
+F limb rig:Rig prefix:str side:f64 hip:[f64] root:[f64] chest:[f64] foot:Step gait:Style phase:f64 initial:map [f64]->map [f64]
+  L pose initial
+  L u gait.intensity
+  L theta (* 6.283185307179586 phase)
+  L thighbone (bind rig (cat prefix "LowerLeg"))
+  L shinbone (bind rig (cat prefix "Foot"))
+  L origin (vec_add hip (quat_rotate root (bind rig (cat prefix "UpperLeg"))))
+  L delta (vec_sub foot.goal origin)
+  L axis (vec_unit delta)
+  L dist (vec_len delta)
+  L along (/ (+ (square dist) (- (vec_dot thighbone thighbone) (vec_dot shinbone shinbone))) (* 2.0 dist))
+  L pole [(* side 0.067) 0.0 1.0]
+  L bend (vec_unit (vec_sub pole (vec_scale axis (vec_dot axis pole))))
+  L height (sqrt (fmax 0.0 (- (vec_dot thighbone thighbone) (square along))))
+  L knee (vec_add (vec_scale axis along) (vec_scale bend height))
+  L thigh (quat_from_to thighbone knee)
+  L shin (quat_from_to shinbone (vec_sub delta knee))
+  L flex (localq thigh shin)
+  S pose (map_put pose (cat prefix "UpperLeg") (localq root thigh))
+  S pose (map_put pose (cat prefix "LowerLeg") flex)
+  S pose (map_put pose (cat prefix "Foot") (localq shin foot.foot))
+  S pose (map_put pose (cat prefix "Toe") foot.toe)
+  L swing (* 57.29577951308232 (atan2 knee[2] (* -1.0 knee[1])))
+  L front (fmax 0.0 (- swing 7.0))
+  S pose (map_put pose (cat prefix "Lap") (rot (- -3.0 front) 0.0 (* side (+ 4.0 (* 2.0 u)))))
+  S pose (map_put pose (cat prefix "Coat") (rot (- (* 0.42 (fmax 0.0 (* -1.0 swing))) (* 0.17 front)) 0.0 (* side (+ (+ 4.0 (* 0.17 (fabs swing))) (* u 3.0)))))
+  S pose (map_put pose (cat prefix "Hem") (rot (* (+ 5.0 (* 7.0 u)) (sin (- theta 0.69))) (* 3.0 (sin theta)) (* side (* 3.0 u))))
+  L upper (* gait.arms (cyclic gait.humerus phase))
+  L lower (+ upper (cyclic gait.bend phase))
+  L shoulder (rot (* -1.9 (cos theta)) (* -1.9 (sin theta)) (* side (* 1.9 (- 1.0 (cos (* 2.0 theta))))))
+  L arm (quat_from_to (bind rig (cat prefix "LowerArm")) (elbow upper (+ (+ 0.185 (* 0.185 (smooth (* -1.0 upper) 0.0 60.0))) (* 0.075 u)) side))
+  L handbone (bind rig (cat prefix "Hand"))
+  L fore (quat_from_to handbone (elbow lower (- 0.068 (* 0.25 (smooth upper 0.0 30.0))) side))
+  S pose (map_put pose (cat prefix "Shoulder") shoulder)
+  S pose (map_put pose (cat prefix "UpperArm") (localq (quat_mul chest shoulder) arm))
+  S pose (map_put pose (cat prefix "LowerArm") (localq arm fore))
+  L wrist (rot (* 3.0 (sin (- theta 0.21))) (* side (+ 7.0 (* 8.0 u))) 0.0)
+  ? (map_has rig.ids (cat prefix "Middle1"))
+    L middle (bind rig (cat prefix "Middle1"))
+    L desired (vec_add (vec_scale (vec_unit (quat_rotate fore handbone)) 0.88) (vec_scale (elbow (- lower 9.0) -0.04 side) 0.12))
+    L aim (quat_from_to (quat_rotate fore middle) desired)
+    S wrist (quat_mul (localq fore (quat_mul aim fore)) wrist)
+  S pose (map_put pose (cat prefix "Hand") wrist)
+  S pose (map_put pose (cat prefix "Twist") (quat_slerp [0.0 0.0 0.0 1.0] wrist 0.2))
+  S pose (map_put pose (cat prefix "ArmTwist") (rot 0.0 (* -2.0 (sin theta)) 0.0))
+  S pose (map_put pose (cat prefix "ThighTwist") (rot 0.0 (* 2.0 (cos theta)) 0.0))
+  S pose (map_put pose (cat prefix "Lock") (rot (* 3.0 (sin (- theta 0.3))) 0.0 (* side (cos theta))))
+  R (map_put pose (cat prefix "Curl") (rot (* 5.0 (sin (- theta 0.72))) 0.0 0.0))
+
+T Pose struct
+  hip:[f64]
+  rotations:map [f64]
+
+F pose_at rig:Rig gait:Style u:f64->Pose
+  L v (fmod (+ u 0.5) 1.0)
+  L angle (* 6.283185307179586 u)
+  L twice (* angle 2.0)
+  L f gait.intensity
+  L lateral (* (lerp 0.028 0.011 f) (sin (- (+ angle 0.03) (* 0.97 f))))
+  L deep (* (lerp 0.012 0.021 f) (sin (- (- twice 0.72) (* 1.51 f))))
+  L high (- (lerp 0.902 0.876 f) (* (lerp 0.024 0.036 f) (cos (- (- twice 0.49) (* 1.02 f)))))
+  L pelvis (rot (+ 1.8 (* 3.0 f)) (* (lerp -5.7 -7.7 f) (cos (+ (+ angle 0.2) (* 1.13 f)))) (* (lerp -3.6 -2.5 f) (sin (+ angle 0.51))))
+  L hip [lateral high deep]
+  L left (ankle gait u 1.0)
+  L right (ankle gait v -1.0)
+  S hip (array_set hip 1 (limit_height rig "Left" hip pelvis left))
+  S hip (array_set hip 1 (limit_height rig "Right" hip pelvis right))
+  L yaw (* (lerp 10.0 14.0 f) (cos (+ (+ angle 0.27) (* f 0.96))))
+  L chest (rot (+ (+ 4.8 (* 8.0 f)) (* 1.45 (cos (- twice 0.5)))) yaw (* 1.75 (sin (+ angle 0.61))))
+  L head (rot (+ (lerp 1.7 4.1 f) (* 0.7 (cos (- twice 0.92)))) (* yaw 0.123) (* 0.75 (sin (+ angle 0.24))))
+  L identity [0.0 0.0 0.0 1.0]
+  L bend (localq pelvis chest)
+  L spine (quat_slerp identity bend 0.46)
+  L gaze (localq chest head)
+  L neck (quat_slerp identity gaze 0.52)
+  L m (map_put (map [f64]) "Hips" pelvis)
+  S m (map_put m "Spine" spine)
+  S m (map_put m "Chest" (localq spine bend))
+  S m (map_put m "Neck" neck)
+  S m (map_put m "Head" (localq neck gaze))
+  S m (limb rig "Left" 1.0 hip pelvis chest left gait u m)
+  S m (limb rig "Right" -1.0 hip pelvis chest right gait v m)
+  ; Offsets lag the two impacts by different amounts.
+  L gust (lerp 3.0 10.0 f)
+  L wave (* gust (sin (- twice 0.83)))
+  S m (map_put m "Scarf" (rot (* 0.27 wave) (* 2.5 (cos angle)) 0.0))
+  S m (map_put m "Ribbon" (rot (+ (* -9.0 f) (* gust (sin (- twice 1.31)))) (* 4.0 (sin angle)) 0.0))
+  S m (map_put m "Tail" (rot (* gust (sin (- twice 1.96))) 0.0 (* 3.0 (cos angle))))
+  S m (map_put m "Pennant" (rot wave 0.0 (* 2.4 (cos angle))))
+  S m (map_put m "PennantTip" (rot (* gust (sin (- twice 1.8))) 0.0 0.0))
+  S m (map_put m "Pouch" (rot (* -0.44 wave) 0.0 (* 3.0 (cos (- angle 1.1)))))
+  S m (map_put m "Skirt" (rot (* 0.45 wave) (* -0.4 yaw) 0.0))
+  S m (map_put m "Tabard" (rot (* -0.9 wave) 0.0 (* 1.7 (sin angle))))
+  R (Pose hip=hip rotations=m)
+
+F rotation pose:Pose name:str->[f64]
+  C (map_get pose.rotations name)
+    some q
+      R (vec_unit q)
+    none
+      Z "missing pose transform"
+
+; glTF 2.0 animation writer. No sampler, accessor or motion bytes from a donor.
+T View struct
+  buffer:i64
+  byteOffset:i64
+  byteLength:i64
+T Access struct
+  bufferView:i64
+  componentType:i64
+  count:i64
+  type:str
+T Sampler struct
+  input:i64
+  output:i64
+  interpolation:str
+T Target struct
+  node:i64
+  path:str
+T Channel struct
+  sampler:i64
+  target:Target
+T Animation struct
+  name:str
+  samplers:[Sampler]
+  channels:[Channel]
+  extras:Metadata
+T Metadata struct
+  strideMetres:f64
+  speedMps:f64
+  contactFraction:f64
+  cycleSeconds:f64
+  author:str
+
+F channel_bytes keys:[Pose] name:str translation:bool->[i64]
+  L data (buf f64 (* 4 (# keys)))
+  L previous [0.0 0.0 0.0 1.0]
+  E frame keys
+    L v frame.hip
+    ? (! translation)
+      S v (rotation frame name)
+      ? (< (vec_dot previous v) 0.0)
+        S v (vec_scale v -1.0)
+      S previous v
+    E component v
+      P data component
+  R (pack_f32_le (finish data))
+
+F generate s:Scene rig:Rig styles:[Style] samples:i64->Scene
+  L count (+ samples 1)
+  L channels (+ (# rig.names) 1)
+  L capacity (* (# styles) (+ channels 1))
+  L blocks (buf [i64] (+ capacity 1))
+  L views (buf str capacity)
+  L accessors (buf str capacity)
+  L clips (buf str (# styles))
+  L at (# s.binary)
+  L acc (# s.accessors)
+  L vid (# s.views)
+  P blocks s.binary
+  E g styles
+    L poses (buf Pose count)
+    L times (buf f64 count)
+    L k 0
+    W (< k samples)
+      L u (/ (f64 k) (f64 samples))
+      P poses (pose_at rig g u)
+      P times (* g.period u)
+      S k (+ k 1)
+    P poses (finish poses)[0]
+    P times g.period
+    L frames (finish poses)
+    L timebytes (pack_f32_le (finish times))
+    L endtime (unpack_f32_le timebytes (* samples 4))
+    P blocks timebytes
+    P views (json_encode (View buffer=0 byteOffset=at byteLength=(# timebytes)))
+    L clock (json_members (json_encode (Access bufferView=vid componentType=5126 count=count type="SCALAR")))
+    S clock (map_put clock "min" "[0.0]")
+    S clock (map_put clock "max" (json_encode [endtime]))
+    P accessors (json_object clock)
+    L time_id acc
+    S at (+ at (# timebytes))
+    S vid (+ vid 1)
+    S acc (+ acc 1)
+    L samplers (buf Sampler channels)
+    L links (buf Channel channels)
+    L i 0
+    E bone (array_cat ["Hips"] rig.names)
+      L path "rotation"
+      L shape "VEC4"
+      ? (= i 0)
+        S path "translation"
+        S shape "VEC3"
+      L bytes (channel_bytes frames bone (= i 0))
+      P blocks bytes
+      P views (json_encode (View buffer=0 byteOffset=at byteLength=(# bytes)))
+      P accessors (json_encode (Access bufferView=vid componentType=5126 count=count type=shape))
+      P samplers (Sampler input=time_id output=acc interpolation="LINEAR")
+      P links (Channel sampler=i target=(Target node=(nodeid rig bone) path=path))
+      S at (+ at (# bytes))
+      S vid (+ vid 1)
+      S acc (+ acc 1)
+      S i (+ i 1)
+    L meta (Metadata strideMetres=g.stride speedMps=(/ g.stride g.period) contactFraction=g.stance cycleSeconds=endtime author="Apodexis / Kinetics")
+    P clips (json_encode (Animation name=g.name samplers=(finish samplers) channels=(finish links) extras=meta))
+  R (with s clips=(finish clips) binary=(bytes_join (finish blocks)) views=(array_cat s.views (finish views)) accessors=(array_cat s.accessors (finish accessors)))
+
+X cycle_math
+  A (= (rot 0.0 0.0 0.0) [0.0 0.0 0.0 1.0])
+  A (= (cyclic [0.0 1.0 -1.0 2.0] 0.25) 1.0)
+  A (= (hermite 0.0 1.0 0.0 0.0 0.5) 0.5)
+  A (< (fabs (- (support 0.0 0.0)[0] 0.102)) 0.00001)
+  E key ["Walk" "Jog" "Sprint"]
+    L g (style key)
+    L a (ankle g 0.1 1.0)
+    L b (ankle g 0.15 1.0)
+    A (< (fabs (- (- a.goal[2] b.goal[2]) (* g.stride 0.05))) 0.000001)
+
+; Validate this author's packed, linear output, not every glTF extension.
+F stream_position s:Scene id:i64 shape:str width:i64 samples:i64->i64
+  L a (json_members s.accessors[id])
+  ? (| (!= (label a "type") shape) (!= (index_of a "componentType") 5126))
+    Z "invalid floating-point animation accessor"
+  ? (| (!= (offset a) 0) (!= (index_of a "count") samples))
+    Z "unexpected offset or sample count"
+  L v (json_members s.views[(index_of a "bufferView")])
+  ? (| (map_has v "byteStride") (!= (index_of v "byteLength") (* samples (* 4 width))))
+    Z "animation views must be tightly packed"
+  L pos (offset v)
+  ? (!= (% pos 4) 0)
+    Z "unaligned float"
+  R pos
+
+F read_key data:[i64] pos:i64 n:i64->[f64]
+  L v (buf f64 n)
+  L i 0
+  W (< i n)
+    P v (unpack_f32_le data (+ pos (* 4 i)))
+    S i (+ i 1)
+  R (finish v)
+
+F validate s:Scene->bool
+  L rig (rig_for s)
+  ? (= (# s.clips) 0)
+    Z "no animation clips"
+  L static_scene (strip s)
+  L next (# static_scene.accessors)
+  L names (map bool)
+  E entry s.clips
+    L clip (json_members entry)
+    L name (label clip "name")
+    ? (! (contains ["Walk" "Jog" "Sprint"] name))
+      Z "unknown generated clip"
+    ? (map_has names name)
+      Z "duplicate animation name"
+    S names (map_put names name true)
+    L samplers (json_elements (lookup clip "samplers"))
+    L channels (json_elements (lookup clip "channels"))
+    ? (| (!= (# samplers) (# channels)) (!= (# channels) (+ 1 (# rig.names))))
+      Z "unexpected channel count"
+    L time_id (index_of (json_members samplers[0]) "input")
+    ? (!= time_id next)
+      Z "invalid animation accessor sequence"
+    S next (+ next 1)
+    L count (index_of (json_members s.accessors[time_id]) "count")
+    ? (< count 3)
+      Z "cycle is too short"
+    L begin (stream_position s time_id "SCALAR" 1 count)
+    L prev -1.0
+    L j 0
+    W (< j count)
+      L t (unpack_f32_le s.binary (+ begin (* j 4)))
+      ? (| (<= t prev) (& (= j 0) (!= t 0.0)))
+        Z "nonmonotonic key times"
+      S prev t
+      S j (+ j 1)
+    C (json_decode Metadata (lookup clip "extras"))
+      ok settings
+        ? (| (!= settings.cycleSeconds prev) (| (<= settings.strideMetres 0.0) (> (fabs (- (* prev settings.speedMps) settings.strideMetres)) 0.00001)))
+          Z "inconsistent gait metadata"
+      err bad
+        Z "missing gait metadata"
+    L idx 0
+    E raw channels
+      L ch (json_members raw)
+      L target (json_members (lookup ch "target"))
+      L sampler (json_members samplers[(index_of ch "sampler")])
+      ? (| (!= (index_of sampler "input") time_id) (!= (label sampler "interpolation") "LINEAR"))
+        Z "mismatched clock or interpolation"
+      L shape "VEC4"
+      L width 4
+      L prop "rotation"
+      L bone "Hips"
+      ? (= idx 0)
+        S shape "VEC3"
+        S width 3
+        S prop "translation"
+      ? (> idx 0)
+        S bone rig.names[(- idx 1)]
+      ? (| (!= (label target "path") prop) (!= (index_of target "node") (nodeid rig bone)))
+        Z "channel targets do not match rig"
+      ? (| (!= (index_of ch "sampler") idx) (!= (index_of sampler "output") next))
+        Z "duplicated or out-of-order animation track"
+      L pos (stream_position s next shape width count)
+      S next (+ next 1)
+      L start (read_key s.binary pos width)
+      L prior start
+      L k 0
+      W (< k count)
+        L key (read_key s.binary (+ pos (* (* width 4) k)) width)
+        ? (= width 4)
+          ? (| (> (fabs (- (vec_len key) 1.0)) 0.00001) (< (vec_dot key prior) 0.90))
+            Z "invalid or discontinuous quaternion"
+        S prior key
+        S k (+ k 1)
+      ? (> (vec_distance start prior) 0.00001)
+        Z "animation loop is open"
+      S idx (+ idx 1)
+  R true
+
+F parameter text:str low:f64 high:f64->f64
+  C (parse_f64 text)
+    ok value
+      ? (| (< value low) (> value high))
+        Z "authoring parameter outside supported range; see --help"
+      R value
+    err reason
+      Z "expected a decimal authoring parameter"
+
+F usage->i64
+  R (cli_print "Kinetics | native Apodexis locomotion author\n\nanimator inspect  --input character.glb\nanimator strip    --input character.glb --output rest.glb\nanimator author   --input rest.glb --output motion.glb [options]\nanimator validate --input motion.glb\n\nAuthor creates new in-place cycles on an Iria skeleton, replacing all clips.\n  --clip Walk|Jog|Sprint|All    All by default\n  --tempo 0.5..2               cadence multiplier\n  --stride 0.85..1.10          distance per cycle multiplier\n  --arms 0.5..1.25             shoulder drive multiplier\n  --samples 48..240            intervals per cycle (64 default)\n\nStreams default to stdin/stdout. Named output must be new.\n")
+
+F main args:[str]->i64
+  ? (= (# args) 0)
+    R (usage)
+  L cmd args[0]
+  ? (| (= cmd "--help") (= cmd "help"))
+    R (usage)
+  ? (= cmd "--version")
+    R (cli_print "Kinetics 1.0 / Apodexis CLI v1\n")
+  L clip "All"
+  L tempo 1.0
+  L stride 1.0
+  L arms 1.0
+  L samples 64
+  L i 1
+  L seen (map bool)
+  W (< i (# args))
+    L option_name args[i]
+    S i (+ i 1)
+    ? (| (!= cmd "author") (| (>= i (# args)) (map_has seen option_name)))
+      L reason (cli_error "unexpected, duplicate or incomplete option\n")
+      R 64
+    S seen (map_put seen option_name true)
+    L value args[i]
+    ? (= option_name "--clip")
+      S clip value
+    ? (= option_name "--stride")
+      S stride (parameter value 0.85 1.10)
+    ? (= option_name "--arms")
+      S arms (parameter value 0.5 1.25)
+    ? (= option_name "--tempo")
+      S tempo (parameter value 0.5 2.0)
+    ? (= option_name "--samples")
+      S samples (number value)
+      ? (| (< samples 48) (> samples 240))
+        Z "sample count outside 48..240"
+    ? (! (contains ["--clip" "--tempo" "--arms" "--stride" "--samples"] option_name))
+      L reason (cli_error "unknown option; see --help\n")
+      R 64
+    S i (+ i 1)
+  ? (! (contains ["inspect" "validate" "strip" "author"] cmd))
+    L reason (cli_error "unknown command; see --help\n")
+    R 64
+  L scene (decode_glb (input_blob))
+  ? (= cmd "inspect")
+    R (summary scene)
+  ? (= cmd "validate")
+    A (validate scene)
+    R (summary scene)
+  L clean (strip scene)
+  ? (= cmd "strip")
+    R (cli_write (encode_glb clean))
+  L choices ["Walk" "Jog" "Sprint"]
+  ? (!= clip "All")
+    S choices [clip]
+  L styles (buf Style 3)
+  E name choices
+    L g (style name)
+    P styles (with g period=(/ g.period tempo) stride=(* g.stride stride) reach=(* g.reach stride) arms=arms)
+  L result_scene (generate clean (rig_for clean) (finish styles) samples)
+  A (validate result_scene)
+  R (cli_write (encode_glb result_scene))

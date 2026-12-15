@@ -16,7 +16,7 @@ and `dist` need no OpenSSL. HTTPS additionally requires `make http-tls`, using
 system OpenSSL headers/libraries through `pkg-config openssl`, and produces the
 separate `.build/tools/apx-http-tls`. There is no download or insecure fallback.
 Missing TLS returns `http_tls_unavailable`; HTTPS never becomes plaintext.
-Generated pure executables retain their libc-only dependency boundary.
+Generated pure executables use glibc (libc and libm) and no HTTP helper.
 
 `bin/apodexis run entry.apx --input input.json --capabilities policy.json`
 activates a direct CLI policy. A serving manifest may separately bind that policy

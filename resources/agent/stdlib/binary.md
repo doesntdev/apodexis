@@ -1,6 +1,6 @@
 ## binary
 
-Bytes = [i64], each 0..255. Base64 is canonical standard padded, including zero spare bits. Hex is even-length lowercase. Invalid bytes trap in hashing; validate first. sha256_join hashes raw concatenation. NUL is valid UTF-8.
+Pack/unpack words: signed i32/i64, unsigned u16/u32, finite IEEE f32/f64. le/be byte order. Float packing accepts arrays. Out-of-range fields trap. Bytes = [i64], each 0..255. Base64 is canonical standard padded, including zero spare bits. Hex is even-length lowercase. Invalid bytes trap in hashing; validate first. sha256_join hashes raw concatenation. NUL is valid UTF-8.
 
 ```text
 (bytes_check [i64]) -> result [i64] str  ; validate every byte is in 0..255
@@ -23,6 +23,35 @@ Bytes = [i64], each 0..255. Base64 is canonical standard padded, including zero 
 (bytes_repeat [i64] count:i64) -> result [i64] str  ; repeat zero or more times
 (bytes_xor [i64] [i64]) -> result [i64] str  ; XOR equal-length byte arrays
 (bytes_pad [i64] target:i64 pad_byte:i64) -> result [i64] str  ; right-pad without truncation
+(pack_u16_le i64) -> [i64]  ; u16 le serialization
+(unpack_u16_le [i64] offset:i64) -> i64  ; u16 le read
+(pack_u32_le i64) -> [i64]  ; u32 le serialization
+(unpack_u32_le [i64] offset:i64) -> i64  ; u32 le read
+(pack_i32_le i64) -> [i64]  ; i32 le serialization
+(unpack_i32_le [i64] offset:i64) -> i64  ; i32 le read
+(pack_i64_le i64) -> [i64]  ; i64 le serialization
+(unpack_i64_le [i64] offset:i64) -> i64  ; i64 le read
+(pack_f32_le [f64]) -> [i64]  ; f32 le serialization
+(unpack_f32_le [i64] offset:i64) -> f64  ; f32 le read
+(pack_f64_le [f64]) -> [i64]  ; f64 le serialization
+(unpack_f64_le [i64] offset:i64) -> f64  ; f64 le read
+(pack_u16_be i64) -> [i64]  ; u16 be serialization
+(unpack_u16_be [i64] offset:i64) -> i64  ; u16 be read
+(pack_u32_be i64) -> [i64]  ; u32 be serialization
+(unpack_u32_be [i64] offset:i64) -> i64  ; u32 be read
+(pack_i32_be i64) -> [i64]  ; i32 be serialization
+(unpack_i32_be [i64] offset:i64) -> i64  ; i32 be read
+(pack_i64_be i64) -> [i64]  ; i64 be serialization
+(unpack_i64_be [i64] offset:i64) -> i64  ; i64 be read
+(pack_f32_be [f64]) -> [i64]  ; f32 be serialization
+(unpack_f32_be [i64] offset:i64) -> f64  ; f32 be read
+(pack_f64_be [f64]) -> [i64]  ; f64 be serialization
+(unpack_f64_be [i64] offset:i64) -> f64  ; f64 be read
+(bytes_join [[i64]]) -> [i64]  ; validate and concatenate byte arrays
+(json_members str) -> map str  ; map field names to encoded JSON values
+(json_elements str) -> [str]  ; array of encoded JSON values
+(json_object map str) -> str  ; assemble validated JSON members
+(json_array [str]) -> str  ; assemble validated JSON array
 ```
 
 Types and argument labels describe positions, not named arguments. Call with values as in the core guide.

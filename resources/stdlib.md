@@ -406,6 +406,60 @@ Memory, output, depth and fuel exhaustion are terminal even for result-returning
 - `decimal_is_negative`: (decimal_is_negative value) -> sign predicate
 - `decimal_hypot`: (decimal_hypot x y scale) -> sqrt(x*x + y*y)
 
+### Spatial
+
+- `sin`: (sin x) -> f64; radians for angular operations; finite result required
+- `cos`: (cos x) -> f64; radians for angular operations; finite result required
+- `tan`: (tan x) -> f64; radians for angular operations; finite result required
+- `asin`: (asin x) -> f64; radians for angular operations; finite result required
+- `acos`: (acos x) -> f64; radians for angular operations; finite result required
+- `atan`: (atan x) -> f64; radians for angular operations; finite result required
+- `sqrt`: (sqrt x) -> f64; radians for angular operations; finite result required
+- `cbrt`: (cbrt x) -> f64; radians for angular operations; finite result required
+- `fabs`: (fabs x) -> f64; radians for angular operations; finite result required
+- `exp`: (exp x) -> f64; radians for angular operations; finite result required
+- `exp2`: (exp2 x) -> f64; radians for angular operations; finite result required
+- `log`: (log x) -> f64; radians for angular operations; finite result required
+- `log2`: (log2 x) -> f64; radians for angular operations; finite result required
+- `log10`: (log10 x) -> f64; radians for angular operations; finite result required
+- `floor`: (floor x) -> f64; radians for angular operations; finite result required
+- `ceil`: (ceil x) -> f64; radians for angular operations; finite result required
+- `round`: (round x) -> f64; radians for angular operations; finite result required
+- `trunc`: (trunc x) -> f64; radians for angular operations; finite result required
+- `sinh`: (sinh x) -> f64; radians for angular operations; finite result required
+- `cosh`: (cosh x) -> f64; radians for angular operations; finite result required
+- `tanh`: (tanh x) -> f64; radians for angular operations; finite result required
+- `atan2`: (atan2 y x) -> f64; radians, atan2(y,x)
+- `pow`: (pow a b) -> f64; finite result required
+- `hypot`: (hypot a b) -> f64; finite result required
+- `fmod`: (fmod a b) -> f64; finite result required
+- `fmin`: (fmin a b) -> f64; finite result required
+- `fmax`: (fmax a b) -> f64; finite result required
+- `clamp`: (clamp x lo hi) -> f64; inclusive, ordered bounds
+- `lerp`: (lerp a b t) -> f64; linear interpolation
+- `is_finite`: (is_finite x) -> bool; finite predicate
+- `vec_add`: (vec_add a b) -> [f64]; component sum
+- `vec_sub`: (vec_sub a b) -> [f64]; component difference
+- `vec_dot`: (vec_dot a b) -> f64; inner product
+- `vec_distance`: (vec_distance a b) -> f64; Euclidean distance
+- `vec_len`: (vec_len v) -> f64; Euclidean length
+- `vec_unit`: (vec_unit v) -> [f64]; nonzero unit direction
+- `vec_scale`: (vec_scale v s) -> [f64]; multiply by scalar
+- `vec_cross`: (vec_cross a b) -> [f64]; right handed 3D cross product
+- `mat_identity`: (mat_identity n) -> [[f64]]; square identity
+- `mat_transpose`: (mat_transpose a) -> [[f64]]; rows become columns
+- `mat_mul`: (mat_mul a b) -> [[f64]]; row-major product
+- `mat_vec`: (mat_vec a v) -> [f64]; matrix times column vector
+- `mat_inverse`: (mat_inverse a) -> [[f64]]; square, pivoted Gauss-Jordan inverse
+- `quat_axis`: (quat_axis axis angle) -> [f64]; unit rotation about nonzero 3D axis in radians
+- `quat_euler`: (quat_euler xyz) -> [f64]; radians; apply X then Y then Z
+- `quat_from_to`: (quat_from_to from to) -> [f64]; shortest rotation between directions
+- `quat_mul`: (quat_mul a b) -> [f64]; Hamilton product xyzw
+- `quat_inv`: (quat_inv q) -> [f64]; inverse of nonzero quaternion
+- `quat_rotate`: (quat_rotate q v) -> [f64]; rotate 3D vector
+- `quat_matrix`: (quat_matrix q) -> [[f64]]; 3x3 rotation matrix
+- `quat_slerp`: (quat_slerp a b t) -> [f64]; normalized short arc; 0..1
+
 ### Binary
 
 - `bytes_check`: (bytes_check bytes) -> result [i64] str; validate every byte is in 0..255
@@ -428,6 +482,38 @@ Memory, output, depth and fuel exhaustion are terminal even for result-returning
 - `bytes_repeat`: (bytes_repeat bytes count) -> result [i64] str; repeat zero or more times
 - `bytes_xor`: (bytes_xor left right) -> result [i64] str; XOR equal-length byte arrays
 - `bytes_pad`: (bytes_pad bytes target pad_byte) -> result [i64] str; right-pad without truncation
+
+### Wire
+
+- `pack_u16_le`: (pack_u16_le value) -> [i64]; u16 le serialization
+- `unpack_u16_le`: (unpack_u16_le bytes offset) -> i64; u16 le read
+- `pack_u32_le`: (pack_u32_le value) -> [i64]; u32 le serialization
+- `unpack_u32_le`: (unpack_u32_le bytes offset) -> i64; u32 le read
+- `pack_i32_le`: (pack_i32_le value) -> [i64]; i32 le serialization
+- `unpack_i32_le`: (unpack_i32_le bytes offset) -> i64; i32 le read
+- `pack_i64_le`: (pack_i64_le value) -> [i64]; i64 le serialization
+- `unpack_i64_le`: (unpack_i64_le bytes offset) -> i64; i64 le read
+- `pack_f32_le`: (pack_f32_le values) -> [i64]; f32 le serialization
+- `unpack_f32_le`: (unpack_f32_le bytes offset) -> f64; f32 le read
+- `pack_f64_le`: (pack_f64_le values) -> [i64]; f64 le serialization
+- `unpack_f64_le`: (unpack_f64_le bytes offset) -> f64; f64 le read
+- `pack_u16_be`: (pack_u16_be value) -> [i64]; u16 be serialization
+- `unpack_u16_be`: (unpack_u16_be bytes offset) -> i64; u16 be read
+- `pack_u32_be`: (pack_u32_be value) -> [i64]; u32 be serialization
+- `unpack_u32_be`: (unpack_u32_be bytes offset) -> i64; u32 be read
+- `pack_i32_be`: (pack_i32_be value) -> [i64]; i32 be serialization
+- `unpack_i32_be`: (unpack_i32_be bytes offset) -> i64; i32 be read
+- `pack_i64_be`: (pack_i64_be value) -> [i64]; i64 be serialization
+- `unpack_i64_be`: (unpack_i64_be bytes offset) -> i64; i64 be read
+- `pack_f32_be`: (pack_f32_be values) -> [i64]; f32 be serialization
+- `unpack_f32_be`: (unpack_f32_be bytes offset) -> f64; f32 be read
+- `pack_f64_be`: (pack_f64_be values) -> [i64]; f64 be serialization
+- `unpack_f64_be`: (unpack_f64_be bytes offset) -> f64; f64 be read
+- `bytes_join`: (bytes_join parts) -> [i64]; validate and concatenate byte arrays
+- `json_members`: (json_members object) -> map str; map field names to encoded JSON values
+- `json_elements`: (json_elements array) -> [str]; array of encoded JSON values
+- `json_object`: (json_object fields) -> str; assemble validated JSON members
+- `json_array`: (json_array elements) -> str; assemble validated JSON array
 
 ### Formats
 
@@ -469,3 +555,10 @@ Memory, output, depth and fuel exhaustion are terminal even for result-returning
 
 - `sqlite_query`: (sqlite_query request) -> result str str; optional SQLite CLI, v4 named statement grant only. No SQL or database paths from the caller.
 - `fs_read_chunk`: (fs_read_chunk request) -> result str str; v4 CLI chunk_root only. JSON path, offset and bytes. UTF-8 prefix, empty at EOF.
+
+### Console
+
+- `cli_read`: (cli_read count) -> result [i64] str; CLI input, EOF is empty
+- `cli_write`: (cli_write bytes) -> i64; CLI output, returns 0 on success
+- `cli_print`: (cli_print text) -> i64; CLI text stdout, returns 0 on success
+- `cli_error`: (cli_error text) -> i64; CLI text stderr, returns 0 on success

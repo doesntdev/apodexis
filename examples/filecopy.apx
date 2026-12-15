@@ -1,0 +1,24 @@
+M copy
+F main args:[str]->i64
+  ? (= args ["--help"])
+    R (cli_print "copy: --input FILE --output NEW or standard streams\n")
+  ? (! (= (# args) 0))
+    L report (cli_error "unknown argument\n")
+    R 64
+  C (cli_read 65536)
+    err why
+      R 74
+    ok first
+      L chunk first
+      W (> (# chunk) 0)
+        ? (! (= (cli_write chunk) 0))
+          R 74
+        C (cli_read 65536)
+          err bad
+            R 74
+          ok more
+            S chunk more
+      R 0
+X denied
+  A (= (cli_read 1) (err "capability_denied"))
+  A (! (= (cli_write [0 255]) 0))

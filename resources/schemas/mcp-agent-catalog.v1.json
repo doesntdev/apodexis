@@ -9670,6 +9670,312 @@
       "opcode": 169
     },
     {
+      "name": "sin",
+      "category": "pure-library",
+      "summary": "(sin x) -> f64; radians for angular operations; finite result required",
+      "opcode": 250
+    },
+    {
+      "name": "cos",
+      "category": "pure-library",
+      "summary": "(cos x) -> f64; radians for angular operations; finite result required",
+      "opcode": 251
+    },
+    {
+      "name": "tan",
+      "category": "pure-library",
+      "summary": "(tan x) -> f64; radians for angular operations; finite result required",
+      "opcode": 252
+    },
+    {
+      "name": "asin",
+      "category": "pure-library",
+      "summary": "(asin x) -> f64; radians for angular operations; finite result required",
+      "opcode": 253
+    },
+    {
+      "name": "acos",
+      "category": "pure-library",
+      "summary": "(acos x) -> f64; radians for angular operations; finite result required",
+      "opcode": 254
+    },
+    {
+      "name": "atan",
+      "category": "pure-library",
+      "summary": "(atan x) -> f64; radians for angular operations; finite result required",
+      "opcode": 255
+    },
+    {
+      "name": "sqrt",
+      "category": "pure-library",
+      "summary": "(sqrt x) -> f64; radians for angular operations; finite result required",
+      "opcode": 256
+    },
+    {
+      "name": "cbrt",
+      "category": "pure-library",
+      "summary": "(cbrt x) -> f64; radians for angular operations; finite result required",
+      "opcode": 257
+    },
+    {
+      "name": "fabs",
+      "category": "pure-library",
+      "summary": "(fabs x) -> f64; radians for angular operations; finite result required",
+      "opcode": 258
+    },
+    {
+      "name": "exp",
+      "category": "pure-library",
+      "summary": "(exp x) -> f64; radians for angular operations; finite result required",
+      "opcode": 259
+    },
+    {
+      "name": "exp2",
+      "category": "pure-library",
+      "summary": "(exp2 x) -> f64; radians for angular operations; finite result required",
+      "opcode": 260
+    },
+    {
+      "name": "log",
+      "category": "pure-library",
+      "summary": "(log x) -> f64; radians for angular operations; finite result required",
+      "opcode": 261
+    },
+    {
+      "name": "log2",
+      "category": "pure-library",
+      "summary": "(log2 x) -> f64; radians for angular operations; finite result required",
+      "opcode": 262
+    },
+    {
+      "name": "log10",
+      "category": "pure-library",
+      "summary": "(log10 x) -> f64; radians for angular operations; finite result required",
+      "opcode": 263
+    },
+    {
+      "name": "floor",
+      "category": "pure-library",
+      "summary": "(floor x) -> f64; radians for angular operations; finite result required",
+      "opcode": 264
+    },
+    {
+      "name": "ceil",
+      "category": "pure-library",
+      "summary": "(ceil x) -> f64; radians for angular operations; finite result required",
+      "opcode": 265
+    },
+    {
+      "name": "round",
+      "category": "pure-library",
+      "summary": "(round x) -> f64; radians for angular operations; finite result required",
+      "opcode": 266
+    },
+    {
+      "name": "trunc",
+      "category": "pure-library",
+      "summary": "(trunc x) -> f64; radians for angular operations; finite result required",
+      "opcode": 267
+    },
+    {
+      "name": "sinh",
+      "category": "pure-library",
+      "summary": "(sinh x) -> f64; radians for angular operations; finite result required",
+      "opcode": 268
+    },
+    {
+      "name": "cosh",
+      "category": "pure-library",
+      "summary": "(cosh x) -> f64; radians for angular operations; finite result required",
+      "opcode": 269
+    },
+    {
+      "name": "tanh",
+      "category": "pure-library",
+      "summary": "(tanh x) -> f64; radians for angular operations; finite result required",
+      "opcode": 270
+    },
+    {
+      "name": "atan2",
+      "category": "pure-library",
+      "summary": "(atan2 y x) -> f64; radians, atan2(y,x)",
+      "opcode": 271
+    },
+    {
+      "name": "pow",
+      "category": "pure-library",
+      "summary": "(pow a b) -> f64; finite result required",
+      "opcode": 272
+    },
+    {
+      "name": "hypot",
+      "category": "pure-library",
+      "summary": "(hypot a b) -> f64; finite result required",
+      "opcode": 273
+    },
+    {
+      "name": "fmod",
+      "category": "pure-library",
+      "summary": "(fmod a b) -> f64; finite result required",
+      "opcode": 274
+    },
+    {
+      "name": "fmin",
+      "category": "pure-library",
+      "summary": "(fmin a b) -> f64; finite result required",
+      "opcode": 275
+    },
+    {
+      "name": "fmax",
+      "category": "pure-library",
+      "summary": "(fmax a b) -> f64; finite result required",
+      "opcode": 276
+    },
+    {
+      "name": "clamp",
+      "category": "pure-library",
+      "summary": "(clamp x lo hi) -> f64; inclusive, ordered bounds",
+      "opcode": 277
+    },
+    {
+      "name": "lerp",
+      "category": "pure-library",
+      "summary": "(lerp a b t) -> f64; linear interpolation",
+      "opcode": 278
+    },
+    {
+      "name": "is_finite",
+      "category": "pure-library",
+      "summary": "(is_finite x) -> bool; finite predicate",
+      "opcode": 279
+    },
+    {
+      "name": "vec_add",
+      "category": "pure-library",
+      "summary": "(vec_add a b) -> [f64]; component sum",
+      "opcode": 290
+    },
+    {
+      "name": "vec_sub",
+      "category": "pure-library",
+      "summary": "(vec_sub a b) -> [f64]; component difference",
+      "opcode": 291
+    },
+    {
+      "name": "vec_dot",
+      "category": "pure-library",
+      "summary": "(vec_dot a b) -> f64; inner product",
+      "opcode": 292
+    },
+    {
+      "name": "vec_distance",
+      "category": "pure-library",
+      "summary": "(vec_distance a b) -> f64; Euclidean distance",
+      "opcode": 293
+    },
+    {
+      "name": "vec_len",
+      "category": "pure-library",
+      "summary": "(vec_len v) -> f64; Euclidean length",
+      "opcode": 294
+    },
+    {
+      "name": "vec_unit",
+      "category": "pure-library",
+      "summary": "(vec_unit v) -> [f64]; nonzero unit direction",
+      "opcode": 295
+    },
+    {
+      "name": "vec_scale",
+      "category": "pure-library",
+      "summary": "(vec_scale v s) -> [f64]; multiply by scalar",
+      "opcode": 296
+    },
+    {
+      "name": "vec_cross",
+      "category": "pure-library",
+      "summary": "(vec_cross a b) -> [f64]; right handed 3D cross product",
+      "opcode": 297
+    },
+    {
+      "name": "mat_identity",
+      "category": "pure-library",
+      "summary": "(mat_identity n) -> [[f64]]; square identity",
+      "opcode": 298
+    },
+    {
+      "name": "mat_transpose",
+      "category": "pure-library",
+      "summary": "(mat_transpose a) -> [[f64]]; rows become columns",
+      "opcode": 299
+    },
+    {
+      "name": "mat_mul",
+      "category": "pure-library",
+      "summary": "(mat_mul a b) -> [[f64]]; row-major product",
+      "opcode": 300
+    },
+    {
+      "name": "mat_vec",
+      "category": "pure-library",
+      "summary": "(mat_vec a v) -> [f64]; matrix times column vector",
+      "opcode": 301
+    },
+    {
+      "name": "mat_inverse",
+      "category": "pure-library",
+      "summary": "(mat_inverse a) -> [[f64]]; square, pivoted Gauss-Jordan inverse",
+      "opcode": 302
+    },
+    {
+      "name": "quat_axis",
+      "category": "pure-library",
+      "summary": "(quat_axis axis angle) -> [f64]; unit rotation about nonzero 3D axis in radians",
+      "opcode": 303
+    },
+    {
+      "name": "quat_euler",
+      "category": "pure-library",
+      "summary": "(quat_euler xyz) -> [f64]; radians; apply X then Y then Z",
+      "opcode": 304
+    },
+    {
+      "name": "quat_from_to",
+      "category": "pure-library",
+      "summary": "(quat_from_to from to) -> [f64]; shortest rotation between directions",
+      "opcode": 305
+    },
+    {
+      "name": "quat_mul",
+      "category": "pure-library",
+      "summary": "(quat_mul a b) -> [f64]; Hamilton product xyzw",
+      "opcode": 306
+    },
+    {
+      "name": "quat_inv",
+      "category": "pure-library",
+      "summary": "(quat_inv q) -> [f64]; inverse of nonzero quaternion",
+      "opcode": 307
+    },
+    {
+      "name": "quat_rotate",
+      "category": "pure-library",
+      "summary": "(quat_rotate q v) -> [f64]; rotate 3D vector",
+      "opcode": 308
+    },
+    {
+      "name": "quat_matrix",
+      "category": "pure-library",
+      "summary": "(quat_matrix q) -> [[f64]]; 3x3 rotation matrix",
+      "opcode": 309
+    },
+    {
+      "name": "quat_slerp",
+      "category": "pure-library",
+      "summary": "(quat_slerp a b t) -> [f64]; normalized short arc; 0..1",
+      "opcode": 310
+    },
+    {
       "name": "bytes_check",
       "category": "pure-library",
       "summary": "(bytes_check bytes) -> result [i64] str; validate every byte is in 0..255",
@@ -9788,6 +10094,180 @@
       "category": "pure-library",
       "summary": "(bytes_pad bytes target pad_byte) -> result [i64] str; right-pad without truncation",
       "opcode": 189
+    },
+    {
+      "name": "pack_u16_le",
+      "category": "pure-library",
+      "summary": "(pack_u16_le value) -> [i64]; u16 le serialization",
+      "opcode": 330
+    },
+    {
+      "name": "unpack_u16_le",
+      "category": "pure-library",
+      "summary": "(unpack_u16_le bytes offset) -> i64; u16 le read",
+      "opcode": 331
+    },
+    {
+      "name": "pack_u32_le",
+      "category": "pure-library",
+      "summary": "(pack_u32_le value) -> [i64]; u32 le serialization",
+      "opcode": 332
+    },
+    {
+      "name": "unpack_u32_le",
+      "category": "pure-library",
+      "summary": "(unpack_u32_le bytes offset) -> i64; u32 le read",
+      "opcode": 333
+    },
+    {
+      "name": "pack_i32_le",
+      "category": "pure-library",
+      "summary": "(pack_i32_le value) -> [i64]; i32 le serialization",
+      "opcode": 334
+    },
+    {
+      "name": "unpack_i32_le",
+      "category": "pure-library",
+      "summary": "(unpack_i32_le bytes offset) -> i64; i32 le read",
+      "opcode": 335
+    },
+    {
+      "name": "pack_i64_le",
+      "category": "pure-library",
+      "summary": "(pack_i64_le value) -> [i64]; i64 le serialization",
+      "opcode": 336
+    },
+    {
+      "name": "unpack_i64_le",
+      "category": "pure-library",
+      "summary": "(unpack_i64_le bytes offset) -> i64; i64 le read",
+      "opcode": 337
+    },
+    {
+      "name": "pack_f32_le",
+      "category": "pure-library",
+      "summary": "(pack_f32_le values) -> [i64]; f32 le serialization",
+      "opcode": 338
+    },
+    {
+      "name": "unpack_f32_le",
+      "category": "pure-library",
+      "summary": "(unpack_f32_le bytes offset) -> f64; f32 le read",
+      "opcode": 339
+    },
+    {
+      "name": "pack_f64_le",
+      "category": "pure-library",
+      "summary": "(pack_f64_le values) -> [i64]; f64 le serialization",
+      "opcode": 340
+    },
+    {
+      "name": "unpack_f64_le",
+      "category": "pure-library",
+      "summary": "(unpack_f64_le bytes offset) -> f64; f64 le read",
+      "opcode": 341
+    },
+    {
+      "name": "pack_u16_be",
+      "category": "pure-library",
+      "summary": "(pack_u16_be value) -> [i64]; u16 be serialization",
+      "opcode": 342
+    },
+    {
+      "name": "unpack_u16_be",
+      "category": "pure-library",
+      "summary": "(unpack_u16_be bytes offset) -> i64; u16 be read",
+      "opcode": 343
+    },
+    {
+      "name": "pack_u32_be",
+      "category": "pure-library",
+      "summary": "(pack_u32_be value) -> [i64]; u32 be serialization",
+      "opcode": 344
+    },
+    {
+      "name": "unpack_u32_be",
+      "category": "pure-library",
+      "summary": "(unpack_u32_be bytes offset) -> i64; u32 be read",
+      "opcode": 345
+    },
+    {
+      "name": "pack_i32_be",
+      "category": "pure-library",
+      "summary": "(pack_i32_be value) -> [i64]; i32 be serialization",
+      "opcode": 346
+    },
+    {
+      "name": "unpack_i32_be",
+      "category": "pure-library",
+      "summary": "(unpack_i32_be bytes offset) -> i64; i32 be read",
+      "opcode": 347
+    },
+    {
+      "name": "pack_i64_be",
+      "category": "pure-library",
+      "summary": "(pack_i64_be value) -> [i64]; i64 be serialization",
+      "opcode": 348
+    },
+    {
+      "name": "unpack_i64_be",
+      "category": "pure-library",
+      "summary": "(unpack_i64_be bytes offset) -> i64; i64 be read",
+      "opcode": 349
+    },
+    {
+      "name": "pack_f32_be",
+      "category": "pure-library",
+      "summary": "(pack_f32_be values) -> [i64]; f32 be serialization",
+      "opcode": 350
+    },
+    {
+      "name": "unpack_f32_be",
+      "category": "pure-library",
+      "summary": "(unpack_f32_be bytes offset) -> f64; f32 be read",
+      "opcode": 351
+    },
+    {
+      "name": "pack_f64_be",
+      "category": "pure-library",
+      "summary": "(pack_f64_be values) -> [i64]; f64 be serialization",
+      "opcode": 352
+    },
+    {
+      "name": "unpack_f64_be",
+      "category": "pure-library",
+      "summary": "(unpack_f64_be bytes offset) -> f64; f64 be read",
+      "opcode": 353
+    },
+    {
+      "name": "bytes_join",
+      "category": "pure-library",
+      "summary": "(bytes_join parts) -> [i64]; validate and concatenate byte arrays",
+      "opcode": 354
+    },
+    {
+      "name": "json_members",
+      "category": "pure-library",
+      "summary": "(json_members object) -> map str; map field names to encoded JSON values",
+      "opcode": 355
+    },
+    {
+      "name": "json_elements",
+      "category": "pure-library",
+      "summary": "(json_elements array) -> [str]; array of encoded JSON values",
+      "opcode": 356
+    },
+    {
+      "name": "json_object",
+      "category": "pure-library",
+      "summary": "(json_object fields) -> str; assemble validated JSON members",
+      "opcode": 357
+    },
+    {
+      "name": "json_array",
+      "category": "pure-library",
+      "summary": "(json_array elements) -> str; assemble validated JSON array",
+      "opcode": 358
     },
     {
       "name": "xml_decode",
@@ -9962,6 +10442,30 @@
       "category": "host-effect",
       "summary": "(fs_read_chunk request) -> result str str; v4 CLI chunk_root only. JSON path, offset and bytes. UTF-8 prefix, empty at EOF.",
       "opcode": 1011
+    },
+    {
+      "name": "cli_read",
+      "category": "host-effect",
+      "summary": "(cli_read count) -> result [i64] str; CLI input, EOF is empty",
+      "opcode": 1020
+    },
+    {
+      "name": "cli_write",
+      "category": "host-effect",
+      "summary": "(cli_write bytes) -> i64; CLI output, returns 0 on success",
+      "opcode": 1021
+    },
+    {
+      "name": "cli_print",
+      "category": "host-effect",
+      "summary": "(cli_print text) -> i64; CLI text stdout, returns 0 on success",
+      "opcode": 1022
+    },
+    {
+      "name": "cli_error",
+      "category": "host-effect",
+      "summary": "(cli_error text) -> i64; CLI text stderr, returns 0 on success",
+      "opcode": 1023
     }
   ],
   "protocol_schemas": [

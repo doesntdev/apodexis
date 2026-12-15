@@ -41,7 +41,7 @@ To compile Apodexis source, the host needs:
   `/lib64/ld-linux-x86-64.so.2`.
 - The platform assembler/linker at `/usr/bin/as` and `/usr/bin/ld`.
 - Glibc linker-development files, typically `libc6-dev` on Debian/Ubuntu. Linking
-  uses `-lc`; runtime `libc.so.6` alone does not supply the link-time library or
+  uses `-lm -lc`; runtime `libc.so.6` alone does not supply the link-time library or
   linker script.
 
 On Debian/Ubuntu, the assembler/linker and glibc link-time files are supplied by
@@ -105,6 +105,10 @@ The changed fixture reports ID `a` as changed with no additions or removals.
 Inspect both the execution verdict and the application value: a normal
 `{"tag":"err","error":"reason"}` result can accompany `status: "ok"` and
 process exit zero. ABI errors, traps and resource failures are separate failures.
+
+## Standalone CLI
+
+`bin/animator --help` runs the bundled native motion author. Its source is in `apps/animator/`. Compile your own with `bin/apodexis build examples/filecopy.apx --cli -o ./copy`. The explicit CLI profile takes `[str]` and returns `i64` with operator-selected input and output. See `docs/stdlib/native-applications.md`. Both profiles use system glibc including libm.
 
 ## JSON entrypoints and limits
 

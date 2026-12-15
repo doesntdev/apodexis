@@ -25,7 +25,7 @@ native build and tests require no Python, Rust, Cargo, Node.js, model or API key
 
 An installed bundle compiles Apodexis source with its QBE executable and prebuilt
 support objects, `/usr/bin/as`, `/usr/bin/ld`, and glibc linker-development files
-(typically `libc6-dev` on Debian/Ubuntu). Linking uses `-lc` and
+(typically `libc6-dev` on Debian/Ubuntu). Linking uses `-lm -lc` and
 `/lib64/ld-linux-x86-64.so.2`; runtime `libc.so.6` alone is not a sufficient
 link-time installation. No C compiler is invoked during installed compilation.
 
@@ -47,7 +47,7 @@ markers. There is no dynamic JSON or new ABI/backend path.
 The [repo brief example](repo-brief.md) runs fetch/validation/pagination/reporting
 inside compiled Apodexis using the existing HTTP module and fixed broker grants.
 Its Python3 CLI and served fixtures/oracle are optional; default native
-`all/check/test` remain C/libc only.
+`all/check/test` use C and glibc (libc and libm), including the native animator build.
 
 ## Implementation layout
 
@@ -495,5 +495,5 @@ bounded first-party helper. The broker owns an absolute deadline including
 DNS, connect, optional verified TLS and IPC, and exact helper reaping. Only the
 optional TLS helper dynamically links system OpenSSL. The separately optional
 crypto helper statically links its verified OpenSSL 4.1+ backend; the compiler
-and generated programs remain libc-only.
+and generated programs use glibc including libm.
 See [HTTP client](http-client.md) for the wire, typed module and error semantics.

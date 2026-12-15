@@ -45,6 +45,10 @@ library names or operation availability.
   calls remain ungranted. Host
   observations and effects are not deterministic.
 
+## Standalone application profile
+
+With `build --cli`, `main` must accept `[str]` and return an i64 exit code. The launcher binds UTF-8 argv and operator-selected binary streams, never a JSON envelope. This profile is selected when linking, not by the program or the client. See [native application contracts](stdlib/native-applications.md). The default JSON ABI and MCP are unchanged.
+
 ## Execution policy
 
 Local execution inherits system limits. Fuel is counted, not rationed by default;

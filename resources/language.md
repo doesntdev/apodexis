@@ -24,7 +24,8 @@ compiler's structured diagnostics decide what is accepted.
   locals. Functions and types may refer to declarations elsewhere in the module.
 - Every function has an explicit return type. A zero-argument header is
   `F main->i64`; a zero-argument call is `(main)`.
-- `main` is the JSON entrypoint: zero or one parameter, with supported JSON input
+- `build --cli` requires `F main args:[str]->i64` and uses raw standard streams. See `docs/stdlib/native-applications.md`.
+- By default `main` is the JSON entrypoint: zero or one parameter, with supported JSON input
   types. Helpers can take multiple parameters. Tests invoke helpers directly.
 - `B` benchmark metadata is parsed but is not executable program behavior.
 

@@ -1,0 +1,39 @@
+M spatial
+F close x:f64 y:f64->bool
+  R (< (fabs (- x y)) 0.0000001)
+F main radians:f64->[f64]
+  R (quat_rotate (quat_axis [0.0 1.0 0.0] radians) [1.0 0.0 0.0])
+X real_math
+  A (close (sin (atan2 1.0 0.0)) 1.0)
+  A (close (sqrt (pow 3.0 2.0)) 3.0)
+  A (close (log (exp 2.0)) 2.0)
+  A (close (tan (atan 0.3)) 0.3)
+  A (close (cos (acos 0.7)) 0.7)
+  A (close (sin (asin -0.5)) -0.5)
+  A (close (hypot 3.0 4.0) 5.0)
+  A (= (floor -0.8) -1.0)
+  A (= (ceil -0.8) 0.0)
+  A (= (round 1.5) 2.0)
+  A (= (lerp -2.0 8.0 0.5) 3.0)
+  A (= (clamp 4.0 -2.0 3.0) 3.0)
+X space
+  L x [1.0 0.0 0.0]
+  L y [0.0 1.0 0.0]
+  L z (vec_cross x y)
+  A (= z [0.0 0.0 1.0])
+  A (= (vec_dot x y) 0.0)
+  A (= (vec_unit (vec_scale y 8.0)) y)
+  A (= (vec_sub (vec_add y x) y) x)
+  L m [[2.0 1.0] [1.0 1.0]]
+  A (= (mat_vec m [1.0 1.0]) [3.0 2.0])
+  A (= (mat_mul m (mat_inverse m)) (mat_identity 2))
+  A (= (mat_transpose [[1.0 2.0]]) [[1.0] [2.0]])
+  L q (quat_axis y 1.5707963267948966)
+  L identity [0.0 0.0 0.0 1.0]
+  A (close (vec_distance (quat_mul q (quat_inv q)) identity) 0.0)
+  A (< (vec_len (vec_add (quat_rotate q x) z)) 0.000001)
+  A (close (vec_distance (quat_rotate (quat_from_to x y) x) y) 0.0)
+  A (close (vec_distance (quat_rotate (quat_from_to x (vec_scale x -1.0)) x) (vec_scale x -1.0)) 0.0)
+  A (close (vec_distance (quat_slerp q (vec_scale q -1.0) 0.5) q) 0.0)
+  A (close (vec_distance (mat_vec (quat_matrix q) x) (quat_rotate q x)) 0.0)
+  A (close (vec_distance (quat_euler [0.0 1.5707963267948966 0.0]) q) 0.0)

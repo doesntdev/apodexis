@@ -11,6 +11,8 @@ Choose `--bounded` for the worker budgets or impose OS limits, including a
 wall timeout for a direct executable. MCP and serving enforce the worker
 policy regardless of source. Resource policy never grants host access.
 
+`build --cli` links a standalone program with an explicit local stream launcher. File selection is made by the invoking operator before application execution. Neither hosted calls nor application code can activate that launcher. Keep untrusted strings after `--` when constructing application arguments; do not pass untrusted paths as launcher options. See [the profile contract](docs/stdlib/native-applications.md).
+
 ## Scope
 
 Treat source, JSON input, inline module bundles and MCP requests as untrusted.

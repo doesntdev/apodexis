@@ -243,7 +243,7 @@ static void linked(size_t index){
 #ifdef APX_ARENA_ASAN
         "-O1","-g","-fno-omit-frame-pointer","-fsanitize=address,undefined",
 #endif
-        "tests/test_native_calls.c",obj,"-o",exe,NULL};require(!run(cc),"link generated-entry observer");char *args[]={exe,NULL};require(!run(args),"linked semantic/state/charge proof");
+        "tests/test_native_calls.c",obj,"-lm","-o",exe,NULL};require(!run(cc),"link generated-entry observer");char *args[]={exe,NULL};require(!run(args),"linked semantic/state/charge proof");
 }
 static ApxValue *response(const char *path){
     FILE *f=fopen(path,"rb");require(f!=NULL,"open native envelope");char text[32768];size_t n=fread(text,1,sizeof text-1,f);

@@ -331,7 +331,7 @@ static void linked(void){
 #ifdef APX_ARENA_ASAN
             "-O1","-g","-fno-omit-frame-pointer","-fsanitize=address,undefined",
 #endif
-            "tests/test_native_json.c",obj,"-o",exe,NULL};run(cc);char *entry[]={exe,NULL};run(entry);
+            "tests/test_native_json.c",obj,"-lm","-o",exe,NULL};run(cc);char *entry[]={exe,NULL};run(entry);
     }
     cleanup();require(!*directory,"remove owned generated fixtures");
 }

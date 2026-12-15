@@ -1,0 +1,17 @@
+M data
+F main values:[f64]->[i64]
+  R (pack_f32_le values)
+X raw
+  L payload (main [1.0 -2.0])
+  A (= payload [0 0 128 63 0 0 0 192])
+  A (= (unpack_f32_le payload 4) -2.0)
+  A (= (unpack_f64_le (pack_f64_le [0.125]) 0) 0.125)
+  A (= (pack_u16_le 4097) [1 16])
+  A (= (pack_u32_be 65538) [0 1 0 2])
+  A (= (unpack_u32_le (pack_u32_le 4294967295) 0) 4294967295)
+  A (= (unpack_i64_be (pack_i64_be -3) 0) -3)
+  A (= (bytes_join [[1 2] [0 255]]) [1 2 0 255])
+X object_fields
+  L fields (json_members "{\"n\":1}")
+  A (= (json_object fields) "{\"n\":1}")
+  A (= (json_elements "[2,true]") ["2" "true"])

@@ -9,14 +9,14 @@ FAMILIES = {
     'basic': 'arithmetic, comparisons, casts, builders, variants',
     'collections': 'arrays, maps, records, sort, filter, unique, index and group',
     'text': 'UTF-8, split, join, normalize, regex, format, parse numbers',
-    'math': 'exact decimals, rounding modes, statistics, powers',
+    'math': 'f64 trigonometry, vectors, matrices, quaternions, decimals, statistics',
     'csv': 'CSV parse, encode, select, typed table and CSV decoding',
     'dates': 'calendar arithmetic, UTC timestamps, ISO durations',
-    'binary': 'byte arrays, Base64, hex, SHA-256',
+    'binary': 'byte arrays, endian codecs, JSON fragments, Base64, hex, SHA-256',
     'formats': 'typed JSON, projection, JSON Pointer, XML, YAML',
     'archive': 'in-memory gzip and ZIP',
     'stream': 'incremental line and CSV framing',
-    'effects': 'denied-by-default file, network, SQLite, key and system calls',
+    'effects': 'CLI streams, denied-by-default file, network, SQLite, key and system calls',
 }
 GUIDES = {'editing':'saved tools, versions, replace a declaration and preview',
           'modules':'imports, exports and inline bundles', 'effects':'operator policies and host boundaries'}
@@ -24,14 +24,14 @@ NOTES = {
     'basic':'N means matching i64 or f64, T/U are placeholders. Operators are prefix. Both boolean operands run. Checked indexing and builder capacity trap.',
     'collections':'T is a concrete type; Row a struct. Scalar sort keys: i64, f64, bool, str. Sort ascending, stable; strings compare UTF-8 bytes. unique keeps first occurrences. Only filter accepts a function name. Field selectors are literal. group_by preserves row order. index_by and map_finish reject duplicate keys. Map keys enumerate sorted; insertion returns a new value.',
     'text':'str_chars, str_char, str_slice and str_find use Unicode scalar positions; #, pad widths and regex_search use UTF-8 bytes. Case folding and whitespace are ASCII. Regex supports ^ $ . ASCII classes/ranges and ? * +, no alternation or groups. Match covers all input; search returns first byte offset or -1. str_format substitutes {} and escapes {{ }}. Empty delimiters/needles for splitting/replacement trap.',
-    'math':'Canonical signed decimal strings, scale 0..9, signed i64 scaled result. Modes: 0 truncate, 1 nearest ties away, 2 nearest ties to even, 3 floor. Round inputs to scale before exact-scale arithmetic. Multiply/divide truncate. Invalid decimals, scale, domain, overflow or empty statistics trap. Statistics: 1..4096 items, population unless sample specified.',
+    'math':'Spatial functions: finite f64, radians, right handed. Vectors [f64], matrices [[f64]] by row, quaternion xyzw. Invalid shapes, domains or nonfinite results trap. Decimal functions: canonical signed decimal strings, scale 0..9, signed i64 scaled result. Modes: 0 truncate, 1 nearest ties away, 2 nearest ties to even, 3 floor. Round inputs to scale before exact-scale arithmetic. Multiply/divide truncate. Invalid decimals, scale, domain, overflow or empty statistics trap. Statistics: 1..4096 items, population unless sample specified.',
     'csv':'Rows must be rectangular. Comma delimiter; doubled quotes, quoted multiline cells, LF/CRLF. csv_encode emits LF without trailing newline. Typed rows: pass a flat struct name, not a string. First row must name all fields once, any order. Cells: str, i64, f64, bool (true/false); no trimming. Check err before using output.',
     'dates':'Proleptic Gregorian YYYY-MM-DD, years 0001..9999. Dates are days since 1970-01-01. Timestamps are Unix seconds, strict YYYY-MM-DDTHH:MM:SSZ or ±HH:MM up to 14:00. Format UTC. No leap seconds, fractions or local timezone. Month addition clamps. ISO durations use whole seconds (days, hours, minutes, seconds).',
-    'binary':'Bytes = [i64], each 0..255. Base64 is canonical standard padded, including zero spare bits. Hex is even-length lowercase. Invalid bytes trap in hashing; validate first. sha256_join hashes raw concatenation. NUL is valid UTF-8.',
+    'binary':'Pack/unpack words: signed i32/i64, unsigned u16/u32, finite IEEE f32/f64. le/be byte order. Float packing accepts arrays. Out-of-range fields trap. Bytes = [i64], each 0..255. Base64 is canonical standard padded, including zero spare bits. Hex is even-length lowercase. Invalid bytes trap in hashing; validate first. sha256_join hashes raw concatenation. NUL is valid UTF-8.',
     'formats':'json_decode requires exact fields; json_decode_fields ignores extra struct fields recursively, still requires declared ones. Pass the type itself, not a string. JSON Pointer returns encoded JSON text; escape ~ as ~0 and / as ~1. XML returns a tree with name, attributes, text, children; no DTD. YAML supports only flat block maps. Use json_decode on returned JSON text.',
     'archive':'Bytes are [i64] in 0..255. One gzip member, one named ZIP output, multiple ZIP entries readable. Relative safe file names only. No extraction to disk. 8 MiB and expansion bounds apply.',
     'stream':'Pass carry, next UTF-8 chunk and final bool. First output item is next carry; remainder are complete records. Final flush emits a trailing fragment. LF/CRLF; CSV preserves quoted newlines. 1 MiB carry, 8 MiB combined, at most 100000 records.',
-    'effects':'Host operations return err capability_denied in authoring MCP and source tests. No ambient access. See apodexis://guide/effects for CLI/serving distinctions.',
+    'effects':'Only build --cli enables cli_* streams; otherwise reads return err capability_denied and writes return 77. Other host operations return err capability_denied in authoring MCP and source tests. No ambient access. See apodexis://guide/effects for CLI/serving distinctions.',
 }
 # These compiler intrinsics have no monomorphic registry signature.
 SPECIAL = {
@@ -95,6 +95,8 @@ def ty(code):
 
 def family(name,code,group):
     if code>=1000: return 'effects'
+    if group=='spatial': return 'math'
+    if group=='wire': return 'binary'
     if group: return 'csv' if group=='table' else group
     if name.startswith('json_'): return 'formats'
     if name.startswith(('str_', 'parse_')): return 'text'
@@ -151,7 +153,7 @@ def generate(entries,registry):
             if name=='decimal_round': hint='explicit mode'
             lines.append(sig+('  ; '+hint if hint and len(hint)<=66 else ''))
         lines+=['```']
-        compact+=['']+[line.split('  ; ',1)[0] for line in lines]
+        compact+=['']+[line.split('  ; ',1)[0] for line in lines if line.startswith('(')]
         examples=[ex for _,group,_,_,ex,_ in rows if group==topic and ex]
         lines+=['','Types and argument labels describe positions, not named arguments. Call with values as in the core guide.']
         if examples:lines+=['','Examples:','```text',*examples,'```']
