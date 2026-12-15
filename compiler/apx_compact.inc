@@ -135,3 +135,24 @@ static ApxStmt *guarded_binding(Parser *p, Line *line, unsigned indent, unsigned
     p->extra -= 2;
     return match;
 }
+
+/* Resolve only after collecting every declaration. Preserve calls to user
+ * functions and record constructors, including forward references. */
+static void expand_calls(ApxContext *ctx, ApxProgram *program, ApxExpr *e) {
+    if (e->kind == APX_CALL_EXPR) {
+        const char *target = compact_builtin(e->text);
+        if (target && !apx_find_function(program,e->text) && !apx_find_decl(program,e->text)) {
+            if (apx_find_function(program,target) || apx_find_decl(program,target))
+                apx_fail(ctx,"P001","parse","unexpected_token",e->span,"canonical alias target is shadowed");
+            e->text = apx_copy(ctx,target,strlen(target));
+        }
+    }
+    for (ApxArg *a=e->args; a; a=a->next) expand_calls(ctx,program,a->expr);
+}
+static void expand_body(ApxContext *ctx, ApxProgram *program, ApxStmt *body) {
+    for (ApxStmt *s=body; s; s=s->next) {
+        expand_calls(ctx,program,s->expr);
+        expand_body(ctx,program,s->body);
+        for (ApxArm *a=s->arms; a; a=a->next) expand_body(ctx,program,a->body);
+    }
+}

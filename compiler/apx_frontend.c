@@ -1,6 +1,7 @@
 /* Standalone Apodexis syntax + static semantics. C99, libc only.
  * The arena is compile-time storage, never a runtime execution environment. */
 #include "apx_frontend.h"
+#include "apx_vocabulary.h"
 #include "apx_qbe.h"
 #include "apx_hash.h"
 #include "apx_unicode.h"
@@ -556,6 +557,8 @@ static ApxProgram *parse_program(ApxContext *ctx) {
             end_tokens(ctx, tokens); f->body = parse_block(&p, 2); *tt = f; tt = &f->next;
         } else apx_fail(ctx, "P001", "parse", "unexpected_token", l->span, "unknown top-level declaration");
     }
+    for (ApxFunction *f=program->functions; f; f=f->next) expand_body(ctx,program,f->body);
+    for (ApxFunction *f=program->tests; f; f=f->next) expand_body(ctx,program,f->body);
     return program;
 }
 /* Canonical formatting is AST-based, removing comments, B declarations and CRLF. */

@@ -131,4 +131,12 @@ static void binding_tests(void){
     error("M m\nF main->i64\n  L? x (parse_i64 \"5\") else R 0\n","P001","unexpected_token");
     error("M m\nF main->i64\n  L? x0 (parse_i64 \"0\") else R 1\n  L? x1 (parse_i64 \"0\") else R 1\n  L? x2 (parse_i64 \"0\") else R 1\n  L? x3 (parse_i64 \"0\") else R 1\n  L? x4 (parse_i64 \"0\") else R 1\n  L? x5 (parse_i64 \"0\") else R 1\n  L? x6 (parse_i64 \"0\") else R 1\n  L? x7 (parse_i64 \"0\") else R 1\n  L? x8 (parse_i64 \"0\") else R 1\n  L? x9 (parse_i64 \"0\") else R 1\n  L? x10 (parse_i64 \"0\") else R 1\n  L? x11 (parse_i64 \"0\") else R 1\n  L? x12 (parse_i64 \"0\") else R 1\n  L? x13 (parse_i64 \"0\") else R 1\n  L? x14 (parse_i64 \"0\") else R 1\n  L? x15 (parse_i64 \"0\") else R 1\n  L? x16 (parse_i64 \"0\") else R 1\n  L? x17 (parse_i64 \"0\") else R 1\n  L? x18 (parse_i64 \"0\") else R 1\n  L? x19 (parse_i64 \"0\") else R 1\n  L? x20 (parse_i64 \"0\") else R 1\n  L? x21 (parse_i64 \"0\") else R 1\n  L? x22 (parse_i64 \"0\") else R 1\n  L? x23 (parse_i64 \"0\") else R 1\n  L? x24 (parse_i64 \"0\") else R 1\n  L? x25 (parse_i64 \"0\") else R 1\n  L? x26 (parse_i64 \"0\") else R 1\n  L? x27 (parse_i64 \"0\") else R 1\n  L? x28 (parse_i64 \"0\") else R 1\n  L? x29 (parse_i64 \"0\") else R 1\n  L? x30 (parse_i64 \"0\") else R 1\n  L? x31 (parse_i64 \"0\") else R 1\n  L? x32 (parse_i64 \"0\") else R 1\n  R 2\n","P001","nesting_limit_exceeded");
 }
-int main(void){binding_tests();projection_tests();inline_tests();postfix_tests();push_tests();inference_tests();printf("native compact authoring steps 1-3: %u assertions PASS\n",assertions);return 0;}
+static void vocabulary_tests(void){
+    equivalent("M m\nF main s:str->str\n  R (lower (trim s))\n",
+               "M m\nF main s:str->str\n  R (str_lower_ascii (str_trim s))\n");
+    equivalent("M m\nF main s:str->str\n  R (split s)\nF split s:str->str\n  R s\n",
+               "M m\nF main s:str->str\n  R (split s)\nF split s:str->str\n  R s\n");
+    equivalent("M m\nT lower struct\n  n:i64\nF main n:i64->lower\n  R (lower n=n)\n",
+               "M m\nT lower struct\n  n:i64\nF main n:i64->lower\n  R (lower n=n)\n");
+}
+int main(void){vocabulary_tests();binding_tests();projection_tests();inline_tests();postfix_tests();push_tests();inference_tests();printf("native compact authoring steps 1-3: %u assertions PASS\n",assertions);return 0;}

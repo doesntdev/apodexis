@@ -111,7 +111,8 @@ static const char *after_word(const char *s, const char *word, size_t n) {
 size_t apx_find_docs(const char *q, int exact, size_t limit, const ApxDoc **out) {
     if (!q || !out || !limit || limit > 8 || strlen(q) > 256)
         return 0;
-    const ApxDoc *preferred = suggest_builtin(q, exact);
+    const char *canonical = compact_builtin(q);
+    const ApxDoc *preferred = suggest_builtin(canonical ? canonical : q, exact);
     if (exact) {
         if (preferred)
             out[0] = preferred;

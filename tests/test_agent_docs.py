@@ -108,20 +108,19 @@ class MCP(unittest.TestCase):
             with self.subTest(rule=rule):self.assertIn(rule.lower(),compact.lower())
         self.assertEqual(len(re.findall(r'^\([^ )]+(?: |\))',compact,re.M)),len(OPS))
 
-    def test_missing_string_prefix_is_advice_only(self):
-        for name in ('starts_with','split','ends_with','trim','find','slice','format','get','opaque_fn'):
-            with self.subTest(name=name):
-                src=f'M a\nF main s:str->bool\n  R ({name} s "[")\n'
-                reply=self.client.rpc('tools/call',dict(name='apodexis_check',arguments=dict(source=src)))
-                self.assertTrue(reply['isError'])
-                diag=reply['structuredContent']['diagnostics'][0]
-                self.assertEqual(diag['code'],'N101')
-                self.assertEqual(self.client.call('lookup',name=name)['matches'],[])
-                if name in ('starts_with','split','ends_with','trim'):
-                    row,=self.client.call('lookup',name='str_'+name)['matches']
-                    self.assertIn('Suggested: '+row['signature'],diag['message'])
-                else:
-                    self.assertNotIn('Suggested:',diag['message'])
+    def test_compact_call_names_are_explicit(self):
+        for name, canonical in {'trim': 'str_trim', 'split': 'str_split', 'join': 'str_join', 'starts_with': 'str_starts_with', 'ends_with': 'str_ends_with', 'replace': 'str_replace', 'normalize': 'str_normalize', 'lower': 'str_lower_ascii', 'upper': 'str_upper_ascii', 'repeat': 'str_repeat'}.items():
+            row, = self.client.call('lookup',name=name)['matches']
+            self.assertEqual(row['name'],canonical)
+            short = f'M a\nF main s:str->str\n  R ({name} s)\n'
+            fmt = self.client.call('format',source=short)['source']
+            self.assertIn(f'({canonical} s)',fmt)
+        for name in ('find','slice','format','get','opaque_fn'):
+            src=f'M a\nF main s:str->bool\n  R ({name} s "[")\n'
+            diag=self.client.rpc('tools/call',dict(name='apodexis_check',arguments=dict(source=src)))['structuredContent']['diagnostics'][0]
+            self.assertEqual(diag['code'],'N101')
+            self.assertNotIn('Suggested:',diag['message'])
+            self.assertEqual(self.client.call('lookup',name=name)['matches'],[])
         self.assertEqual(self.client.call('check',source='M helper\nF split s:str->str\n  R s\nF main s:str->str\n  R (split s)\n')['status'],'ok')
 
     def test_asset_read_cannot_access_server_files(self):
@@ -153,6 +152,14 @@ class MCP(unittest.TestCase):
         answer=self.client.call('run',source=bundled['source'],input=7,
                                 limits=dict(fuel=10000,max_input_bytes=1024,max_output_bytes=1024))
         self.assertEqual(answer['output'],8)
+
+    def test_compact_alias_is_local_to_dependency(self):
+        entry='M root\nI h "helper"\nF lower s:str->str = "wrong"\nF main s:str->str = (h::clean s)\n'
+        dep='M helper\nV clean\nF clean s:str->str = (lower (trim s))\n'
+        src=self.client.call('bundle',source=entry,modules={'helper':dep})['source']
+        reply=self.client.call('run',source=src,input=' HELLO ',
+                               limits=dict(fuel=10000,max_input_bytes=1024,max_output_bytes=1024))
+        self.assertEqual(reply['output'],'hello')
 
     def test_plain_stdio(self):
         req=[('initialize',{}),('notifications/initialized',{}),('tools/list',{}),

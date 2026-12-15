@@ -1,5 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 #include "apx_modules.h"
+#include "apx_vocabulary.h"
 #include <ctype.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -84,10 +85,16 @@ static int assemble_module(Link *l,Module *m,int root_module){size_t pos=0;int i
   if(top)in_type=!strcmp(head,"T");
   char **repl=calloc(count,sizeof *repl);if(!repl){token_free(t,count);l->error="module_allocation_failed";return 0;}
   if(top&&count>1&&(!strcmp(head,"T")||!strcmp(head,"F")||!strcmp(head,"X")))repl[1]=qualified(m->id,t[1].text);
-  if(top&&!strcmp(head,"F")){for(size_t i=2;i<count;i++)if(!strcmp(t[i].text,":")||!strcmp(t[i].text,"->")){size_t next=type_ref(l,m,t,count,i+1,repl,0);i=next?next-1:i;}}
+  if(top&&!strcmp(head,"F")){for(size_t i=2;i<count&&strcmp(t[i].text,"=");i++)if(!strcmp(t[i].text,":")||!strcmp(t[i].text,"->")){size_t next=type_ref(l,m,t,count,i+1,repl,0);i=next?next-1:i;}}
   else if(in_type&&!top){for(size_t i=1;i<count;i++)if(!strcmp(t[i].text,":")){size_t next=type_ref(l,m,t,count,i+1,repl,0);i=next?next-1:i;}}
   else if(!top&&!strcmp(head,"L")&&count>3&&!strcmp(t[2].text,":"))type_ref(l,m,t,count,3,repl,0);
   for(size_t i=0;i+1<count&&!l->error;i++)if(!strcmp(t[i].text,"(")){if(!rename_ref(l,m,t,count,i+1,repl,0))break;
+   /* A dependency's shorthand must not bind to a same-named root helper. */
+   const char *compact=compact_builtin(t[i+1].text);
+   if(compact && !repl[i+1] && !symbol(m,t[i+1].text)){
+    if(symbol(m,compact)||symbol(&l->modules[0],compact)){l->error="shadowed_alias_target";break;}
+    repl[i+1]=copy(compact,strlen(compact));if(!repl[i+1]){l->error="module_allocation_failed";break;}
+   }
    if(!strcmp(t[i+1].text,"filter")&&!symbol(m,"filter")&&!filter_ref(l,m,t,count,i,repl))break;
    if(i+2<count&&(!strcmp(t[i+1].text,"table_decode")||!strcmp(t[i+1].text,"csv_decode"))&&!symbol(m,t[i+1].text))
        type_ref(l,m,t,count,i+2,repl,0);
