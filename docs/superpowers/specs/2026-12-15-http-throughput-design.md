@@ -1,0 +1,8 @@
+# Native TCP and HTTP throughput
+
+Optimize the shipped web workload in the six requested stages. Preserve the native ABI, deterministic charges for existing builtins, byte quotas, deadlines, process isolation, immutable values and external layouts. No public listener, deployment, credential changes or interpreter. Only generic transport, data operations or compiler work belongs in Apodexis; the independent web repo owns HTTP and application logic.
+
+## Approaches
+A single-use prefork pool keeps the process boundary; sharing mutable workers would require proving a reset of every reachable state. Trusted startup can receive two copies of a single descriptor over a private socket, permanently discarded before guest execution. Parent remains sole owner of admission and teardown. For concurrency, event-based admission should distinguish idle peers from runnable work while preserving the generic full-duplex contract. Avoid HTTP parsing in the parent. Keep hard ceilings on queued peers and lifetimes.
+
+Collect benchmark-only measurements rather than guessing which compiler operations matter. Favor views whose owner outlives the consumer and prepared immutable metadata, not caching page responses. Keep original ELF and original benchmark inputs. Compare uninstrumented builds identically and validate all response bytes. A faster invalid run does not count. For targeted changes use controlled A/B measurements (at least three alternating observations, median improvement above 5% or independently measured elimination of the targeted cost); measure capacity separately. Preserve unfavorable evidence. Final four-way comparison: original, final, Node.js and Rust on the original request mix including fresh TCP. No claim of general language parity.
