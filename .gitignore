@@ -10,6 +10,7 @@
 
 # Local tooling, planning and scratch data.
 /.scratch/
+/.local/
 /graphify-out/
 /tmp/
 __pycache__/
