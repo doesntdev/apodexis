@@ -1,0 +1,123 @@
+"""Run from repository root. Optionally set APX_APP to a relocated distribution."""
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import unittest
+
+from test_stdlib_integration import Client
+
+APP = Path(os.environ.get('APX_APP', '.')).resolve()
+RESOURCE = APP / 'resources'
+CATALOG = json.loads((RESOURCE / 'schemas/mcp-agent-catalog.v1.json').read_bytes())
+OPS = {entry['name'] for entry in CATALOG['builtins']}
+TOPICS = 'core index compact'.split()
+FAMILIES = 'basic collections text math csv dates binary formats archive stream effects'.split()
+WORKFLOWS = 'editing effects modules'.split()
+NEW = {f'apodexis://{prefix}/{topic}': RESOURCE / 'agent' / prefix / (topic+'.md')
+       for prefix, topics in [('spec', TOPICS), ('stdlib', FAMILIES), ('guide', WORKFLOWS)] for topic in topics}
+
+
+class Guides(unittest.TestCase):
+    def test_coverage(self):
+        for path in NEW.values():
+            self.assertTrue(path.is_file(), path.name)
+        compact=NEW['apodexis://spec/compact'].read_text()
+        self.assertLess(len(compact.encode()), 23000)
+        names=[]
+        for family in FAMILIES:
+            s=NEW['apodexis://stdlib/'+family].read_text()
+            for line in s.splitlines():
+                if ' -> ' in line and line.startswith('('):
+                    names.append(line[1:].split(')')[0].split()[0])
+        self.assertCountEqual(names,OPS)
+        for name in names:
+            self.assertRegex(compact,r'(?m)^\('+re.escape(name)+r'(?: |\))')
+        self.assertNotIn('sorting builtin, arbitrary',(RESOURCE/'language.md').read_text())
+
+    def test_examples(self):
+        blocks=re.findall(r'```apodexis\n(.*?)```', NEW['apodexis://spec/core'].read_text(),re.S)
+        self.assertGreaterEqual(len(blocks),2)
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/'demo.apx'
+            for block in blocks:
+                p.write_text(block)
+                result=subprocess.run([APP/'bin/apodexis','test',p,'--json'],text=True,capture_output=True,timeout=10)
+                self.assertEqual(result.returncode,0,result.stdout[:500])
+                self.assertTrue(json.loads(result.stdout)['tests'])
+
+
+class MCP(unittest.TestCase):
+    def setUp(self):
+        tmp=tempfile.TemporaryDirectory();self.addCleanup(tmp.cleanup)
+        self.client=Client(APP/'bin/apx-mcp',tmp.name)
+        self.addCleanup(self.stop)
+        init=self.client.rpc('initialize',{})
+        print('{"jsonrpc":"2.0","method":"notifications/initialized"}',file=self.client.p.stdin,flush=True)
+        self.assertIn('apodexis://spec/core',init['instructions'])
+
+    def stop(self):
+        p=self.client.p
+        assert p.stdin and p.stdout
+        p.stdin.close();self.assertEqual(p.wait(timeout=10),0);p.stdout.close()
+
+    def invalid(self,method,params):
+        with self.assertRaises(AssertionError) as err:
+            self.client.rpc(method,params)
+        self.assertIn('-32602',str(err.exception))
+
+    def test_resources(self):
+        rows=self.client.rpc('resources/list',{})['resources']
+        self.assertCountEqual([r['uri'] for r in rows],[r['uri'] for r in CATALOG['resources']])
+        for uri,path in NEW.items():
+            data,=self.client.rpc('resources/read',{'uri':uri})['contents']
+            self.assertEqual(data,dict(uri=uri,mimeType='text/markdown',text=path.read_text()))
+        for uri in ['apodexis://spec/core\0x','apodexis://stdlib/../language','apodexis://spec/unknown']:
+            self.invalid('resources/read',dict(uri=uri))
+
+    def test_lookup(self):
+        tools=self.client.rpc('tools/list',{})['tools']
+        self.assertSetEqual({t['name'] for t in tools},{t['name'] for t in CATALOG['tools']})
+        for name in sorted(OPS):
+            row,=self.client.call('lookup',name=name)['matches']
+            self.assertEqual(name,row['name'])
+            self.assertIn(row['signature'],NEW[row['uri']].read_text())
+            self.assertTrue(row['detail'])
+        entry,=self.client.call('lookup',name='decimal_round')['matches']
+        self.assertIn('ties to even',entry['detail'])
+        self.assertIn('1.02',entry['example'])
+        self.assertEqual(self.client.call('lookup',name='not_a_builtin')['matches'],[])
+
+    def test_find(self):
+        for q,first in [('group records by field','group_by'),('sortBy','sort_by'),('sha256','sha256'),
+                        ('round money','decimal_round'),('parse csv','csv_parse'),('hash text','sha256_text'),
+                        ('remove duplicates','unique'),('lookup map key','map_get'),('zip list','archive_zip_list')]:
+            result=self.client.call('find',query=q,limit=3)
+            self.assertEqual(result,self.client.call('find',query=q,limit=3))
+            self.assertLessEqual(len(result['matches']),3)
+            self.assertEqual(result['matches'][0]['name'],first,q)
+        self.assertFalse(self.client.call('find',query='qzxvvunrelated')['matches'])
+        self.assertEqual(len(self.client.call('find',query='decimal',limit=1)['matches']),1)
+        for tool,kw in [('find',{'query':'x','limit':v}) for v in [False,0,9,1.5]]+[
+                ('lookup',{'name':'sort\0x'}),('find',{'query':'\t '}),('find',{'query':'x'*257}),
+                ('find',{'query':'foo','extra':1}),('lookup',{'name':'foo','source':'other'})]:
+            self.invalid('tools/call',dict(name='apodexis_'+tool,arguments=kw))
+        self.assertTrue(self.client.call('find',query='hash')['matches'])
+
+    def test_hints(self):
+        for src,code,want in [('  R (sortBy xs rank)','N101','sort_by'),('  R (decimal_round "1.2" 2)','T101','mode'),
+                              ('  (push xs 3)\n  R xs','P001','P out value'),('  L v []\n  R xs','T101','L v:[i64] []')]:
+            data=self.client.rpc('tools/call',dict(name='apodexis_check',arguments=dict(source='M app\nF main xs:[i64]->[i64]\n'+src+'\n')))
+            self.assertTrue(data['isError'])
+            diag=data['structuredContent']['diagnostics'][0]
+            self.assertEqual(diag['code'],code)
+            self.assertIn(want,diag['message'])
+            self.assertIn('span',diag)
+        for expr in ['sortBy','(nonsensical_missing_function xs)']:
+            response=self.client.rpc('tools/call',dict(name='apodexis_check',arguments=dict(source='M a\nF main xs:[i64]->[i64]\n  R '+expr+'\n')))
+            self.assertNotIn('Suggested',response['structuredContent']['diagnostics'][0]['message'])
+
+if __name__=='__main__':
+    unittest.main()

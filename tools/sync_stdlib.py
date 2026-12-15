@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import re
 import textwrap
+from agent_docs import generate
 
 ROOT = Path(__file__).resolve().parents[1]
 OPS = ROOT / 'runtime/stdlib'
@@ -31,7 +32,7 @@ def extensions():
                 for t in args.split(',') + [result]:
                     assert re.fullmatch(r'[AMOR]*[ISFB]', t), (name, t)
             yield group, dict(name=name, category='host-effect' if int(num) >= 1000 else 'pure-library',
-                              summary=summary, opcode=int(num))
+                              summary=summary, opcode=int(num)), args, result
 
 
 def main():
@@ -42,7 +43,8 @@ def main():
     original = json.loads(doc)['builtins']
     legacy = [x for x in original if x.get('opcode',0) < 58 or 1001 <= x.get('opcode',0) <= 1009]
     assert len(legacy) == 66 and legacy[-1]['opcode'] == 57
-    rows = list(extensions())
+    definitions = list(extensions())
+    rows = [(group, spec) for group, spec, _, _ in definitions]
     entries = legacy + [v for _,v in rows]
     assert len(entries) == len({x['name'] for x in entries})
     ids = [v['opcode'] for _,v in rows]
@@ -64,10 +66,12 @@ def main():
             lines += ['', '### '+group.title(), '']
             prior = group
         lines.append('- `'+spec['name']+'`: '+spec['summary'])
+    pages, _ = generate(entries, {spec['name']:(group, a, r) for group,spec,a,r in definitions})
     failed = []
-    for path, text in [(CAT, updated), (STD, '\n'.join(lines)+'\n')]:
-        if path.read_text() != text:
+    for path, text in [(CAT, updated), (STD, '\n'.join(lines)+'\n'), *pages.items()]:
+        if not path.is_file() or path.read_text() != text:
             if args.write:
+                path.parent.mkdir(parents=True,exist_ok=True)
                 path.write_text(text)
             else:
                 failed.append(path.name)

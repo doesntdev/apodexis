@@ -1,8 +1,9 @@
 # Apodexis language: complete implemented authoring reference
 
 This resource, `apodexis://spec/types`, and `apodexis://spec/stdlib` describe the
-implemented compiler exposed by this MCP server. Read all three before writing
-code. They define the implemented language and its supported operations. The
+implemented compiler exposed by this MCP server. For a short start read
+`apodexis://spec/core` and `apodexis://spec/index`, then the relevant topics.
+These full references remain available when you need more detail. The
 compiler's structured diagnostics decide what is accepted.
 
 ## Source grammar and layout
@@ -157,8 +158,8 @@ X cases
 
 ## MCP authoring workflow and exact success conditions
 
-1. Discover `apodexis_capabilities`; read the three spec resources and, if useful,
-   `apodexis://examples`. Resource reads are MCP `resources/read` operations, not
+1. Discover `apodexis_capabilities`; start with core and index, or read
+   `apodexis://spec/compact` for all signatures. Resource reads are MCP `resources/read` operations, not
    filesystem reads. Clients exposing only function tools can bridge this
    operation as a resource-reading tool; its URI must be a discovered resource.
 2. Write a complete module, including useful `X` assertions for normal, empty,
@@ -243,7 +244,7 @@ is a typed string-keyed immutable map. Array updates return new values; use
 changes old aliases. See the complete builtin signatures in the stdlib resource.
 
 Host operations are `fs_read`, `fs_write`, `env_get`, `clock_ms`, `random_hex`,
-`http_get`, `http_request`, `pqc_seal` and `pqc_open`. They return typed results,
+`http_get`, `http_request`, `pqc_seal`, `pqc_open`, `fs_read_chunk` and `sqlite_query`. They return typed results,
 not ambient access. By default all return
 `(err "capability_denied")`. CLI `run --capabilities policy.json` activates an
 operator-owned policy. A separate `serve --manifest` mode can bind fixed policies
@@ -257,7 +258,8 @@ Application encryption uses an optional helper and named v3 operator key grants.
 Key generation is operator CLI only, not a builtin/MCP tool. Read the stdlib and
 [post-quantum guide](../docs/post-quantum.md), rather than putting keys in source.
 
-There are still no closures, general function values, sorting builtin, arbitrary
-host commands, database adapters, HTTP listeners or automatic package registry.
+`sort` and `sort_by` are stable. Read-only SQLite uses operator-named queries
+in an optional CLI profile. There are no closures, general function values,
+arbitrary host commands, HTTP listeners or automatic package registry.
 Use native modules, typed values and the published catalog rather than inventing
 unsupported names.
