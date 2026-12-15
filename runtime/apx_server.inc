@@ -6,9 +6,9 @@
 #include <sys/signalfd.h>
 #include <time.h>
 
-enum { TCP_SLOTS = 32, TCP_BYTE_LIMIT = 8388608 };
+enum { TCP_SLOTS = 32, TCP_CONNECTIONS = 256, TCP_BYTE_LIMIT = 8388608 };
 struct TcpGrant {
-    unsigned port, workers, ms, input, output;
+    unsigned port, workers, ms, input, output, connections;
     const char *asset_root;
     int argc;
     char **argv;
@@ -36,7 +36,8 @@ static int tcp_options(int argc, char **argv, struct TcpGrant *g) {
         {"--bind", NULL, 0, 0}, {"--port", &g->port, 65535, 0},
         {"--workers", &g->workers, TCP_SLOTS, 0}, {"--timeout-ms", &g->ms, 30000, 0},
         {"--max-input-bytes", &g->input, TCP_BYTE_LIMIT, 0},
-        {"--max-output-bytes", &g->output, TCP_BYTE_LIMIT, 0}
+        {"--max-output-bytes", &g->output, TCP_BYTE_LIMIT, 0},
+        {"--connections", &g->connections, TCP_CONNECTIONS, 0}
     };
     size_t count = sizeof opts / sizeof *opts;
     for (int i = 1; i < argc; i += 2) {
@@ -60,6 +61,7 @@ static int tcp_options(int argc, char **argv, struct TcpGrant *g) {
             if (strcmp(argv[i + 1], "127.0.0.1")) return 0;
         } else if (!tcp_number(argv[i + 1], opts[j].max, opts[j].value)) return 0;
     }
+    if (opts[count-1].seen && g->connections < g->workers) return 0;
     return opts[0].seen && opts[1].seen && (!g->port || g->port >= 1024) &&
            g->workers && g->ms && g->input && g->output;
 }
@@ -93,6 +95,7 @@ static void tcp_worker(int channel, int sink, pid_t owner, const struct TcpGrant
     if (prctl(PR_SET_PDEATHSIG, SIGKILL) || getppid() != owner ||
         dup2(sink, 2) < 0 || dup2(channel, 3) < 0 || dup2(channel, 1) < 0 ||
         close(0) || syscall(SYS_close_range, 4u, ~0u, 0) || !apx_worker_limits()) _exit(71);
+    tcp_nonblocking = g->connections != 0;
     tcp_in_left = g->input;
     tcp_out_left = g->output;
     fuel_limit = 10000000;
@@ -218,10 +221,121 @@ static int tcp_dispatch(int listener, int sigfd, int sink, const struct TcpGrant
     }
 }
 
+/* Optional client-first admission. A silent socket has a deadline and
+ * occupies a table entry, but no process. Once assigned, a peer keeps
+ * its isolated child and all budgets until EOF or the original deadline. */
+struct TcpPeer { int fd; int64_t deadline; };
+static int tcp_events(int listener, int sigfd, int sink, const struct TcpGrant *g,
+                      struct TcpJob *jobs, struct TcpPeer *peers) {
+    const pid_t owner=getpid();
+    unsigned cursor=0;
+    for (;;) {
+        int64_t now=tcp_now();
+        if (now<0) return 71;
+        int64_t deadline=INT64_MAX;
+        unsigned busy=0, warm=0, used=0;
+        struct TcpJob *ready[TCP_SLOTS], *starting[TCP_SLOTS], *free_jobs[TCP_CONNECTIONS];
+        unsigned nready=0, nfree=0;
+        struct pollfd events[2+TCP_SLOTS+TCP_CONNECTIONS]={{sigfd,POLLIN,0},{listener,POLLIN,0}};
+        unsigned n=2;
+        for (unsigned i=0;i<g->connections;i++) {
+            struct TcpJob *j=&jobs[i];
+            if (j->pid) {
+                if (j->stream>=0 && j->deadline<=now) tcp_reap(j);
+                else if (j->stream>=0 && j->deadline<deadline) deadline=j->deadline;
+            }
+            if (!j->pid) free_jobs[nfree++]=j;
+            else if (j->stream>=0) busy++;
+            else {
+                warm++;
+                if (j->ready) ready[nready++]=j;
+                else {
+                    starting[n-2]=j;
+                    events[n++]=(struct pollfd){j->control,POLLIN,0};
+                }
+            }
+        }
+        while (warm<g->workers && nfree) {
+            struct TcpJob *j=free_jobs[--nfree];
+            if (!tcp_prepare(j,sink,owner,g)) return 71;
+            starting[n-2]=j;
+            events[n++]=(struct pollfd){j->control,POLLIN,0};
+            warm++;
+        }
+        unsigned first_peer=n, free_peer=g->connections;
+        struct TcpPeer *polling[TCP_CONNECTIONS];
+        for (unsigned i=0;i<g->connections;i++) {
+            unsigned index=(cursor+i)%g->connections;
+            struct TcpPeer *p=&peers[index];
+            if (p->fd>=0 && p->deadline<=now) { close(p->fd); p->fd=-1; }
+            if (p->fd<0) { if (free_peer==g->connections) free_peer=index; continue; }
+            ++used;
+            if (p->deadline<deadline) deadline=p->deadline;
+            if (nready) {
+                polling[n-first_peer]=p;
+                events[n++]=(struct pollfd){p->fd,POLLIN,0};
+            }
+        }
+        if (busy+used>=g->connections) events[1].fd=-1;
+        now=tcp_now();
+        if (now<0) return 71;
+        int timeout=deadline==INT64_MAX ? -1 : deadline<=now ? 0 : (int)(deadline-now);
+        int rc=poll(events,n,timeout);
+        if (rc<0 && errno==EINTR) continue;
+        if (rc<0) return 71;
+        if (!rc) continue;
+        if (events[0].revents) {
+            struct signalfd_siginfo sig;
+            if (read(sigfd,&sig,sizeof sig)!=(ssize_t)sizeof sig) return 71;
+            if (sig.ssi_signo==SIGINT || sig.ssi_signo==SIGTERM) return 0;
+            /* SIGCHLD coalesces. Drain every exited child exactly once. */
+            for (;;) {
+                pid_t pid=waitpid(-1,NULL,WNOHANG);
+                if (pid<0 && errno==EINTR) continue;
+                if (pid<=0) break;
+                for (unsigned i=0;i<g->connections;i++) {
+                    struct TcpJob *j=&jobs[i];
+                    if (j->pid!=pid) continue;
+                    tcp_finish(j);
+                    if (!j->ready) return 71;
+                    break;
+                }
+            }
+            continue;
+        }
+        for (unsigned i=2;i<first_peer;i++)
+            if (events[i].revents && !tcp_ready(starting[i-2])) return 71;
+        for (unsigned i=first_peer;i<n && nready;i++) {
+            if (!events[i].revents) continue;
+            struct TcpPeer *p=polling[i-first_peer];
+            now=tcp_now();
+            if (now<0) return 71;
+            if (now>=p->deadline || (events[i].revents & (POLLERR|POLLNVAL))) {
+                close(p->fd);p->fd=-1;continue;
+            }
+            struct TcpJob *j=ready[--nready];
+            if (!tcp_assign(j->control,p->fd)) { tcp_reap(j); continue; }
+            close(j->control);j->control=-1;
+            j->stream=p->fd;j->deadline=p->deadline;p->fd=-1;
+            cursor=((unsigned)(p-peers)+1)%g->connections;
+        }
+        if (events[1].revents & POLLIN) {
+            int fd=accept4(listener,NULL,NULL,SOCK_CLOEXEC|SOCK_NONBLOCK);
+            if (fd<0) {
+                if (errno==EAGAIN || errno==ECONNABORTED || errno==EINTR) continue;
+                return 71;
+            }
+            now=tcp_now();
+            if (now<0 || free_peer>=g->connections) { close(fd);return 71; }
+            peers[free_peer]=(struct TcpPeer){fd,now+g->ms};
+        } else if (events[1].revents) return 71;
+    }
+}
+
 static int tcp_main(int argc, char **argv) {
     struct TcpGrant g = {.workers = 4, .ms = 5000, .input = 1048576, .output = 1048576};
     if (!tcp_options(argc, argv, &g)) {
-        fputs("Usage: SERVER --bind 127.0.0.1 --port 0|1024..65535 [--asset-root DIR] [--workers N] "
+        fputs("Usage: SERVER --bind 127.0.0.1 --port 0|1024..65535 [--asset-root DIR] [--workers N] [--connections N] "
               "[--timeout-ms N] [--max-input-bytes N] [--max-output-bytes N] [-- ARGS...]\n", stderr);
         return 64;
     }
@@ -251,12 +365,14 @@ static int tcp_main(int argc, char **argv) {
     socklen_t len = sizeof addr;
     int yes = 1;
     if (setsockopt(listener, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof yes) ||
-        bind(listener, (struct sockaddr *)&addr, sizeof addr) || listen(listener, (int)g.workers) ||
+        bind(listener, (struct sockaddr *)&addr, sizeof addr) || listen(listener, (int)(g.connections ? g.connections : g.workers)) ||
         getsockname(listener, (struct sockaddr *)&addr, &len)) {
         perror("loopback listener");
         return 71;
     }
-    struct TcpJob jobs[TCP_SLOTS] = {{0}};
+    struct TcpJob jobs[TCP_CONNECTIONS] = {{0}};
+    struct TcpPeer peers[TCP_CONNECTIONS];
+    for (unsigned i=0;i<g.connections;i++) peers[i].fd=-1;
     int code = 71;
     for (unsigned i = 0; i < g.workers; i++)
         if (!tcp_prepare(&jobs[i], sink, getpid(), &g)) goto stop;
@@ -266,10 +382,12 @@ static int tcp_main(int argc, char **argv) {
     }
     if (printf("{\"address\":\"127.0.0.1\",\"port\":%u}\n", (unsigned)ntohs(addr.sin_port)) < 0 ||
         fflush(stdout)) goto stop;
-    code = tcp_dispatch(listener, sigfd, sink, &g, jobs);
+    code = g.connections ? tcp_events(listener,sigfd,sink,&g,jobs,peers) :
+                           tcp_dispatch(listener,sigfd,sink,&g,jobs);
 stop:
     close(listener);
-    for (unsigned i = 0; i < g.workers; i++) tcp_reap(&jobs[i]);
+    for (unsigned i=0;i<g.connections;i++) if (peers[i].fd>=0) close(peers[i].fd);
+    for (unsigned i=0;i<(g.connections ? g.connections : g.workers);i++) tcp_reap(&jobs[i]);
     close(sigfd);
     close(sink);
     return code;

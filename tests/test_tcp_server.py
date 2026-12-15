@@ -259,6 +259,41 @@ class Listener(unittest.TestCase):
         self.start(port=port)
         self.assertEqual(self.echo(b'ok'),b'ok')
 
+    def test_event_admission_and_parked_readers(self):
+        from contextlib import ExitStack
+        self.build('--server')
+        p=self.start('--workers','2','--connections','96','--timeout-ms','4000')
+        with ExitStack() as stack:
+            empty=[stack.enter_context(self.connect()) for _ in range(40)]
+            held=[stack.enter_context(self.connect()) for _ in range(36)]
+            for i,c in enumerate(held):
+                c.settimeout(1);c.sendall(bytes([i]));self.assertEqual(c.recv(1),bytes([i]))
+            self.assertEqual(self.echo(b'new'),b'new')
+            self.assertLessEqual(len(self.children(p)),96)
+            for i,c in enumerate(reversed(held)):
+                c.sendall(bytes([i+100]));c.shutdown(socket.SHUT_WR)
+                self.assertEqual(receive(c),bytes([i+100]))
+            for c in empty:
+                c.sendall(b'later');c.shutdown(socket.SHUT_WR)
+                self.assertEqual(receive(c),b'later')
+            self.assertEqual(self.echo(b'fresh'),b'fresh')
+        all_pids=self.children(p);self.stop(p)
+        self.assertTrue(all(not Path(f'/proc/{pid}').exists() for pid in all_pids))
+
+    def test_event_deadlines_and_grants(self):
+        self.build('--server')
+        valid=[self.exe,'--bind',LOOP,'--port','0','--workers','2','--connections']
+        for opts in [['0'],['1'],['257'],['8','--connections','9']]:
+            r=sp.run(valid+opts,capture_output=True,timeout=3)
+            self.assertEqual((r.returncode,r.stdout),(64,b''))
+        self.start('--workers','2','--connections','8','--timeout-ms','450','--max-output-bytes','4')
+        with self.connect() as empty, self.connect() as held:
+            held.sendall(b'XX');self.assertEqual(held.recv(2),b'XX')
+            self.assertEqual(self.echo(b'1234'),b'1234')
+            held.sendall(b'YYY');self.assertEqual(receive(held),b'')
+            self.assertTrue(select.select([empty],[],[],1.5)[0]);self.assertEqual(empty.recv(1),b'')
+        self.assertEqual(self.echo(b'good'),b'good')
+
     def test_timeout_releases_only_slot(self):
         self.build('--server')
         self.start('--workers','1','--timeout-ms','600')

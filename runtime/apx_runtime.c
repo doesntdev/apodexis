@@ -1171,6 +1171,13 @@ static int sandbox(void){
         BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_ALLOW),
         BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_ERRNO|EPERM),
 #ifdef APX_TCP_SERVER
+        /* A nonblocking worker may wait on one of its own descriptors.
+         * The absolute connection deadline is enforced by the supervisor. */
+        BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,__NR_poll,0,4),
+        BPF_STMT(BPF_LD|BPF_W|BPF_ABS,offsetof(struct seccomp_data,args[1])),
+        BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,1,0,1),
+        BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_ALLOW),
+        BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_ERRNO|EPERM),
         /* Scatter output is limited to the same client fd as cli_write. */
         BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,__NR_writev,0,4),
         BPF_STMT(BPF_LD|BPF_W|BPF_ABS,offsetof(struct seccomp_data,args[0])),

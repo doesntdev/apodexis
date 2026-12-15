@@ -28,6 +28,7 @@ for the handler after `--`; they cannot change the grant. Never pass secrets.
 | Option | Default | Range |
 | --- | ---: | ---: |
 | `--workers` | 4 | 1–32 |
+| `--connections` | omitted | worker count through 256 |
 | `--timeout-ms` | 5000 | 1–30000 |
 | `--max-input-bytes` | 1048576 | 1–8388608 |
 | `--max-output-bytes` | 1048576 | 1–8388608 |
@@ -39,6 +40,19 @@ It sends two references to the same accepted stream; the worker closes its
 bootstrap socket before any guest code runs. The only bootstrap receive is
 restricted to descriptor 3, which is then permanently absent. No client
 shares a used process: replace each worker after completion, timeout or trap.
+
+Without `--connections`, `--workers` is the hard connection limit and a
+handler may speak first. With **explicit** `--connections N`, use a client-first
+protocol: the parent polls accepted sockets for initial readability without
+consuming bytes, admitting up to N total waiting and assigned streams. A silent
+socket uses no worker. Maintain up to `--workers` prewarmed replacements,
+never more than N total children. After assignment a stream has its own
+single-use process until exit. A nonblocking read or write under backpressure
+waits for a readiness event on that descriptor, not a retry timer. Thus more
+than `--workers` handlers may be active. This trades processes and memory for
+concurrency, not a constant-size thread pool. Choose N for local memory and
+process limits. The original wall deadline includes time in the pending set;
+peer activity does not renew it. Do not select this mode for server greetings.
 
 The single-threaded parent waits for socket readiness, child exits and stop
 signals. At capacity it stops accepting until a slot is free; queued clients

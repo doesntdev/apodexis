@@ -6,7 +6,16 @@ static int console_failed;
 /* Per-connection copies, never shared by siblings. Charge a whole write before
  * any bytes are sent, including writes spanning multiple conversion blocks. */
 #include "assets.inc"
+#include <poll.h>
 static size_t tcp_in_left, tcp_out_left;
+static int tcp_nonblocking;
+static int tcp_wait(int fd, short events) {
+    if (!tcp_nonblocking || errno!=EAGAIN) return 0;
+    struct pollfd event={fd,events,0};
+    int n;
+    do n=poll(&event,1,-1); while (n<0 && errno==EINTR);
+    return n>0 && (event.revents & (events|POLLHUP|POLLERR));
+}
 static int tcp_reserve_output(size_t n) {
     if (n > tcp_out_left) {
         console_failed = 1;
@@ -22,6 +31,9 @@ static int console_send(int fd, const void *data, size_t n) {
         ssize_t k = write(fd, p, n);
         if (k < 0 && errno == EINTR)
             continue;
+#ifdef APX_TCP_SERVER
+        if (k < 0 && tcp_wait(fd,POLLOUT)) continue;
+#endif
         if (k <= 0) {
             console_failed = 1;
             return 74;
@@ -53,9 +65,14 @@ static ApxValue *console_op(int op, ApxValue *a) {
         if (n > tcp_in_left) n = tcp_in_left;
 #endif
         ssize_t count;
-        do
+        for (;;) {
             count = read(0, buffer, n);
-        while (count < 0 && errno == EINTR);
+            if (count < 0 && errno == EINTR) continue;
+#ifdef APX_TCP_SERVER
+            if (count < 0 && tcp_wait(0,POLLIN)) continue;
+#endif
+            break;
+        }
         if (count < 0) {
             console_failed = 1;
             return host_error("input read failed");
@@ -81,7 +98,7 @@ static ApxValue *console_op(int op, ApxValue *a) {
             struct iovec spans[] = {{(void *)a->text,a->scalar.split},
                                     {(void *)a->members.suffix,a->length-a->scalar.split}};
             ssize_t n;
-            do n=writev(1,spans,2); while (n<0 && errno==EINTR);
+            do n=writev(1,spans,2); while (n<0 && (errno==EINTR || tcp_wait(1,POLLOUT)));
             if (n<=0) { console_failed=1; return apx_int(74); }
             size_t sent=(size_t)n;
             if (sent<a->scalar.split && console_send(1,a->text+sent,a->scalar.split-sent)) return apx_int(74);
