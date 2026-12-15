@@ -865,6 +865,10 @@ int main(int argc,char **argv){find_root();struct sigaction action={0};action.sa
         uint64_t *value=NULL;if(!strcmp(argv[i],"--fuel"))value=&limits.fuel;else if(!strcmp(argv[i],"--max-input-bytes")){value=&limits.input;limits.has_input=1;}else if(!strcmp(argv[i],"--max-output-bytes")){value=&limits.output;limits.has_output=1;}
         if(!value||i+1>=argc||!unsigned_argument(argv[++i],value)){usage();return 64;}
     }
+    if(profile==PROFILE_TCP && (input_name || explicit_fuel || limits.has_input || limits.has_output)){
+        fputs("server stream limits are launch options, not build options\n",stderr);
+        return 64;
+    }
     if(!bounded){
         local_execution=1;
         if(!explicit_fuel)limits.fuel=UINT64_MAX;

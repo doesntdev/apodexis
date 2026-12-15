@@ -10,7 +10,8 @@ bin/apodexis build examples/filecopy.apx --server -o ./echo-server
 ./echo-server --bind 127.0.0.1 --port 0
 ```
 
-The receipt identifies `tcp-v1`. Use a fresh output path. The listener prints
+The receipt identifies `tcp-v1`. Use a fresh output path. Supply byte budgets
+at launch, not at build time. The listener prints
 one JSON line on stdout with `address` and the kernel-assigned `port`. With the
 reported port, a TCP client can send any bytes and read them back immediately.
 The copy example keeps reading until the client half-closes its write side.
@@ -36,6 +37,9 @@ signals. At capacity it stops accepting until a slot is free; queued clients
 can still wait in the kernel backlog. The wall deadline starts at acceptance,
 not at TCP handshake. On SIGINT or SIGTERM the parent closes the listener,
 stops and reaps active children, and exits. In-flight responses can be cut short.
+The parent keeps one stream descriptor per worker for teardown. At worker exit
+it half-closes the write side, discards at most 128 KiB already queued without
+blocking, then closes the stream. It never interprets or logs those bytes.
 
 ## Worker contract
 

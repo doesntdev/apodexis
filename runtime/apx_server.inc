@@ -14,6 +14,7 @@ struct TcpGrant {
 };
 struct TcpJob {
     pid_t pid;
+    int stream;
     int64_t deadline;
 };
 
@@ -72,6 +73,19 @@ static void tcp_worker(int client, int sink, pid_t owner, const struct TcpGrant 
     _exit(app_execute(g->argc, g->argv));
 }
 
+static void tcp_finish(struct TcpJob *job) {
+    /* An immediate close with unread data can reset an already sent reply.
+     * The owner retains one descriptor until worker exit. Send FIN first and
+     * discard only already-queued bytes, with a fixed work bound. Never wait
+     * for a peer to close or expand the worker's permitted syscalls. */
+    (void)shutdown(job->stream, SHUT_WR);
+    char discard[8192];
+    for (int i = 0; i < 16; i++)
+        if (recv(job->stream, discard, sizeof discard, MSG_DONTWAIT) <= 0) break;
+    close(job->stream);
+    job->pid = 0;
+}
+
 static void tcp_reap(struct TcpJob *job) {
     int status;
     if (!job->pid) return;
@@ -79,7 +93,7 @@ static void tcp_reap(struct TcpJob *job) {
      * reserves its PID even if it exits just before the deadline. */
     (void)kill(job->pid, SIGKILL);
     while (waitpid(job->pid, &status, 0) < 0 && errno == EINTR) {}
-    job->pid = 0;
+    tcp_finish(job);
 }
 
 static int tcp_dispatch(int listener, int sigfd, int sink, const struct TcpGrant *g,
@@ -94,9 +108,9 @@ static int tcp_dispatch(int listener, int sigfd, int sink, const struct TcpGrant
             struct TcpJob *j = &jobs[i];
             if (j->pid) {
                 pid_t done = waitpid(j->pid, NULL, WNOHANG);
-                if (done == j->pid) j->pid = 0;
+                if (done == j->pid) tcp_finish(j);
                 else if (done < 0 && errno != EINTR) {
-                    if (errno == ECHILD) j->pid = 0;
+                    if (errno == ECHILD) tcp_finish(j);
                     return 71;
                 } else if (j->deadline <= now) tcp_reap(j);
             }
@@ -126,8 +140,8 @@ static int tcp_dispatch(int listener, int sigfd, int sink, const struct TcpGrant
         if (now < 0) { close(client); return 71; }
         pid_t pid = fork();
         if (!pid) tcp_worker(client, sink, owner, g);
-        close(client);
-        if (pid < 0) return 71;
+        if (pid < 0) { close(client); return 71; }
+        slot->stream = client;
         slot->pid = pid;
         slot->deadline = now + g->ms;
     }

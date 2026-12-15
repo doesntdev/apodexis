@@ -116,6 +116,11 @@ class Listener(unittest.TestCase):
         p=sp.run([self.exe,'--bind',LOOP,'--port','0'],input=b'1',capture_output=True,timeout=3)
         self.assertEqual(p.returncode,64)
 
+    def test_server_build_does_not_accept_ignored_limits_or_file_input(self):
+        for flag in ('--input','--fuel','--max-input-bytes','--max-output-bytes'):
+            with self.subTest(flag=flag):
+                self.build(flag,'1','--server',status=64)
+
     def test_busy_port_stop_reap_and_rebind(self):
         self.build('--server')
         p = self.start('--workers','1')
@@ -150,6 +155,15 @@ class Listener(unittest.TestCase):
             queued.shutdown(socket.SHUT_WR)
             self.assertEqual(receive(queued),b'next')
 
+    def test_completed_response_is_not_reset_by_unread_input(self):
+        self.src.write_text('M prefix\nF main args:[str]->i64\n  L first (cli_read 1)\n  R (cli_print "complete")\n')
+        self.build('--server')
+        self.start()
+        with self.connect() as c:
+            c.sendall(b'X'*16384)
+            self.assertEqual(c.recv(8,socket.MSG_WAITALL),b'complete')
+            self.assertEqual(c.recv(1),b'')
+
     def test_per_connection_budgets(self):
         self.build('--server')
         p=self.start('--max-input-bytes','3')
@@ -163,6 +177,20 @@ class Listener(unittest.TestCase):
             c.sendall(b'd')
             self.assertEqual(receive(c),b'')
         self.assertEqual(self.echo(b'xyz'),b'xyz')
+
+    def test_whole_write_limit_and_no_client_diagnostics(self):
+        self.src.write_text('M budget\nF main args:[str]->i64\n  L log (cli_error "hidden")\n  L one (cli_print "x")\n  L two (cli_write (text_to_bytes (str_repeat "a" 9000)))\n  R (cli_print (str_i64 two))\n')
+        self.build('--server')
+        self.start('--max-output-bytes','9000')
+        with self.connect() as c:
+            self.assertEqual(receive(c),b'x74')
+
+    def test_no_file_or_broker_authority(self):
+        self.src.write_text('M denied\nF main args:[str]->i64\n  C (fs_read "echo.apx")\n    err why\n      R (cli_print why)\n    ok contents\n      R 1\n')
+        self.build('--server')
+        self.start()
+        with self.connect() as c:
+            self.assertEqual(receive(c),b'capability_denied')
 
     def test_failure_isolation(self):
         self.src.write_text('M trap\nF main args:[str]->i64\n  C (cli_read 1)\n    ok data\n      ? (= data [0])\n        Z "private trap"\n      ? (= data [1])\n        W true\n          L sent (cli_print (str_repeat "X" 32768))\n      R (cli_print "ready")\n    err why\n      R 1\n')
