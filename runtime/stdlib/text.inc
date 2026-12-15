@@ -229,6 +229,14 @@ static void text_charge(size_t n) {
         fail("R204", "runtime", "memory_limit_exceeded", "text work bound exceeded");
     apx_charge((int64_t)units);
 }
+int32_t apx_text_edge_raw(int32_t suffix,ApxValue *text,ApxValue *edge) {
+    require_kind(text,VSTR);
+    require_kind(edge,VSTR);
+    text_charge(text->length);
+    if (edge->length>text->length) return 0;
+    size_t start=suffix ? text->length-edge->length : 0;
+    return !memcmp(text->text+start,edge->text,edge->length);
+}
 static int text_isstr(ApxValue *v) { return v && v->kind == VSTR; }
 /* The initial scan covers short comparisons. Meter repeated long prefixes
  * separately so near-matches cannot turn a small input into unbounded work. */
@@ -297,7 +305,11 @@ static ApxValue *std_text(int op, ApxValue *a, ApxValue *b, ApxValue *c) {
             memcpy(o + n, x->text, x->length);
             n += x->length;
         }
-        return apx_string(o, (int64_t)n);
+        /* The join buffer already has arena lifetime and a zero terminator. */
+        ApxValue *out = value(VSTR);
+        out->length=n;
+        out->text=o;
+        return out;
     }
     if (op == 122) {
         if (!text_isstr(a) || !b || b->kind != VARRAY)

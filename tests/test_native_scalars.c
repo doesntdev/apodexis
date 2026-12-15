@@ -105,8 +105,20 @@ static uint64_t native(const char *dir,const char *source,const char *input,cons
     require(meter&&apx_json_unsigned(meter,&used),"exact native fuel field");
     free(text);reset_memory();return used;
 }
-/* Checked indexing has the same raw-index boundary for every supported value
- * representation; i64 keeps its distinct packed/legacy accessor. */
+static void text_representation(const char *dir){
+    const char *source="M fast\nF main s:str->bool\n  R (& (= (# s) 4) (& (!= s \"test\") (& (str_starts_with s \"a\") (str_ends_with s \"é\"))))\n";
+    char *il=NULL,*canonical=NULL,*diagnostic=NULL;
+    require(!apx_compile_source(source,&il,&canonical,&diagnostic)&&il,"compile text fixture");
+    require(!strstr(il,"$apx_string(") && strstr(il,"section \".rodata\""),"static text has image lifetime");
+    require(!strstr(il,"$apx_builtin(") && !strstr(il,"$apx_truth("),"unboxed text predicates and length");
+    free(il);free(canonical);free(diagnostic);
+    require(native(dir,source,"\"a\\u0000é\"","3","true",1)==3,"embedded NUL and UTF8 byte count");
+    require(native(dir,source,"\"b\\u0000é\"","2","fuel_exhausted",0)==2,"eager text predicate metering");
+    require(native(dir,source,"\"test\"","3","false",1)==3,"negative literal equality");
+    native(dir,"M sizes\nF main->i64\n  R (+ (# [1 2]) (# (map str)))\n","null","1","2",1);
+    native(dir,"M utf\nF main->str\n  R (str_join [\"é\" \"\" \"雪\"] \"/\")\n","null","8","\"é//雪\"",1);
+}
+/* Checked indexing uses the raw-index boundary, including packed i64. */
 static void array_representation(void){
     static const char *const sources[]={
         "M read\nF main rows:[bool]->bool\n  R rows[1]\n",
@@ -273,7 +285,7 @@ int main(int argc,char **argv){
     char *dir=fixture_directory;require(mkdtemp(dir)!=NULL,"owned fixture directory");
     fixture_active=1;require(!atexit(cleanup),"register failure cleanup");
     runtime_helpers();
-    if(!allocation_only){array_semantics(dir);array_representation();}
+    if(!allocation_only){array_semantics(dir);array_representation();text_representation(dir);}
     representation(dir,!allocation_only);
     if(!allocation_only){semantics(dir);arithmetic(dir);boundaries(dir);metering(dir);declared_tests(dir);}
     cleanup();require(!fixture_active,"native fixture cleanup");

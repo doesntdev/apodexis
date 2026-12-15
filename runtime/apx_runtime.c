@@ -90,6 +90,12 @@ struct ApxValue {
     } members;
     size_t *key_lengths; /* Raw JSON objects and typed maps retain embedded NUL. */
 };
+/* Generated strings are read-only epoch-zero values, never forwarded on a
+ * stream rewind. The target ABI is little-endian amd64, nine 64-bit slots. */
+typedef char ApxLiteralABI[
+    VSTR==APX_LITERAL_STRING_KIND && sizeof(ApxValue)==72 &&
+    offsetof(ApxValue,kind)==0 && offsetof(ApxValue,text)==24 &&
+    offsetof(ApxValue,length)==32 && offsetof(ApxValue,life)==40 ? 1 : -1];
 /* A snapshot's length clips its tail block. Appending at the current frontier
  * fills only a previously invisible slot; a divergent alias starts a new block.
  * No existing prefix is copied or overwritten, and no scalar value grows. */
@@ -375,6 +381,16 @@ static int64_t integer(ApxValue *v) {
     return v->integer;
 }
 int64_t apx_i64_raw(ApxValue *v) { return integer(v); }
+int64_t apx_count_raw(ApxValue *v) {
+    if (!v || (v->kind!=VARRAY && v->kind!=VSTR && v->kind!=VMAP))
+        fail("T101","type","type_mismatch","# expects array or str");
+    return (int64_t)v->length;
+}
+int32_t apx_text_equal_raw(ApxValue *a,ApxValue *b) {
+    if (!a || !b || a->kind!=VSTR || b->kind!=VSTR)
+        fail("T101","type","type_mismatch","expected two strings");
+    return a->length==b->length && !memcmp(a->text,b->text,a->length);
+}
 int64_t apx_length_raw(ApxValue *v) {
     if (!v || v->kind != VARRAY) fail("T101", "type", "type_mismatch", "E expects an array");
     return (int64_t)v->length;

@@ -33,6 +33,18 @@ static char *data_bytes(Emitter *e, const char *bytes, size_t n, const char *nam
     for (i = 0; i < n; ++i) apx_buf_printf(&e->data, "b %u, ", (unsigned char)bytes[i]);
     apx_buf_put(&e->data, "b 0 }\n"); return label;
 }
+/* Materialize literal values in the image rather than copying payload and
+ * allocating a new wrapper at each execution. The byte label follows the
+ * fixed descriptor, so embedded NULs do not affect the recorded length. */
+static char *literal_text(Emitter *e,const char *bytes,size_t n) {
+    char *label=symbol(e->ctx,"$d",e->data_count++);
+    char *data=symbol(e->ctx,"$d",e->data_count++);
+    apx_buf_printf(&e->data,"section \".rodata\" data %s = align 8 { l %d, l 0, l 0, l %s, l %zu, l 0, l 0, l 0, l 0 }\n",
+                   label,APX_LITERAL_STRING_KIND,data,n);
+    apx_buf_put(&e->data,"section \".rodata\" ");
+    data_bytes(e,bytes,n,data,0);
+    return label;
+}
 static char *data_string(Emitter *e, const char *bytes) { return data_bytes(e, bytes, strlen(bytes), NULL, 0); }
 static char *temp(FunctionEmitter *f) { return symbol(f->owner->ctx, "%v", ++f->temps); }
 static char *label(FunctionEmitter *f) { return symbol(f->owner->ctx, "@b", ++f->labels); }
@@ -246,7 +258,7 @@ static char *expression(FunctionEmitter *f, ApxExpr *e) {
         return call1(f, "$apx_float", 'l', 'd', text);
     }
     case APX_BOOL_EXPR: return e->integer ? "1" : "0";
-    case APX_STRING_EXPR: return call2(f, "$apx_string", 'l', data_bytes(owner, e->text, e->length, NULL, 0), number(f, (int64_t)e->length));
+    case APX_STRING_EXPR: return literal_text(owner,e->text,e->length);
     case APX_VAR_EXPR:
         if (f->inline_function) {
             size_t index=0;
@@ -331,6 +343,19 @@ static char *expression(FunctionEmitter *f, ApxExpr *e) {
         apx_buf_printf(&f->body, "    %s =w %s %s, %s\n", result,
             e->opcode == 12 ? "xor" : e->opcode == 13 ? "and" : "or", values[0], e->opcode == 12 ? "1" : values[1]);
         return result;
+    }
+    if (e->opcode==16) return call1(f,"$apx_count_raw",'l','l',values[0]);
+    if ((e->opcode==6 || e->opcode==7) && e->args->expr->type->kind==APX_STR) {
+        char *same=call2(f,"$apx_text_equal_raw",'w',values[0],values[1]);
+        if (e->opcode==6) return same;
+        result=temp(f);
+        apx_buf_printf(&f->body,"    %s =w xor %s, 1\n",result,same);
+        return result;
+    }
+    if (e->opcode==APX_OP_str_starts_with || e->opcode==APX_OP_str_ends_with) {
+        ApxBuffer args; apx_buf_init(&args,owner->ctx);
+        apx_buf_printf(&args,"w %d, l %s, l %s",e->opcode==APX_OP_str_ends_with,values[0],values[1]);
+        return call(f,"$apx_text_edge_raw",'w',args.data);
     }
     if (e->opcode==17 && e->type->kind==APX_I64)
         return call2(f,"$apx_array_i64_at",'l',values[0],values[1]);

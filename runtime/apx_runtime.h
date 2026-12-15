@@ -44,6 +44,11 @@ int64_t apx_i64_raw(ApxValue *value);
 int64_t apx_i64_checked(int32_t opcode, int64_t left, int64_t right);
 void apx_assert_raw(int32_t condition);
 int64_t apx_length_raw(ApxValue *array);
+/* Generated immutable text descriptors use a statically checked layout. */
+#define APX_LITERAL_STRING_KIND 4
+int64_t apx_count_raw(ApxValue *value);
+int32_t apx_text_equal_raw(ApxValue *left,ApxValue *right);
+int32_t apx_text_edge_raw(int32_t suffix,ApxValue *text,ApxValue *edge);
 ApxValue *apx_at_raw(ApxValue *array, int64_t index);
 /* Trusted internal amd64_sysv execution-state ABI shared by C and QBE.
  * Align 8, size 24: u64 limit at 0, u64 used at 8, i32 depth at 16,
