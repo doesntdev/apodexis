@@ -1,0 +1,41 @@
+M formats_example
+
+F main text:str->result str str
+  R (xml_decode text)
+
+X nested_xml_and_pointer
+  L xml (xml_decode "<report><title>Q4</title><score>9</score></report>")
+  A (xml_valid "<report><title>Q4</title></report>")
+  L selected (json_pointer "{\"a\":[{\"b\":true}]}" "/a/0/b")
+  A (= selected (ok "true"))
+
+X yaml_flat_mapping
+  L yaml (yaml_decode "name: Ada\nscore: 9\nactive: true\n")
+  A (yaml_valid "name: Ada\nscore: 9\nactive: true\n")
+  A (= yaml (ok "{\"active\":true,\"name\":\"Ada\",\"score\":9}"))
+
+X escaping_and_names
+  A (= (xml_escape "A&B<") "A&amp;B&lt;")
+  A (= (xml_unescape "A&amp;B") (ok "A&B"))
+  A (= (xml_attribute_escape "\"x\"") "&quot;x&quot;")
+  A (= (xml_name "record_1") (ok "record_1"))
+  A (= (yaml_quote "plain") "\"plain\"")
+  A (= (yaml_text_escape "a&b") "\"a&b\"")
+  A (= (xml_text_decode "&lt;") (ok "<"))
+  A (= (xml_entity_decode "&amp;") (ok "&"))
+
+X pointer_and_validation
+  A (json_pointer_exists "{\"a\":[1]}" "/a/0")
+  A (! (json_pointer_exists "{\"a\":[1]}" "/a/1"))
+  A (= (json_pointer_get "{\"a\":[1]}" "/a/0") (ok "1"))
+  A (= (json_pointer "{\"a\":[1]}" "/a/0") (ok "1"))
+  A (= (yaml_parse "x: 2\n") (ok "{\"x\":2}"))
+  A (= (yaml_decode_compact "x: 2\n") (ok "{\"x\":2}"))
+  A (utf8_valid "é")
+  A (= (format_bytes "é") 2)
+  A (format_input_fits "x: 2")
+  A (yaml_valid "x: 2\n")
+  A (! (yaml_valid "x: [1, 2]\n"))
+  A (= (yaml_decode "x:\n  y: 1\n") (err "unsupported_yaml_nesting"))
+  A (! (xml_valid "<!DOCTYPE x><x/>"))
+  A (! (xml_valid "<x><y></x>"))

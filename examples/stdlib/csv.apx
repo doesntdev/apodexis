@@ -1,0 +1,51 @@
+M csv_example
+
+F main input:str->result str str
+  L parsed (csv_parse input)
+  C parsed
+    ok rows
+      L selected (csv_select rows ["name" "score"])
+      C selected
+        ok columns
+          R (csv_encode columns)
+        err problem
+          R (err problem)
+    err problem
+      R (err problem)
+
+X deterministic_roundtrip
+  L source "name,score,note\nAda,10,\"likes, tea\"\nLin,12,\"two\nlines\""
+  C (csv_parse source)
+    ok rows
+      C (csv_encode rows)
+        ok encoded
+          C (csv_parse encoded)
+            ok again
+              A (= rows again)
+            err problem
+              A false
+        err problem
+          A false
+    err problem
+      A false
+
+X select_practical_columns
+  C (main "name,score,note\nAda,10,\"likes, tea\"\nLin,12,\"two\nlines\"")
+    ok output
+      A (= output "name,score\nAda,10\nLin,12")
+    err problem
+      A false
+
+X reject_ragged_rows
+  C (csv_parse "h1,h2\nonly_one")
+    ok rows
+      A false
+    err problem
+      A (= problem "CSV rows are not rectangular")
+
+X reject_bad_quote
+  C (csv_parse "a,\"broken\"tail")
+    ok rows
+      A false
+    err problem
+      A (= problem "bytes after closing quote")

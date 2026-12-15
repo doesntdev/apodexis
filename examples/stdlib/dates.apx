@@ -1,0 +1,154 @@
+M dates_example
+
+F main timestamp:str->result str str
+  C (timestamp_parse timestamp)
+    ok seconds
+      R (timestamp_format seconds)
+    err reason
+      R (err reason)
+
+X strict_timestamp
+  A (= (main "1970-01-01T01:00:00+01:00") (ok "1970-01-01T00:00:00Z"))
+  A (= (main "1970/01/01T00:00:00Z") (err "invalid ISO date/time"))
+  A (= (date_add_months 0 51539607552) (err "invalid ISO date/time"))
+
+X epoch_dates
+  C (date_parse "1970-01-01")
+    ok days
+      A (= days 0)
+    err problem
+      A false
+  C (date_parse "1969-12-31")
+    ok days
+      A (= days -1)
+    err problem
+      A false
+  C (date_parse "1900-02-29")
+    ok days
+      A false
+    err problem
+      A (= problem "invalid ISO date/time")
+  C (date_format -1)
+    ok text
+      A (= text "1969-12-31")
+    err problem
+      A false
+  C (date_add_days 0 -1)
+    ok value
+      A (= value -1)
+    err problem
+      A false
+  C (date_add_months 19783 1)
+    ok value
+      A (= value 19814)
+    err problem
+      A false
+  C (date_diff_days 1 0)
+    ok value
+      A (= value 1)
+    err problem
+      A false
+  C (date_weekday 0)
+    ok weekday
+      A (= weekday 4)
+    err problem
+      A false
+  C (date_is_leap_year 2000)
+    ok leap
+      A leap
+    err problem
+      A false
+  C (date_is_leap_year 1900)
+    ok leap
+      A (! leap)
+    err problem
+      A false
+
+X timestamps
+  C (timestamp_parse "1970-01-01T01:00:00+01:00")
+    ok seconds
+      A (= seconds 0)
+    err problem
+      A false
+  C (timestamp_parse "2023-02-29T00:00:00Z")
+    ok seconds
+      A false
+    err problem
+      A (= problem "invalid ISO date/time")
+  C (timestamp_format -1)
+    ok text
+      A (= text "1969-12-31T23:59:59Z")
+    err problem
+      A false
+  C (timestamp_date -1)
+    ok day
+      A (= day -1)
+    err problem
+      A false
+  C (date_at_utc 0)
+    ok seconds
+      A (= seconds 0)
+    err problem
+      A false
+  C (timestamp_add_seconds 0 -1)
+    ok seconds
+      A (= seconds -1)
+    err problem
+      A false
+  C (timestamp_diff_seconds 1 0)
+    ok seconds
+      A (= seconds 1)
+    err problem
+      A false
+  C (timestamp_parse_offset "2000-01-01T00:00:00-05:30")
+    ok seconds
+      A (= seconds 946704600)
+    err problem
+      A false
+  C (timestamp_parse_offset "2000-01-01T00:00:00Z")
+    ok seconds
+      A false
+    err problem
+      A (= problem "invalid ISO date/time")
+  C (timestamp_parts -1)
+    ok fields
+      A (= fields [1969 12 31 23 59 59])
+    err problem
+      A false
+
+X durations_and_parts
+  C (duration_parse "P1DT2H3M4S")
+    ok seconds
+      A (= seconds 93784)
+    err problem
+      A false
+  C (duration_parse "P1M")
+    ok seconds
+      A false
+    err problem
+      A (= problem "invalid ISO date/time")
+  C (duration_format -93784)
+    ok text
+      A (= text "-P1DT2H3M4S")
+    err problem
+      A false
+  C (timestamp_add_duration 0 93784)
+    ok seconds
+      A (= seconds 93784)
+    err problem
+      A false
+  C (date_month_length 2024 2)
+    ok days
+      A (= days 29)
+    err problem
+      A false
+  C (date_from_parts 2000 2 29)
+    ok days
+      A (= days 11016)
+    err problem
+      A false
+  C (date_from_parts 1900 2 29)
+    ok days
+      A false
+    err problem
+      A (= problem "invalid ISO date/time")

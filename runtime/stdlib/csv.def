@@ -1,0 +1,3 @@
+APX_OP(80, csv_parse, "S", "RAAS", "(csv_parse text) -> result [[str]] str; strict rectangular CSV with RFC-style quoted fields")
+APX_OP(81, csv_encode, "AAS", "RS", "(csv_encode rows) -> result str str; deterministic CSV encoding")
+APX_OP(82, csv_select, "AAS,AS", "RAAS", "(csv_select rows headers) -> result [[str]] str; select unique header columns")

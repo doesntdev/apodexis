@@ -1,0 +1,32 @@
+M typed_csv
+
+T Sale struct
+  id:str
+  active:bool
+  units:i64
+  price:f64
+
+F active sale:Sale->bool
+  R sale.active
+
+F main text:str->result [Sale] str
+  C (csv_decode Sale text)
+    ok rows
+      R (ok (sort_by (filter rows active) units))
+    err problem
+      R (err problem)
+
+X shuffled_columns
+  A (= (main "units,active,id,price\r\n2,true,\"x,y\",1.5\r\n7,false,z,2.0\n1,true,k,0.5\n") (ok [(Sale id="k" active=true units=1 price=0.5) (Sale id="x,y" active=true units=2 price=1.5)]))
+
+X headers_only
+  A (= (main "units,active,id,price") (ok []))
+
+X wrong_header
+  A (= (main "id,units,units,price\na,1,2,3.0") (err "csv_header"))
+
+X bad_number
+  A (= (main "id,active,units,price\nx,true,9223372036854775808,9") (err "csv_i64"))
+
+X no_coercion
+  A (= (main "id,active,units,price\nx,1,2,3") (err "csv_bool"))

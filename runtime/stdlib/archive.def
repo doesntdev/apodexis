@@ -1,0 +1,5 @@
+APX_OP(210, archive_gzip_encode, "AI", "RAI", "(archive_gzip_encode bytes) -> result [i64] str; one gzip member")
+APX_OP(211, archive_gzip_decode, "AI", "RAI", "(archive_gzip_decode bytes) -> result [i64] str; validate gzip header, DEFLATE, CRC32 and ISIZE")
+APX_OP(212, archive_zip_create, "AI,S", "RAI", "(archive_zip_create bytes name) -> result [i64] str; one named file")
+APX_OP(213, archive_zip_list, "AI", "RAS", "(archive_zip_list bytes) -> result [str] str; safe archive entry names")
+APX_OP(214, archive_zip_get, "AI,S", "RAI", "(archive_zip_get bytes name) -> result [i64] str; read a stored or DEFLATE entry in memory")

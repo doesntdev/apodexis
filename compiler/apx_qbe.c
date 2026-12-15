@@ -291,10 +291,10 @@ static char *expression(FunctionEmitter *f, ApxExpr *e) {
         apx_buf_printf(&args, "w 19, l %s, l 0", capacity); return call(f, "$apx_builtin", 'l', args.data);
     }
     if (e->opcode == 43) return call(f,"$apx_builtin",'l',"w 43, l 0, l 0");
-    if (e->opcode == APX_OP_table_decode) {
+    if (e->opcode == APX_OP_table_decode || e->opcode == APX_OP_csv_decode) {
         char *descriptor = schema_descriptor(owner,e->args->expr->marker);
         char *rows = expression(f,e->args->next->expr);
-        return call2(f,"$apx_table_decode",'l',descriptor,rows);
+        return call2(f,e->opcode == APX_OP_csv_decode ? "$apx_csv_decode" : "$apx_table_decode",'l',descriptor,rows);
     }
     if (e->opcode == 55 || e->opcode == 57) {
         /* The first operand is syntax, never an executable expression. */

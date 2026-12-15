@@ -1,0 +1,173 @@
+M binary_example
+
+F main bytes:[i64]->result str str
+  R (base64_encode bytes)
+
+X check_valid_bytes
+  C (bytes_check [0 65 255])
+    ok checked
+      A (= checked [0 65 255])
+    err problem
+      A false
+
+X check_invalid_boundaries
+  L low:[i64] [-1]
+  L high:[i64] [256]
+  C (bytes_check low)
+    ok checked
+      A false
+    err problem
+      A (= problem "byte out of range")
+  C (bytes_check high)
+    ok checked
+      A false
+    err problem
+      A (= problem "byte out of range")
+
+X bytes_length_and_join
+  C (bytes_length [97 98 99])
+    ok n
+      A (= n 3)
+    err problem
+      A false
+  C (bytes_concat [0 65] [255])
+    ok joined
+      A (= joined [0 65 255])
+    err problem
+      A false
+
+X bytes_slice_bounds
+  C (bytes_slice [10 20 30 40] 1 2)
+    ok sliced
+      A (= sliced [20 30])
+    err problem
+      A false
+  C (bytes_slice [10] 1 1)
+    ok sliced
+      A false
+    err problem
+      A (= problem "byte slice out of bounds")
+
+X utf8_roundtrip_with_nul
+  L text (text_to_bytes "A\0é")
+  A (= text [65 0 195 169])
+  C (bytes_to_text text)
+    ok decoded
+      A (= decoded "A\0é")
+    err problem
+      A false
+
+X utf8_reject_invalid_sequence
+  C (bytes_to_text [192 128])
+    ok decoded
+      A false
+    err problem
+      A (= problem "invalid UTF-8 bytes")
+
+X base64_canonical_roundtrip
+  C (base64_encode [104 101 108 108 111])
+    ok encoded
+      A (= encoded "aGVsbG8=")
+    err problem
+      A false
+  C (base64_decode "aGVsbG8=")
+    ok decoded
+      A (= decoded [104 101 108 108 111])
+    err problem
+      A false
+
+X base64_reject_noncanonical_bits_and_padding
+  C (base64_decode "Zh==")
+    ok decoded
+      A false
+    err problem
+      A (= problem "invalid canonical base64")
+  C (base64_decode "aGVsbG8")
+    ok decoded
+      A false
+    err problem
+      A (= problem "invalid canonical base64")
+
+X hex_canonical_roundtrip
+  C (hex_encode [0 65 255])
+    ok encoded
+      A (= encoded "0041ff")
+    err problem
+      A false
+  C (hex_decode "0041ff")
+    ok decoded
+      A (= decoded [0 65 255])
+    err problem
+      A false
+
+X hex_reject_uppercase_and_odd_length
+  C (hex_decode "ABC")
+    ok decoded
+      A false
+    err problem
+      A (= problem "invalid canonical hex")
+  C (hex_decode "AF")
+    ok decoded
+      A false
+    err problem
+      A (= problem "invalid canonical hex")
+
+X sha256_fips_vector
+  L abc:[i64] [97 98 99]
+  A (= (sha256 abc) "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+  A (= (sha256_text "abc") "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+  A (= (sha256_join [97] [98 99]) "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+
+X compare_find_reverse
+  C (bytes_equal [1 2] [1 2])
+    ok same
+      A same
+    err problem
+      A false
+  C (bytes_compare [1 255] [2 0])
+    ok order
+      A (= order -1)
+    err problem
+      A false
+  C (bytes_find [1 2 3 2] [3 2])
+    ok position
+      A (= position 2)
+    err problem
+      A false
+  C (bytes_find [1 2] [9])
+    ok position
+      A (= position -1)
+    err problem
+      A false
+  C (bytes_reverse [0 1 255])
+    ok reversed
+      A (= reversed [255 1 0])
+    err problem
+      A false
+
+X repeat_xor_pad
+  C (bytes_repeat [1 2] 3)
+    ok repeated
+      A (= repeated [1 2 1 2 1 2])
+    err problem
+      A false
+  C (bytes_repeat [1] -1)
+    ok repeated
+      A false
+    err problem
+      A (= problem "invalid repeat count")
+  C (bytes_xor [0 255] [255 15])
+    ok xored
+      A (= xored [255 240])
+    err problem
+      A false
+  C (bytes_xor [1] [1 2])
+    ok xored
+      A false
+    err problem
+      A (= problem "byte xor length mismatch")
+  C (bytes_pad [7] 3 255)
+    ok padded
+      A (= padded [7 255 255])
+    err problem
+      A false

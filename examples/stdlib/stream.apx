@@ -1,0 +1,23 @@
+M stream_example
+
+F main chunk:str->result [str] str
+  R (stream_lines "" chunk true)
+
+X lines_split_and_flush
+  A (= (stream_lines "" "alpha\r\nbeta\ngam" false) (ok ["gam" "alpha" "beta"]))
+  A (= (stream_lines "gam" "ma\r\ndelta" true) (ok ["" "gamma" "delta"]))
+
+X lines_crlf_split_across_chunks
+  A (= (stream_lines "" "alpha\r" false) (ok ["alpha\r"]))
+  A (= (stream_lines "alpha\r" "\nbeta" true) (ok ["" "alpha" "beta"]))
+
+X lines_empty_and_final_tail
+  A (= (stream_lines "" "" true) (ok [""]))
+  A (= (stream_lines "" "tail" true) (ok ["" "tail"]))
+
+X csv_quoted_crlf_split
+  A (= (stream_csv_records "" "a,\"multi\r" false) (ok ["a,\"multi\r"]))
+  A (= (stream_csv_records "a,\"multi\r" "\nline\",x\r\nz,2\r\n" true) (ok ["" "a,\"multi\r\nline\",x" "z,2"]))
+
+X csv_invalid_final_quote
+  A (= (stream_csv_records "" "a,\"open" true) (err "unterminated CSV quoted field"))

@@ -832,6 +832,7 @@ static ApxType *infer_call(Checker *c, ApxExpr *e, ApxType *expected) {
     if (std_op(op)) {
         if (op <= APX_OP_map_finish) return collection_check(c,e,expected);
         if (op == APX_OP_table_decode) return table_check(c,e,0);
+        if (op == APX_OP_csv_decode) return table_check(c,e,1);
         return stdlib_fixed(c,e);
     }
     if (op >= 30 && op <= 57) return infer_pure(c,e,expected);

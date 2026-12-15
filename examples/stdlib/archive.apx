@@ -1,0 +1,37 @@
+M archive_examples
+
+F main input:[i64]->result [i64] str
+  R (archive_gzip_decode input)
+
+X gzip_roundtrip
+  L data (text_to_bytes (str_repeat "repeated text " 100))
+  C (archive_gzip_encode data)
+    ok compressed
+      A (< (# compressed) (# data))
+      A (= (main compressed) (ok data))
+    err reason
+      A false
+
+X gzip_empty
+  C (archive_gzip_encode [])
+    ok compressed
+      A (= (main compressed) (ok []))
+    err reason
+      A false
+
+X gzip_malformed
+  A (= (main [31 139 8 0 0 0 0 0 0 255]) (err "invalid_gzip"))
+  A (= (archive_gzip_encode [-1]) (err "invalid_byte_array"))
+
+X zip_single_entry
+  C (archive_zip_create [65 66 67] "folder/readme.txt")
+    ok archive
+      A (= (archive_zip_list archive) (ok ["folder/readme.txt"]))
+      A (= (archive_zip_get archive "folder/readme.txt") (ok [65 66 67]))
+      A (= (archive_zip_get archive "missing.bin") (err "entry_not_found"))
+    err reason
+      A false
+
+X zip_reject_traversal
+  A (= (archive_zip_create [] "../escape") (err "unsafe_name"))
+  A (= (archive_zip_create [] "a/../file") (err "unsafe_name"))

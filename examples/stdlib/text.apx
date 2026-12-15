@@ -1,0 +1,61 @@
+M text_example
+
+F regex_ok->bool
+  C (regex_match "^[A-Z][a-z]+[0-9][0-9]$" "Abc42")
+    ok matched
+      R matched
+    err problem
+      R false
+
+F main->str
+  L normalized (str_normalize "  Hello\tWORLD  ")
+  L words (str_join ["alpha" "beta"] ", ")
+  A (= (regex_ok) true)
+  C (str_format "{}: {}" [normalized words])
+    ok output
+      R output
+    err problem
+      Z "format failed"
+
+X regex_match_and_search
+  A (= (regex_ok) true)
+  C (regex_search "[0-9]+" "item42")
+    ok offset
+      A (= offset 4)
+    err problem
+      A false
+X invalid_regex
+  C (regex_match "[z-a]" "x")
+    ok matched
+      A false
+    err problem
+      A (= problem "invalid character class range")
+X format_and_join
+  C (str_format "{} + {{x}}" ["a"])
+    ok result
+      A (= result "a + {x}")
+    err problem
+      A false
+  A (= (str_join ["a" "b"] ",") "a,b")
+X normalize
+  A (= (str_normalize " \tHeLLo\n WORLD ") "hello world")
+X string_ops
+  A (= (str_starts_with "abc" "a") true)
+  A (= (str_ends_with "abc" "c") true)
+  A (= (str_contains "abc" "b") true)
+  A (= (str_repeat "x" 3) "xxx")
+  A (= (str_pad_left "x" 3) "  x")
+  A (= (str_pad_right "x" 3) "x  ")
+  A (= (str_reverse "aé😀") "😀éa")
+  A (= (str_count "aé😀") 3)
+  A (= (str_replace_first "aba" "a" "x") "xba")
+  A (= (str_replace_all "aba" "a" "x") "xbx")
+  A (= (str_slug_ascii "Hello, World!") "hello-world")
+  A (= (str_is_ascii "hello") true)
+  A (= (str_hex_encode "ok") "6f6b")
+  C (str_hex_decode "6F6b")
+    ok decoded
+      A (= decoded "ok")
+    err problem
+      A false
+  A (= (str_lower_ascii "AbC") "abc")

@@ -1,0 +1,2 @@
+APX_OP(230, stream_lines, "S,S,B", "RAS", "(stream_lines carry chunk final) -> result [str] str; incremental UTF-8 LF/CRLF framing, result array is [carry, complete lines]")
+APX_OP(231, stream_csv_records, "S,S,B", "RAS", "(stream_csv_records carry chunk final) -> result [str] str; quote-aware CSV record framing preserving raw record text")

@@ -1,1 +1,2 @@
 APX_OP(71, table_decode, "*", "*", "(table_decode Row rows) -> result [Row] str; header plus [[str]] cells. Flat struct, exact names, checked scalar parsing.")
+APX_OP(72, csv_decode, "*", "*", "(csv_decode Row text) -> result [Row] str; strict rectangular CSV, checked header mapping and scalar columns.")
