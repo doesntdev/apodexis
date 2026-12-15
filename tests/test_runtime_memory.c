@@ -150,6 +150,40 @@ static void builders(void){
     builder_recovery(versions[64]);
     builder_values(versions[192],192,0,0);reset_memory();
 }
+static void stream_generations(void){
+    reset_memory();calloc_calls=free_calls=0;fuel_used=77;call_depth=2;
+    ApxValue *prior=apx_array_i64_new(3);apx_array_i64_put(prior,1,17);
+    ApxStream *loop=apx_stream_begin();
+    size_t payload=memory_used,backing=arena_backing;
+    ApxValue *carry=apx_string("a\0b",3);
+    for(int n=0;n<100;n++){
+        require(integer(array_item(prior,1))==17&&!prior->items,"no temporary box cached on older array");
+        require(carry->length==3&&!memcmp(carry->text,"a\0b",3),"promoted carry, embedded NUL");
+        (void)allocate(131072);
+        ApxStream *inner=apx_stream_begin();
+        ApxValue *pair=apx_array_new(2);
+        pair->items[0]=pair->items[1]=apx_string("xy",2);
+        apx_stream_stage(inner);
+        pair=apx_stream_keep(inner,pair);
+        apx_stream_rewind(inner);
+        require(pair->items[0]==pair->items[1]&&pair->items[0]->text[0]=='x',"shared elements copied once");
+        apx_stream_end();
+        apx_stream_stage(loop);
+        require(apx_stream_keep(loop,prior)==prior,"immutable parent not recopied");
+        carry=apx_stream_keep(loop,carry);
+        apx_stream_rewind(loop);
+        require(memory_used==payload+sizeof(ApxValue)+4&&arena_backing<=backing+1024,"bounded live generation");
+        require(fuel_used==77&&call_depth==2,"rewind does not reset execution state");
+    }
+    apx_stream_end();
+    require(array_item(prior,1)==array_item(prior,1)&&prior->items,"normal memoization after loop");
+    reset_memory();require(calloc_calls==free_calls,"all iteration and parent chunks released");
+    /* An allocation trap during promotion must leave both generations linked. */
+    loop=apx_stream_begin();
+    (void)allocate(32768);apx_stream_stage(loop);(void)allocate(32);
+    fail_next_calloc=1;expect_limit(4096);reset_memory();
+    require(!stream_depth&&!arena_backing&&calloc_calls==free_calls+1,"trap resets active streams and frees both chains");
+}
 int main(int argc,char **argv){
     if(argc==2&&!strcmp(argv[1],"--overrun")){
         volatile unsigned char *p=allocate(1);p[1]=7;return 0;
@@ -157,7 +191,7 @@ int main(int argc,char **argv){
     if(argc==2&&!strcmp(argv[1],"--after-reset")){
         volatile unsigned char *p=allocate(1);reset_memory();*p=7;return 0;
     }
-    require(argc==1,"valid test arguments");storage();limits();builders();
+    require(argc==1,"valid test arguments");storage();limits();builders();stream_generations();
     printf("runtime memory: %u checks; alignment/zeroing/stability/chunking/quota/backing/reset/recovery/builder branching PASS\n",checks);
     return 0;
 }

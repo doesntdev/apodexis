@@ -44,3 +44,18 @@ file larger than one worker's input budget, `examples/stdlib/stream_count.apx`
 returns a cursor with the next offset, carry, total count and EOF flag. It
 reads only one [operator-granted page](data.md) per invocation. The optional
 `tests/test_streaming.py` exercises the full workflow with a disposable file.
+
+## Iteration lifetimes
+
+A `W` or `E` loop using these operations, `fs_read_chunk`, or CLI I/O (even
+through a helper) can release intermediate data at the end of each iteration.
+Keep only the tail and counters when possible. The iterable itself, earlier
+snapshots and the final result remain valid. A read or write is not a reset.
+
+The optimization covers scalar state, strings, `[i64]`, `[str]` and their
+`option`/`result` wrappers. Loops touching an older builder, carrying other
+boxed shapes such as maps or records, or updating more than 16 boxed outer
+bindings use ordinary execution-lifetime storage. This is an optimization
+threshold, not a language restriction. Keeping a growing array or string still
+costs memory and copying time. Peak space must fit the current work and the
+live values being preserved. Fuel and host limits still span the invocation.

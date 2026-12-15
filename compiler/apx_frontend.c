@@ -1088,7 +1088,11 @@ static void check_statement(Checker *c, ApxStmt *s) {
     case 'L': { ApxType *t, *hint = s->annotation; if (hint && !validate_type_all(c, hint, s->span, 0)) hint = &poison_type; t = infer(c, s->expr, hint); if (hint && poisoned(hint)) t = &poison_type; s->binding = bind(c, s->name, t, s->span); break; }
     case 'S': { ApxBinding *b = lookup(c, s->name, s->span); s->binding = b->id; infer(c, s->expr, b->type); break; }
     case 'R': if (c->function->is_test) mismatch(c, s->span, "source tests cannot return values"); infer(c, s->expr, c->function->returns); break;
-    case '?': case 'W': infer(c, s->expr, type_new(c->ctx, APX_BOOL, NULL, NULL)); scoped_block(c, s->body, NULL); break;
+    case '?': case 'W':
+        /* As with the E binding, this is the first ID local to the loop. */
+        if (s->kind == 'W') s->binding = c->next_binding;
+        infer(c, s->expr, type_new(c->ctx, APX_BOOL, NULL, NULL));
+        scoped_block(c, s->body, NULL); break;
     case 'E': { ApxType *t = infer(c, s->expr, NULL); ApxBinding *old = c->scope;
         if (!poisoned(t) && t->kind != APX_ARRAY) mismatch(c, s->span, "each expects an array");
         ++c->depth; s->binding = bind_recover(c, s->name, poisoned(t) ? &poison_type : t->a, s->span); check_block(c, s->body); c->scope = old; --c->depth; break;

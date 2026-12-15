@@ -9,10 +9,11 @@
 
 typedef struct {
     ApxContext *ctx; ApxProgram *program; ApxBuffer data, code; unsigned data_count;
+    unsigned char *streams;
 } Emitter;
 typedef struct {
     Emitter *owner; ApxFunction *function; ApxBuffer body, allocations;
-    unsigned temps, labels; int terminated;
+    unsigned temps, labels, stream_depth; int terminated;
     unsigned char *private_builders;
     char *used_address, *depth_address, *fuel_failure, *depth_failure;
     ApxFunction *inline_function;
@@ -98,6 +99,8 @@ static void leave(FunctionEmitter *f) {
     jump(f,done); start(f,done);
 }
 static void return_value(FunctionEmitter *f, const char *value) {
+    /* Result evaluated first. Close only regions opened by this function. */
+    for (unsigned i = 0; i < f->stream_depth; i++) call(f, "$apx_stream_end", 0, "");
     leave(f); apx_buf_printf(&f->body, "    ret %s\n", value); f->terminated = 1;
 }
 static char *slot(FunctionEmitter *f) {
@@ -395,6 +398,8 @@ static char *expression(FunctionEmitter *f, ApxExpr *e) {
     }
     apx_fail(owner->ctx, "E101", "codegen", "unsupported_native_construct", e->span, "call has no native implementation"); return NULL;
 }
+#include "apx_stream_loops.inc"
+
 static void block(FunctionEmitter *f, ApxStmt *body);
 static void statement(FunctionEmitter *f, ApxStmt *s) {
     Emitter *owner = f->owner;
@@ -416,14 +421,17 @@ static void statement(FunctionEmitter *f, ApxStmt *s) {
         branch(f, condition, yes, done); start(f, yes); block(f, s->body); jump(f, done); start(f, done); break;
     }
     case 'W': {
+        StreamLoop loop = stream_open(f, s);
         char *condition_label = label(f), *yes = label(f), *done = label(f), *value, *condition;
         jump(f, condition_label); start(f, condition_label); value = expression(f, s->expr);
         condition = value; branch(f, condition, yes, done); start(f, yes);
-        charge(f,2); block(f, s->body); jump(f, condition_label); start(f, done); break;
+        charge(f,2); block(f, s->body); stream_step(f, &loop);
+        jump(f, condition_label); start(f, done); stream_close(f, &loop); break;
     }
     case 'E': {
         char *array = expression(f, s->expr), *count = call1(f, "$apx_length_raw", 'l', 'l', array), *index = slot(f);
         char *condition_label = label(f), *yes = label(f), *done = label(f), *i, *condition, *value;
+        StreamLoop loop = stream_open(f, s);
         /* Immutable iterable snapshot, independent of later binding assignments. */
         store(f, index, "0"); jump(f, condition_label); start(f, condition_label); i = load(f, index); condition = temp(f);
         apx_buf_printf(&f->body, "    %s =w csltl %s, %s\n", condition, i, count);
@@ -431,8 +439,9 @@ static void statement(FunctionEmitter *f, ApxStmt *s) {
         value = s->expr->type->a->kind==APX_I64 ? call2(f,"$apx_array_i64_at",'l',array,i) :
             unbox(f, s->expr->type->a, call2(f, "$apx_at_raw", 'l', array, i));
         store_typed(f, binding_slot(f, s->binding), value, s->expr->type->a); block(f, s->body);
+        stream_step(f, &loop);
         if (!f->terminated) { char *increment = temp(f); apx_buf_printf(&f->body, "    %s =l add %s, 1\n", increment, i); store(f, index, increment); jump(f, condition_label); }
-        start(f, done); break;
+        start(f, done); stream_close(f, &loop); break;
     }
     case 'C': {
         ApxArm *a; char *value, *done;
@@ -553,6 +562,7 @@ static char *emit_program(ApxContext *ctx, ApxProgram *program,int tests_only) {
     char *descriptor=tests_only?NULL:schema_descriptor(&e,main->params?main->params->type:NULL);
     data_bytes(&e, program->source_hash, strlen(program->source_hash), "$apx_source_hash", 1);
     data_bytes(&e, APX_LANGUAGE_VERSION, strlen(APX_LANGUAGE_VERSION), "$apx_language_version", 1);
+    stream_functions(&e);
     for (f = program->functions; f; f = f->next) emit_function(&e, f);
     for (f = program->tests; f; f = f->next) ++test_count;
     names = apx_alloc(ctx, (test_count ? test_count : 1) * sizeof *names);

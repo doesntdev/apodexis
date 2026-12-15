@@ -12,6 +12,13 @@ static void *test_calloc(size_t n,size_t width){if(fail_backing){fail_backing=0;
 static unsigned checks;
 static void require(int ok,const char *s){checks++;if(!ok){fprintf(stderr,"native collections FAIL: %s\n",s);exit(1);}}
 #ifndef APX_COLLECTION_LINKED
+static const char *stream_source=
+    "M frames\nF part i:i64->str\n  E x [i]\n    C (stream_lines \"\" (str_i64 x) false)\n"
+    "      ok batch\n        R batch[0]\n      err why\n        Z \"bad frame\"\n  R \"\"\n"
+    "F main n:i64->[i64]\n  L old [1 2 1]\n  L saved old\n  L i 0\n  L text \"\"\n"
+    "  W (< i n)\n    L prior (unique old)\n    S text (part i)\n    S saved [i (# text)]\n"
+    "    ? (! (= prior [1 2]))\n      Z \"bad snapshot\"\n    S i (+ i 1)\n"
+    "  ? (! (= (unique old) [1 2]))\n    Z \"expired box\"\n  R saved\n";
 static const char *builder_source=
     "M collections\nF main n:i64->[i64]\n  L b (buf i64 n)\n  L i 0\n"
     "  W (< i n)\n    P b i\n    S i (+ i 1)\n  L out (finish b)\n"
@@ -23,12 +30,22 @@ static void observe(int64_t n){
     reset_memory();fuel_used=0;fuel_limit=1000000;
     if(setjmp(escape)){fprintf(stderr,"linked trap: %s\n",error_kind);exit(1);}
     ApxValue *v=apx_entry(apx_int(n));
+#ifdef APX_COLLECTION_STREAM
+    require(!stream_depth && !call_depth,"early return closes exactly its own region");
+    require(v && v->kind==VARRAY && v->integer==1,"packed stream result");
+    require(memory_used<16384 && arena_backing<32768,"stream generations are not retained");
+    if(n) {
+        char digits[32];int length=snprintf(digits,sizeof digits,"%"PRId64,n-1);
+        require(v->length==2&&apx_array_i64_at(v,0)==n-1&&apx_array_i64_at(v,1)==length,"kept stream carry");
+    } else require(v->length==3&&apx_array_i64_at(v,1)==2,"zero iterations keep original");
+#else
     require(v&&v->kind==VARRAY&&v->integer==1,"real entry produces packed i64 storage");
     size_t before=memory_used;
     for(int64_t i=0;i<n;i++)require(apx_array_i64_at(v,i)==i,"real entry raw contiguous values");
     require(memory_used==before&&!v->items,"typed reads never materialize boxes");
     require(memory_used<16384+(size_t)n*24,"private appends avoid per-item descriptors/scalars");
     printf("collection allocation n=%"PRId64" requested_bytes=%zu fuel=%"PRIu64"\n",n,memory_used,fuel_used);
+#endif
 }
 int main(void){
 #ifdef APX_COLLECTION_LITERAL
@@ -53,14 +70,16 @@ static void cleanup(void){
     else fprintf(stderr,"collection scratch cleanup failed: %s\n",fixture_dir);
 }
 static char *compile(const char *source){char *il=NULL,*canonical=NULL,*diag=NULL;int code=apx_compile_source(source,&il,&canonical,&diag);if(code)fprintf(stderr,"source:\n%s\ndiagnostic: %s\n",source,diag);require(!code&&il,"compile fixture");free(canonical);free(diag);return il;}
-static void linked(int literal){
-    char *il=compile(literal?"M literal\nF main n:i64->[i64]\n  R [0 1 2 3]\n":builder_source);
-    if(!literal)require(strstr(il,"$apx_builder_i64_private_new(")&&strstr(il,"$apx_builder_i64_private_push("),"compiler-proven private construction IR");
-    else require(strstr(il,"$apx_array_i64_new(")!=NULL,"actual typed literal IR");
+static void linked(int mode){
+    char *il=compile(mode==2?stream_source:mode==1?"M literal\nF main n:i64->[i64]\n  R [0 1 2 3]\n":builder_source);
+    if(mode==2)require(strstr(il,"$apx_stream_rewind(")&&strstr(il,"$apx_stream_keep("),"stream helper and carry IR");
+    else require(!strstr(il,"$apx_stream_"),"ordinary collection loops unchanged");
+    if(!mode)require(strstr(il,"$apx_builder_i64_private_new(")&&strstr(il,"$apx_builder_i64_private_push("),"compiler-proven private construction IR");
+    else if(mode==1)require(strstr(il,"$apx_array_i64_new(")!=NULL,"actual typed literal IR");
     const char *dir=fixture_dir;
     char ssa[4200],assembly[4200],obj[4200],exe[4200];snprintf(ssa,sizeof ssa,"%s/program.ssa",dir);snprintf(assembly,sizeof assembly,"%s/program.s",dir);snprintf(obj,sizeof obj,"%s/program.o",dir);snprintf(exe,sizeof exe,"%s/linked",dir);save(ssa,il);free(il);
     char *qbe[]={".build/tools/qbe","-t","amd64_sysv","-o",assembly,ssa,NULL};require(!run(qbe),"QBE");char *as[]={"as",assembly,"-o",obj,NULL};require(!run(as),"assembler");
-    char *cc[]={"cc","-std=c99","-O2","-Wall","-Wextra","-Werror","-no-pie","-DAPX_COLLECTION_LINKED",literal?"-DAPX_COLLECTION_LITERAL":"-DAPX_COLLECTION_BUILDER",
+    char *cc[]={"cc","-std=c99","-O2","-Wall","-Wextra","-Werror","-no-pie","-DAPX_COLLECTION_LINKED",mode==2?"-DAPX_COLLECTION_STREAM":mode==1?"-DAPX_COLLECTION_LITERAL":"-DAPX_COLLECTION_BUILDER",
 #ifdef APX_ARENA_ASAN
         "-O1","-g","-fno-omit-frame-pointer","-fsanitize=address,undefined",
 #endif
@@ -253,7 +272,7 @@ int main(void){
     const char *root=getenv("TMPDIR");require(root!=NULL,"TMPDIR configured");
     snprintf(fixture_dir,sizeof fixture_dir,"%s/apx-collections-XXXXXX",root);
     require(mkdtemp(fixture_dir)!=NULL,"scratch fixture");fixture_active=1;require(!atexit(cleanup),"failure cleanup registration");
-    linked(0);linked(1);native_semantics();cleanup();require(!fixture_active,"scratch cleanup");
+    linked(0);linked(1);linked(2);native_semantics();cleanup();require(!fixture_active,"scratch cleanup");
     printf("native collections: %u checks PASS\n",checks);return 0;
 }
 #endif

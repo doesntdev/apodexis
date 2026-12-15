@@ -3,6 +3,14 @@
 #include <stdint.h>
 #include <stddef.h>
 typedef struct ApxValue ApxValue;
+/* Internal generated-code ABI. Only compiler-proven loops may reclaim a
+ * generation; keep every escaping boxed binding before rewinding it. */
+typedef struct ApxStream ApxStream;
+ApxStream *apx_stream_begin(void);
+void apx_stream_stage(ApxStream *loop);
+ApxValue *apx_stream_keep(ApxStream *loop, ApxValue *v);
+void apx_stream_rewind(ApxStream *loop);
+void apx_stream_end(void);
 ApxValue *apx_int(int64_t value);
 ApxValue *apx_float(double value);
 ApxValue *apx_bool(int32_t value);

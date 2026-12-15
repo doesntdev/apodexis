@@ -76,12 +76,14 @@ struct ApxValue {
     int64_t integer;
     double real;
     const char *text;
-    size_t length, capacity;
+    size_t length;
+    union { size_t capacity; uint64_t epoch; } life; /* capacity only for builders */
     ApxValue **items; /* Builders memoize immutable finished items here. */
     union {
         const char **names;
         struct BuilderBlock *builder_tail;
         int64_t *i64; /* VARRAY integer==1: packed, items is a stable box cache. */
+        ApxValue *forward; /* dead iteration object during promotion only */
         struct PrivateI64Builder *private_i64; /* compiler-proven VBUILDER */
     } members;
     size_t *key_lengths; /* Raw JSON objects and typed maps retain embedded NUL. */
@@ -112,6 +114,8 @@ struct ArenaChunk {
 static struct ArenaChunk *arena_chunks, *arena_current;
 static size_t arena_backing, arena_next_capacity = APX_ARENA_INITIAL;
 static size_t memory_used;
+static uint64_t stream_epoch;
+static unsigned stream_depth;
 ApxExecutionState apx_execution_state = {1000000, 0, 0, 0};
 /* Preserve private in-process fixture names, without shadow execution state. */
 #define fuel_limit (apx_execution_state.limit)
@@ -196,13 +200,18 @@ static void reset_memory(void) {
         free(arena_chunks); arena_chunks = next;
     }
     arena_current = NULL; arena_backing = 0; arena_next_capacity = APX_ARENA_INITIAL;
-    memory_used = 0; call_depth = 0;
+    memory_used = 0; call_depth = 0; stream_epoch = 0; stream_depth = 0;
 }
 static char *copy_bytes(const char *bytes, size_t length) {
     if (length == SIZE_MAX) fail("R204", "runtime", "memory_limit_exceeded", "string too large");
     char *out = allocate(length + 1); memcpy(out, bytes, length); return out;
 }
-static ApxValue *value(enum Kind kind) { ApxValue *out = allocate(sizeof *out); out->kind = kind; return out; }
+static ApxValue *value(enum Kind kind) {
+    ApxValue *out = allocate(sizeof *out);
+    out->kind = kind;
+    if (kind != VBUILDER) out->life.epoch = stream_epoch;
+    return out;
+}
 ApxValue *apx_int(int64_t n) { ApxValue *out = value(VINT); out->integer = n; return out; }
 ApxValue *apx_float(double n) { ApxValue *out = value(VFLOAT); out->real = n; return out; }
 ApxValue *apx_bool(int32_t b) { ApxValue *out = value(VBOOL); out->integer = !!b; return out; }
@@ -225,7 +234,7 @@ ApxValue *apx_array_i64_new(int64_t n) {
     return out;
 }
 /* Non-escaping scratch views are for synchronous recursive consumers only.
- * Accessors returning values instead use arena-owned, memoized scalar boxes. */
+ * Escaping accessors use arena-owned boxes, memoized outside streams. */
 static ApxValue *array_read(ApxValue *array, size_t index, ApxValue *scratch) {
     if (!array->integer) return array->items[index];
     memset(scratch, 0, sizeof *scratch); scratch->kind = VINT;
@@ -233,6 +242,8 @@ static ApxValue *array_read(ApxValue *array, size_t index, ApxValue *scratch) {
 }
 static ApxValue *array_item(ApxValue *array, size_t index) {
     if (!array->integer) return array->items[index];
+    /* Do not attach a temporary box or cache to a longer-lived snapshot. */
+    if (stream_depth) return apx_int(array->members.i64[index]);
     if (!array->items) array->items = allocate(array->length * sizeof *array->items);
     if (!array->items[index]) array->items[index] = apx_int(array->members.i64[index]);
     return array->items[index];
@@ -326,24 +337,26 @@ int64_t apx_array_i64_at(ApxValue *v, int64_t index) {
     if (index < 0 || (uint64_t)index >= v->length) fail("R103", "runtime", "index_out_of_bounds", "array index out of bounds");
     return v->integer ? v->members.i64[index] : integer(v->items[index]);
 }
+#include "apx_stream_arena.inc"
+
 /* Only generated, whole-binding-proven construction may use these operations.
  * A finished array captures the length and backing. Appends never overwrite an
  * existing slot; growth keeps the old arena allocation alive until reset. */
 ApxValue *apx_builder_i64_private_new(int64_t capacity) {
     if (capacity < 0) fail("R301", "runtime", "builder_capacity_exceeded", "negative builder capacity");
-    ApxValue *out = value(VBUILDER); out->integer = 1; out->capacity = (size_t)capacity;
+    ApxValue *out = value(VBUILDER); out->integer = 1; out->life.capacity = (size_t)capacity;
     out->members.private_i64 = allocate(sizeof *out->members.private_i64); return out;
 }
 ApxValue *apx_builder_i64_private_push(ApxValue *builder, int64_t item) {
     if (!builder || builder->kind != VBUILDER || !builder->integer)
         fail("T101", "type", "type_mismatch", "push expects private i64 builder");
-    if (builder->length >= builder->capacity)
+    if (builder->length >= builder->life.capacity)
         fail("R301", "runtime", "builder_capacity_exceeded", "builder capacity exceeded");
     size_check((int64_t)builder->length + 1, sizeof(int64_t));
     struct PrivateI64Builder *storage = builder->members.private_i64;
     if (builder->length == storage->allocated) {
         size_t n = storage->allocated ? storage->allocated * 2 : APX_BUILDER_BLOCK_CAPACITY;
-        if (n > builder->capacity) n = builder->capacity;
+        if (n > builder->life.capacity) n = builder->life.capacity;
         if (n > APX_MEMORY / sizeof(int64_t)) n = APX_MEMORY / sizeof(int64_t);
         int64_t *data = allocate(n * sizeof *data);
         if (builder->length) memcpy(data, storage->data, builder->length * sizeof *data);
@@ -632,13 +645,13 @@ ApxValue *apx_builtin(int32_t op, ApxValue *a, ApxValue *b) {
     if (op==17) return apx_at_raw(a,integer(b));
     if (op==19) {
         int64_t n=integer(a);if(n<0)fail("R301","runtime","builder_capacity_exceeded","negative builder capacity");
-        ApxValue *out=value(VBUILDER);out->capacity=(size_t)n;return out;
+        ApxValue *out=value(VBUILDER);out->life.capacity=(size_t)n;return out;
     }
     if (op==20) {
         if(!a || a->kind!=VBUILDER)fail("T101","type","type_mismatch","push expects builder");
-        if(a->length>=a->capacity)fail("R301","runtime","builder_capacity_exceeded","builder capacity exceeded");
+        if(a->length>=a->life.capacity)fail("R301","runtime","builder_capacity_exceeded","builder capacity exceeded");
         size_check((int64_t)a->length+1,sizeof(ApxValue*));
-        ApxValue *out=value(VBUILDER);out->length=a->length+1;out->capacity=a->capacity;
+        ApxValue *out=value(VBUILDER);out->length=a->length+1;out->life.capacity=a->life.capacity;
         struct BuilderBlock *tail;
         if (a->integer) {
             /* Defensive persistent boundary for C callers. The compiler never
@@ -654,7 +667,7 @@ ApxValue *apx_builtin(int32_t op, ApxValue *a, ApxValue *b) {
         struct BuilderBlock *previous=tail;
         if(!tail || tail->used>=tail->capacity || a->length<tail->prefix_length ||
             a->length-tail->prefix_length!=tail->used){
-            size_t remaining=a->capacity-a->length;
+            size_t remaining=a->life.capacity-a->length;
             size_t capacity=remaining<APX_BUILDER_BLOCK_CAPACITY?remaining:APX_BUILDER_BLOCK_CAPACITY;
             tail=allocate(sizeof *tail+capacity*sizeof *tail->items);
             tail->previous=previous;tail->prefix_length=a->length;tail->capacity=capacity;
@@ -668,7 +681,7 @@ ApxValue *apx_builtin(int32_t op, ApxValue *a, ApxValue *b) {
     }
     if(op==22 || op==23) {
         if(!a || a->kind!=VBUILDER)fail("T101","type","type_mismatch",op==22?"count expects builder":"cap expects builder");
-        return apx_int((int64_t)(op==22?a->length:a->capacity));
+        return apx_int((int64_t)(op==22?a->length:a->life.capacity));
     }
     if(op==24) {
         if(a && a->kind==VINT)return a;

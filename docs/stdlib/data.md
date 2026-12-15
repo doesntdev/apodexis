@@ -35,8 +35,10 @@ The directory is pinned, paths are relative, and symlinks, hardlinked files,
 non-regular files and traversal are rejected. `max_bytes` caps **each** request
 (up to 1 MiB), and `max_requests` caps one invocation (up to 1,024, default 64).
 The caller must keep the input stable: this is not a filesystem snapshot.
-Page across calls to reclaim each worker's memory; repeatedly reading in one
-worker does not reset the arena. No external operation is granted by saving a tool.
+A single invocation can now release [temporary page data](stream.md#iteration-lifetimes)
+in eligible loops. A read never resets the worker or its request and fuel counters.
+Use separate invocations when the file exceeds those budgets or the program must
+retain more state than fits. Saving a tool grants no external operation.
 
 ## Policy separation
 

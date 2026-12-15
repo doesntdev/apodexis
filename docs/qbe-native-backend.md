@@ -247,13 +247,28 @@ These are correctness/representation checks, not a measured speedup claim.
 
 ## Runtime allocation and construction
 
-Runtime values use bounded, zero-initialized execution-lifetime arenas. Small
+Runtime values use zero-initialized arenas with execution or iteration lifetimes. Small
 objects bump through pooled blocks with at most 1 KiB of backing per block;
 large requests receive exact-sized dedicated backing without displacing the
 small-object pool. Returned addresses remain stable. Reset frees every linked
 block and clears allocation/call-depth state without resetting semantic fuel.
 There is no cross-invocation arena cache, garbage collector, reference counting,
 large sparse reservation or new ownership annotation.
+
+For [eligible streaming loops](stdlib/stream.md#iteration-lifetimes), the
+checker identifies the first inner binding ID. The emitter checks all writes
+through nested bodies and case arms, including helper reachability, and keeps
+`E`'s immutable input outside the region. `W` includes condition allocations.
+Builders declared outside the loop disqualify any loop that references them,
+including through a container. Builders cannot cross function boundaries.
+
+At a completed backedge, the runtime copies only younger escaping values into
+fresh chunks. A forwarding pointer on discarded wrappers preserves sharing;
+pre-loop values stay in place. Each generation remains linked until copying
+succeeds, so a trap can free the entire chain. Only freed payload and backing
+are deducted. Neither depth nor fuel is rewound. Normal exit and early return
+leave the final generation in the enclosing arena to protect live results.
+During a region, packed reads do not publish ephemeral boxes into older arrays.
 
 Under the worker policy, requested payload is limited to 128 MiB. Arena backing
 has a separate 256 MiB ceiling including block headers, padding and unused capacity. These are
@@ -273,7 +288,7 @@ scalar value. This persistent path remains the fallback for aliases and forks.
 Typed i64 literals use contiguous `int64_t` buffers behind the same opaque array
 API. Parsed JSON arrays remain boxed: validation does not repack inputs. Equality
 and JSON encoding use synchronous, nonescaping scalar
-views; packed slice/set/concatenation preserve raw storage where possible. Other
+views; packed slice/set/concatenation preserve raw storage where possible. Outside active stream regions,
 compatibility consumers obtain stable, arena-owned scalar boxes through a bounded
 memoized cache, never pointer-cast integer storage. `apx_json_item` contains boxing
 allocation failures locally and returns null; successful items live until reset,

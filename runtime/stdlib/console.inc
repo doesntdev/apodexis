@@ -39,12 +39,21 @@ static ApxValue *console_op(int op, ApxValue *a) {
         return binary_ok(binary_bytes(buffer, (size_t)count));
     }
     if (op == APX_OP_cli_write) {
-        unsigned char *p;
-        if (!binary_copy_bytes(a, &p)) {
+        /* Validate the full immutable array before emitting any prefix. */
+        if (!binary_validate_bytes(a)) {
             console_failed = 1;
             return apx_int(65);
         }
-        return apx_int(console_send(1, p, a->length));
+        unsigned char buffer[8192];
+        for (size_t at = 0; at < a->length;) {
+            size_t n = a->length - at;
+            if (n > sizeof buffer) n = sizeof buffer;
+            for (size_t i = 0; i < n; i++)
+                buffer[i] = (unsigned char)apx_array_i64_at(a, (int64_t)(at + i));
+            if (console_send(1, buffer, n)) return apx_int(74);
+            at += n;
+        }
+        return apx_int(0);
     }
     require_kind(a, VSTR);
     text_charge(a->length);
