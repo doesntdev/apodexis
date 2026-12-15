@@ -416,6 +416,20 @@ static Line *source_lines(ApxContext *ctx) {
     }
     (void)line_number; return head;
 }
+static ApxStmt *parse_block(Parser *p, unsigned indent);
+/* Parse an inline leaf with the ordinary statement grammar. The isolated
+ * parser cannot consume another physical line or begin a second block. */
+static ApxStmt *inline_leaf(Parser *p, Line *line, Token *first, unsigned indent) {
+    if (!first || !first->text[0] || first->text[1] || !strchr("RZASPL", first->text[0]))
+        apx_fail(p->ctx,"P001","parse","unexpected_token",first ? first->span : line->span,"expected one inline statement");
+    Line leaf = {line->text + (first->span.start - line->span.start), indent,
+                 {first->span.start,line->span.end}, NULL};
+    Parser child = *p;
+    child.line = &leaf;
+    ApxStmt *out = parse_block(&child, indent);
+    out->span.start = first->span.start;
+    return out;
+}
 static ApxStmt *parse_block(Parser *p, unsigned indent) {
     ApxStmt *head = NULL, **tail = &head; syntax_depth(p->ctx, indent / 2, no_span);
     while (p->line && p->line->indent >= indent) {
@@ -434,7 +448,12 @@ static ApxStmt *parse_block(Parser *p, unsigned indent) {
             } else if (tokens && tokens->span.start == name->span.end)
                 apx_fail(p->ctx, "P001", "parse", "unexpected_token", name->span, "binding must be separated from expression");
         }
-        s->expr = parse_expr(p->ctx, &tokens, depth+(s->kind=='P')); end_tokens(p->ctx, tokens);
+        s->expr = parse_expr(p->ctx, &tokens, depth+(s->kind=='P'));
+        if (tokens && (s->kind=='?' || s->kind=='E' || s->kind=='W')) {
+            if (tokens->span.start == s->expr->span.end)
+                apx_fail(p->ctx,"P001","parse","unexpected_token",tokens->span,"separate inline statement with a space");
+            s->body = inline_leaf(p,l,tokens,indent+2);
+        } else end_tokens(p->ctx, tokens);
         if(s->kind=='P'){
             ApxExpr *builder=apx_alloc(p->ctx,sizeof *builder);builder->kind=APX_VAR_EXPR;
             builder->text=target->text;builder->span=target->span;
@@ -446,7 +465,7 @@ static ApxStmt *parse_block(Parser *p, unsigned indent) {
         }
         if (s->kind == 'Z' && s->expr->kind != APX_STRING_EXPR)
             apx_fail(p->ctx, "P005", "parse", "invalid_literal", s->span, "trap message must be a string literal");
-        if (s->kind == '?' || s->kind == 'W' || s->kind == 'E') s->body = parse_block(p, indent + 2);
+        if (!s->body && (s->kind == '?' || s->kind == 'W' || s->kind == 'E')) s->body = parse_block(p, indent + 2);
         else if (s->kind == 'C') {
             ApxArm **arm_tail = &s->arms;
             while (p->line && p->line->indent > indent) {
@@ -455,11 +474,11 @@ static ApxStmt *parse_block(Parser *p, unsigned indent) {
                 p->line = al->next; a = apx_alloc(p->ctx, sizeof *a); a->span = al->span;
                 at = lex(p->ctx, al->text, al->span.start); name = take(p->ctx, &at);
                 require_ident(p->ctx, name->text, name->span); a->name = name->text; binding_tail = &a->bindings;
-                while (at) { ApxField *f = apx_alloc(p->ctx, sizeof *f); name = take(p->ctx, &at);
+                while (at && strcmp(at->text, ":")) { ApxField *f = apx_alloc(p->ctx, sizeof *f); name = take(p->ctx, &at);
                     require_ident(p->ctx, name->text, name->span); f->name = name->text; f->span = name->span;
                     *binding_tail = f; binding_tail = &f->next;
                 }
-                a->body = parse_block(p, indent + 4); *arm_tail = a; arm_tail = &a->next;
+                a->body = at ? inline_leaf(p,al,at->next,indent+4) : parse_block(p, indent + 4); *arm_tail = a; arm_tail = &a->next;
             }
         }
         *tail = s; tail = &s->next;
@@ -501,11 +520,18 @@ static ApxProgram *parse_program(ApxContext *ctx) {
             *dt = d; dt = &d->next;
         } else if (k == 'F') {
             ApxFunction *f = apx_alloc(ctx, sizeof *f); char *arrow = strstr(l->text + 2, "->"); char *left;
-            if (!arrow || strstr(arrow + 2, "->")) apx_fail(ctx, "P001", "parse", "unexpected_token", l->span, "function requires exactly one return type arrow");
+            if (!arrow) apx_fail(ctx, "P001", "parse", "unexpected_token", l->span, "function requires exactly one return type arrow");
             left = apx_copy(ctx, l->text + 2, (size_t)(arrow - l->text - 2)); tokens = lex(ctx, left, l->span.start + 2); name = take(ctx, &tokens);
             require_ident(ctx, name->text, name->span); f->name = name->text; f->span = l->span;f->name_span=name->span; f->index = function_index++;
             f->params = parse_fields(ctx, &tokens); tokens = lex(ctx, arrow + 2, l->span.start + (size_t)(arrow - l->text) + 2);
-            f->returns = parse_type(ctx, &tokens, 0); end_tokens(ctx, tokens); f->body = parse_block(&p, 2); *ft = f; ft = &f->next;
+            f->returns = parse_type(ctx, &tokens, 0);
+            if (tokens && !strcmp(tokens->text,"=")) {
+                ApxStmt *ret = apx_alloc(ctx,sizeof *ret);
+                ret->kind = 'R'; ret->span = tokens->span; tokens = tokens->next;
+                ret->expr = parse_expr(ctx,&tokens,0); ret->span.end = ret->expr->span.end;
+                f->body = ret;
+            } else f->body = parse_block(&p, 2);
+            end_tokens(ctx,tokens); *ft = f; ft = &f->next;
         } else if (k == 'X') {
             ApxFunction *f = apx_alloc(ctx, sizeof *f); tokens = lex(ctx, l->text + 2, l->span.start + 2); name = take(ctx, &tokens);
             require_ident(ctx, name->text, name->span); f->name = name->text; f->span = l->span;f->name_span=name->span; f->index = test_index++; f->is_test = 1;

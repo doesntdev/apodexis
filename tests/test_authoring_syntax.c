@@ -92,4 +92,16 @@ static void inference_tests(void){
     error("M ambiguous\nF main->i64\n  L outcome (ok 7)\n  R 0\n","T101","type_mismatch");
     error("M typed\nF main->i64\n  L total 0\n  S total true\n  R total\n","T101","type_mismatch");
 }
-int main(void){postfix_tests();push_tests();inference_tests();printf("native compact authoring steps 1-3: %u assertions PASS\n",assertions);return 0;}
+static void inline_tests(void){
+    equivalent("M guard\nF main x:i64->i64\n  ? (< x 0) R 0\n  R x\n",
+               "M guard\nF main x:i64->i64\n  ? (< x 0)\n    R 0\n  R x\n");
+    equivalent("M m\nF main s:str->i64\n  C (parse_i64 s)\n    ok n: R n\n    err: R 0\n",
+               "M m\nF main s:str->i64\n  C (parse_i64 s)\n    ok n\n      R n\n    err\n      R 0\n");
+    equivalent("M f\nF main->str = \"x -> y\"\n",
+               "M f\nF main->str\n  R \"x -> y\"\n");
+    equivalent("M items\nF main xs:[i64]->i64\n  L n 0\n  E x xs S n (+ n x)\n  R n\n",
+               "M items\nF main xs:[i64]->i64\n  L n 0\n  E x xs\n    S n (+ n x)\n  R n\n");
+    error("M g\nF main->i64\n  ? true R 1 R 2\n  R 3\n","P001","unexpected_token");
+    error("M g\nF main->i64\n  ? true R 1\n    R 2\n  R 3\n","P003","bad_indentation");
+}
+int main(void){inline_tests();postfix_tests();push_tests();inference_tests();printf("native compact authoring steps 1-3: %u assertions PASS\n",assertions);return 0;}
