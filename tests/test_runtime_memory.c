@@ -184,6 +184,38 @@ static void stream_generations(void){
     fail_next_calloc=1;expect_limit(4096);reset_memory();
     require(!stream_depth&&!arena_backing&&calloc_calls==free_calls+1,"trap resets active streams and frees both chains");
 }
+static void byte_views(void) {
+    reset_memory(); fuel_used=0;
+    ApxValue *src=apx_string("a\0bc",4);
+    size_t before=memory_used;
+    ApxValue *bytes=std_binary(174,src,NULL,NULL);
+    require(memory_used-before==sizeof(ApxValue),"text bytes borrow backing without widening");
+    ApxValue *one=apx_int(1), *two=apx_int(2), *zero=apx_int(0);
+    before=memory_used;
+    ApxValue *slice=pure_builtin(52,bytes,one,two);
+    require(memory_used-before==sizeof(ApxValue),"slice only allocates a view");
+    require(apx_array_i64_at(slice,0)==0 && integer(apx_at_raw(slice,1))=='b',"slice retains NUL");
+    ApxValue *second=std_binary(174,apx_string("\xff\x80",2),NULL,NULL);
+    ApxValue *pair=pure_builtin(53,slice,second,NULL);
+    require(apx_array_i64_at(pair,2)==255 && apx_array_i64_at(pair,3)==128,"two-span byte access");
+    ApxValue *cross=pure_builtin(52,pair,one,two);
+    require(apx_array_i64_at(cross,0)=='b'&&apx_array_i64_at(cross,1)==255,"view across join");
+    require(equal(pure_builtin(52,pair,two,two),second,0),"right span view");
+    require(pure_builtin(52,pair,apx_int(4),zero)->length==0,"empty end slice");
+    require(!binary_validate_bytes(pure_builtin(51,cross,zero,apx_int(300))),"invalid replacement not a byte");
+    ApxValue *extra=pure_builtin(53,pair,slice,NULL);
+    require(apx_array_i64_at(extra,5)=='b',"nested immutable join");
+    ApxValue *wide=apx_array_i64_new(1);apx_array_i64_put(wide,0,-8);
+    require(apx_array_i64_at(pure_builtin(53,cross,wide,NULL),2)==-8,"signed mixed concat");
+    require(apx_tag_is(std_binary(175,cross,NULL,NULL),"err"),"invalid utf8 stays invalid");
+    require(fuel_used==4,"same charges for views and invalid utf8");
+    ApxStream *loop=apx_stream_begin();
+    ApxValue *temp=std_binary(174,apx_string("text",4),NULL,NULL);
+    ApxValue *carry=pure_builtin(53,temp,slice,NULL);
+    apx_stream_stage(loop);carry=apx_stream_keep(loop,carry);apx_stream_rewind(loop);
+    require(apx_array_i64_at(carry,0)=='t'&&apx_array_i64_at(carry,5)=='b',"joined view promoted across rewind");
+    apx_stream_end(); reset_memory();
+}
 int main(int argc,char **argv){
     if(argc==2&&!strcmp(argv[1],"--overrun")){
         volatile unsigned char *p=allocate(1);p[1]=7;return 0;
@@ -191,7 +223,7 @@ int main(int argc,char **argv){
     if(argc==2&&!strcmp(argv[1],"--after-reset")){
         volatile unsigned char *p=allocate(1);reset_memory();*p=7;return 0;
     }
-    require(argc==1,"valid test arguments");storage();limits();builders();stream_generations();
+    require(argc==1,"valid test arguments");storage();limits();builders();stream_generations();byte_views();
     printf("runtime memory: %u checks; alignment/zeroing/stability/chunking/quota/backing/reset/recovery/builder branching PASS\n",checks);
     return 0;
 }

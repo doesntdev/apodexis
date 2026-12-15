@@ -109,7 +109,7 @@ static ApxValue *asset_read(ApxValue *key) {
             const struct Asset *a = &assets[i];
             if (strlen(a->key) == key->length && !memcmp(a->key, key->text, key->length)) {
                 apx_charge((int64_t)(a->length / 32 + 1));
-                return binary_ok(binary_bytes(a->bytes, a->length));
+                return binary_ok(byte_view(a->bytes, a->length));
             }
         }
     }

@@ -43,14 +43,18 @@ ApxValue *apx_stream_keep(ApxStream *loop, ApxValue *v) {
     switch (v->kind) {
     case VINT: out = apx_int(v->integer); break;
     case VBOOL: out = apx_bool((int32_t)v->integer); break;
-    case VFLOAT: out = apx_float(v->real); break;
+    case VFLOAT: out = apx_float(v->scalar.real); break;
     case VSTR: out = apx_string(v->text, (int64_t)v->length); break;
     case VVARIANT:
         /* The only supported tags are static ok/err/some/none literals. */
         out = apx_variant(v->text, v->length ? apx_stream_keep(loop, v->items[0]) : NULL);
         break;
     case VARRAY:
-        if (v->integer) {
+        if (v->integer == BYTE_VIEW) {
+            unsigned char *copy=allocate(v->length);
+            byte_copy(copy,v);
+            out=byte_view(copy,v->length);
+        } else if (v->integer) {
             out = apx_array_i64_new((int64_t)v->length);
             if (v->length) memcpy(out->members.i64, v->members.i64, v->length * sizeof(int64_t));
         } else {

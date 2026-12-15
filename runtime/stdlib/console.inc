@@ -75,6 +75,23 @@ static ApxValue *console_op(int op, ApxValue *a) {
 #ifdef APX_TCP_SERVER
         if (!tcp_reserve_output(a->length)) return apx_int(74);
 #endif
+        if (a->integer == BYTE_VIEW) {
+            if (a->scalar.split == a->length) return apx_int(console_send(1,a->text,a->length));
+#ifdef APX_TCP_SERVER
+            struct iovec spans[] = {{(void *)a->text,a->scalar.split},
+                                    {(void *)a->members.suffix,a->length-a->scalar.split}};
+            ssize_t n;
+            do n=writev(1,spans,2); while (n<0 && errno==EINTR);
+            if (n<=0) { console_failed=1; return apx_int(74); }
+            size_t sent=(size_t)n;
+            if (sent<a->scalar.split && console_send(1,a->text+sent,a->scalar.split-sent)) return apx_int(74);
+            size_t skip=sent>a->scalar.split ? sent-a->scalar.split : 0;
+            return apx_int(console_send(1,a->members.suffix+skip,a->length-a->scalar.split-skip));
+#else
+            if (console_send(1,a->text,a->scalar.split)) return apx_int(74);
+            return apx_int(console_send(1,a->members.suffix,a->length-a->scalar.split));
+#endif
+        }
         unsigned char buffer[8192];
         for (size_t at = 0; at < a->length;) {
             size_t n = a->length - at;

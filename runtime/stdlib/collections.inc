@@ -15,7 +15,7 @@ ApxValue *apx_filter_finish(ApxValue *array, int64_t kept) {
 static void order_key(ApxValue *v) {
     if (!v || (v->kind != VINT && v->kind != VBOOL && v->kind != VFLOAT && v->kind != VSTR))
         apx_trap("expected scalar sort key");
-    if (v->kind == VFLOAT && !isfinite(v->real))
+    if (v->kind == VFLOAT && !isfinite(v->scalar.real))
         apx_trap("finite sort key required");
 }
 static int compare_keys(ApxValue *x, ApxValue *y) {
@@ -27,7 +27,7 @@ static int compare_keys(ApxValue *x, ApxValue *y) {
         return key_compare(x->text, x->length, y->text, y->length);
     }
     if (x->kind == VFLOAT)
-        return (x->real > y->real) - (x->real < y->real);
+        return (x->scalar.real > y->scalar.real) - (x->scalar.real < y->scalar.real);
     return (x->integer > y->integer) - (x->integer < y->integer);
 }
 static Ordered *order_items(Ordered *items, size_t n) {
@@ -161,7 +161,7 @@ static ApxValue *std_collections(int op, ApxValue *a, ApxValue *b, ApxValue *c) 
             for (size_t i = 0; i < n; i++) {
                 ApxValue *v = array_item(a, i);
                 require_kind(v, VFLOAT);
-                total += v->real;
+                total += v->scalar.real;
                 if (!isfinite(total))
                     apx_trap("non-finite sum");
             }

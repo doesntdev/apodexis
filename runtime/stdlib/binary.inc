@@ -6,7 +6,7 @@ static ApxValue *binary_ok(ApxValue *value) { return apx_variant("ok", value); }
 static int binary_byte_at(ApxValue *value, size_t index, unsigned char *out) {
     if (!value || value->kind != VARRAY || index >= value->length)
         return 0;
-    int64_t n = value->integer ? value->members.i64[index]
+    int64_t n = value->integer ? packed_at(value,index)
                                : (value->items[index] && value->items[index]->kind == VINT
                                       ? value->items[index]->integer
                                       : -1);
@@ -18,7 +18,7 @@ static int binary_byte_at(ApxValue *value, size_t index, unsigned char *out) {
 static int binary_validate_bytes(ApxValue *value) {
     if (!value || value->kind != VARRAY)
         return 0;
-    for (size_t i = 0; i < value->length; i++) {
+    if (value->integer != BYTE_VIEW) for (size_t i = 0; i < value->length; i++) {
         unsigned char byte;
         if (!binary_byte_at(value, i, &byte))
             return 0;
@@ -27,15 +27,19 @@ static int binary_validate_bytes(ApxValue *value) {
     return 1;
 }
 static ApxValue *binary_bytes(const unsigned char *data, size_t length) {
-    ApxValue *out = apx_array_i64_new((int64_t)length);
-    for (size_t i = 0; i < length; i++)
-        apx_array_i64_put(out, (int64_t)i, data[i]);
-    return out;
+    unsigned char *copy = allocate(length);
+    if (length) memcpy(copy,data,length);
+    return byte_view(copy,length);
 }
 static int binary_copy_bytes(ApxValue *array, unsigned char **data) {
     if (!binary_validate_bytes(array))
         return 0;
     unsigned char *bytes = allocate(array->length ? array->length : 1);
+    if (array->integer == BYTE_VIEW) {
+        byte_copy(bytes,array);
+        *data=bytes;
+        return 1;
+    }
     for (size_t i = 0; i < array->length; i++) {
         unsigned char byte;
         if (!binary_byte_at(array, i, &byte))
@@ -95,6 +99,7 @@ static ApxValue *std_binary(int op, ApxValue *a, ApxValue *b, ApxValue *c) {
         if (start < 0 || count < 0 || (uint64_t)start > a->length ||
             (uint64_t)count > a->length - (size_t)start)
             return binary_error("byte slice out of bounds");
+        if (a->integer==BYTE_VIEW) return binary_ok(byte_slice(a,(size_t)start,(size_t)count));
         ApxValue *out = apx_array_i64_new(count);
         for (int64_t i = 0; i < count; i++)
             apx_array_i64_put(out, i, apx_array_i64_at(a, start + i));
@@ -104,11 +109,18 @@ static ApxValue *std_binary(int op, ApxValue *a, ApxValue *b, ApxValue *c) {
         if (!a || a->kind != VSTR)
             return binary_error("expected UTF-8 text");
         apx_charge((int64_t)(a->length / 32u + 1u));
-        return binary_bytes((const unsigned char *)a->text, a->length);
+        return byte_view(a->text, a->length);
     }
     if (op == 175) {
         if (!binary_validate_bytes(a))
             return binary_error("byte out of range");
+        if (a->integer == BYTE_VIEW && a->length == a->scalar.split) {
+            /* Keep the validation charge of binary_utf8_bytes, even on failure. */
+            apx_charge((int64_t)(a->length / 32u + 1u));
+            if (!valid_utf8((const unsigned char *)a->text,a->length))
+                return binary_error("invalid UTF-8 bytes");
+            return binary_ok(apx_string(a->text,(int64_t)a->length));
+        }
         unsigned char *bytes;
         if (!binary_utf8_bytes(a, &bytes))
             return binary_error("invalid UTF-8 bytes");
@@ -194,7 +206,7 @@ static ApxValue *std_binary(int op, ApxValue *a, ApxValue *b, ApxValue *c) {
                 out[j++] = (unsigned char)x;
         }
         apx_charge((int64_t)(n / 32u + 1u));
-        return binary_ok(binary_bytes(out, outn));
+        return binary_ok(byte_view(out, outn));
     }
     if (op == 179) {
         if (!a || a->kind != VSTR || (a->length & 1u))

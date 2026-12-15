@@ -6,13 +6,13 @@ static double sp_finite(double x) {
 }
 static double sp_real(ApxValue *v) {
     require_kind(v, VFLOAT);
-    return sp_finite(v->real);
+    return sp_finite(v->scalar.real);
 }
 static ApxValue *sp_num(double x) { return apx_float(sp_finite(x)); }
 static ApxValue *sp_scalar(int op, ApxValue *a, ApxValue *b, ApxValue *c) {
     if (op == APX_OP_is_finite) {
         require_kind(a, VFLOAT);
-        return apx_bool(isfinite(a->real));
+        return apx_bool(isfinite(a->scalar.real));
     }
     double x = sp_real(a), y = b ? sp_real(b) : 0., z = c ? sp_real(c) : 0.;
     switch (op) {

@@ -33,6 +33,7 @@
 #include <sys/resource.h>
 #include <sys/syscall.h>
 #include <sys/socket.h>
+#include <sys/uio.h>
 #include <unistd.h>
 #endif
 
@@ -74,7 +75,7 @@ struct PrivateI64Builder;
 struct ApxValue {
     enum Kind kind;
     int64_t integer;
-    double real;
+    union { double real; size_t split; } scalar;
     const char *text;
     size_t length;
     union { size_t capacity; uint64_t epoch; } life; /* capacity only for builders */
@@ -82,6 +83,7 @@ struct ApxValue {
     union {
         const char **names;
         struct BuilderBlock *builder_tail;
+        const unsigned char *suffix; /* Optional second byte span. */
         int64_t *i64; /* VARRAY integer==1: packed, items is a stable box cache. */
         ApxValue *forward; /* dead iteration object during promotion only */
         struct PrivateI64Builder *private_i64; /* compiler-proven VBUILDER */
@@ -213,7 +215,7 @@ static ApxValue *value(enum Kind kind) {
     return out;
 }
 ApxValue *apx_int(int64_t n) { ApxValue *out = value(VINT); out->integer = n; return out; }
-ApxValue *apx_float(double n) { ApxValue *out = value(VFLOAT); out->real = n; return out; }
+ApxValue *apx_float(double n) { ApxValue *out = value(VFLOAT); out->scalar.real = n; return out; }
 ApxValue *apx_bool(int32_t b) { ApxValue *out = value(VBOOL); out->integer = !!b; return out; }
 ApxValue *apx_string(const char *bytes, int64_t n) {
     if (n < 0) fail("R204", "runtime", "memory_limit_exceeded", "negative string length");
@@ -233,23 +235,73 @@ ApxValue *apx_array_i64_new(int64_t n) {
     out->members.i64 = allocate(out->length * sizeof *out->members.i64);
     return out;
 }
+/* Array storage 0: boxed, 1: packed i64, 2: one or two immutable byte
+ * spans. Span pointers borrow only older or same-generation arena memory
+ * or process-lifetime assets. Carry promotion always detaches the spans. */
+enum { BYTE_VIEW = 2 };
+static ApxValue *byte_view(const void *data, size_t length) {
+    size_check((int64_t)length, sizeof(int64_t));
+    ApxValue *out=value(VARRAY);
+    out->integer=BYTE_VIEW;
+    out->length=out->scalar.split=length;
+    out->text=length ? data : "";
+    return out;
+}
+static int64_t packed_at(const ApxValue *a, size_t i) {
+    if (a->integer != BYTE_VIEW) return a->members.i64[i];
+    return i<a->scalar.split ? (unsigned char)a->text[i] : a->members.suffix[i-a->scalar.split];
+}
+static ApxValue *byte_slice(ApxValue *a, size_t start, size_t count) {
+    if (!count) return byte_view("",0);
+    if (start>=a->scalar.split) return byte_view(a->members.suffix+(start-a->scalar.split),count);
+    ApxValue *out=byte_view(a->text+start,count);
+    if (count>a->scalar.split-start) {
+        out->scalar.split=a->scalar.split-start;
+        out->members.suffix=a->members.suffix;
+    }
+    return out;
+}
+static void byte_copy(unsigned char *dst,const ApxValue *a) {
+    if (a->scalar.split) memcpy(dst,a->text,a->scalar.split);
+    if (a->scalar.split<a->length) memcpy(dst+a->scalar.split,a->members.suffix,a->length-a->scalar.split);
+}
+static ApxValue *byte_join(ApxValue *a,ApxValue *b) {
+    if (!a->length) return b;
+    if (!b->length) return a;
+    if (a->scalar.split==a->length && b->scalar.split==b->length) {
+        ApxValue *out=byte_view(a->text,a->length+b->length);
+        out->scalar.split=a->length;
+        out->members.suffix=(const unsigned char *)b->text;
+        return out;
+    }
+    /* Bound lookup and stack costs even for deeply nested concatenations. */
+    unsigned char *data=allocate(a->length+b->length);
+    byte_copy(data,a); byte_copy(data+a->length,b);
+    return byte_view(data,a->length+b->length);
+}
+static void widen(int64_t *dst,const ApxValue *a) {
+    if (!a->length) return;
+    if (a->integer!=BYTE_VIEW) memcpy(dst,a->members.i64,a->length*sizeof *dst);
+    else for (size_t i=0;i<a->length;i++) dst[i]=packed_at(a,i);
+}
+
 /* Non-escaping scratch views are for synchronous recursive consumers only.
  * Escaping accessors use arena-owned boxes, memoized outside streams. */
 static ApxValue *array_read(ApxValue *array, size_t index, ApxValue *scratch) {
     if (!array->integer) return array->items[index];
     memset(scratch, 0, sizeof *scratch); scratch->kind = VINT;
-    scratch->integer = array->members.i64[index]; return scratch;
+    scratch->integer = packed_at(array,index); return scratch;
 }
 static ApxValue *array_item(ApxValue *array, size_t index) {
     if (!array->integer) return array->items[index];
     /* Do not attach a temporary box or cache to a longer-lived snapshot. */
-    if (stream_depth) return apx_int(array->members.i64[index]);
+    if (stream_depth) return apx_int(packed_at(array,index));
     if (!array->items) array->items = allocate(array->length * sizeof *array->items);
-    if (!array->items[index]) array->items[index] = apx_int(array->members.i64[index]);
+    if (!array->items[index]) array->items[index] = apx_int(packed_at(array,index));
     return array->items[index];
 }
 void apx_array_i64_put(ApxValue *array, int64_t index, int64_t item) {
-    if (!array || array->kind != VARRAY || !array->integer || index < 0 || (uint64_t)index >= array->length)
+    if (!array || array->kind != VARRAY || array->integer != 1 || index < 0 || (uint64_t)index >= array->length)
         fail("R103", "runtime", "index_out_of_bounds", "array index out of bounds");
     array->members.i64[index] = item;
     if (array->items) array->items[index] = NULL;
@@ -335,7 +387,7 @@ ApxValue *apx_at_raw(ApxValue *v, int64_t index) {
 int64_t apx_array_i64_at(ApxValue *v, int64_t index) {
     if (!v || v->kind != VARRAY) fail("T101", "type", "type_mismatch", "@ expects array");
     if (index < 0 || (uint64_t)index >= v->length) fail("R103", "runtime", "index_out_of_bounds", "array index out of bounds");
-    return v->integer ? v->members.i64[index] : integer(v->items[index]);
+    return v->integer ? packed_at(v,index) : integer(v->items[index]);
 }
 #include "apx_stream_arena.inc"
 
@@ -424,7 +476,7 @@ static int equal(ApxValue *a, ApxValue *b, unsigned depth) {
     switch (a->kind) {
     case VNULL: return 1;
     case VBOOL: case VINT: return a->integer == b->integer;
-    case VFLOAT: return a->real == b->real;
+    case VFLOAT: return a->scalar.real == b->scalar.real;
     case VSTR: return a->length == b->length && memcmp(a->text, b->text, a->length) == 0;
     case VRECORD:
         if (strcmp(a->text, b->text) || a->length != b->length) return 0;
@@ -537,7 +589,7 @@ static ApxValue *pure_builtin(int32_t op,ApxValue *a,ApxValue *b,ApxValue *c){
         if(op==37||op==38){char *text=copy_bytes(a->text,a->length);for(size_t i=0;i<a->length;i++){unsigned char ch=(unsigned char)text[i];if(op==37&&ch>='A'&&ch<='Z')text[i]=(char)(ch+32);if(op==38&&ch>='a'&&ch<='z')text[i]=(char)(ch-32);}ApxValue *out=value(VSTR);out->text=text;out->length=a->length;return out;}
         if(op==39||op==40)return parse_number(a,op==40);
     }
-    if(op==41||op==42){char text[96];if(op==41)snprintf(text,sizeof text,"%"PRId64,integer(a));else{require_kind(a,VFLOAT);if(!isfinite(a->real))apx_trap("cannot format non-finite f64");snprintf(text,sizeof text,"%.17g",a->real);}return apx_string(text,(int64_t)strlen(text));}
+    if(op==41||op==42){char text[96];if(op==41)snprintf(text,sizeof text,"%"PRId64,integer(a));else{require_kind(a,VFLOAT);if(!isfinite(a->scalar.real))apx_trap("cannot format non-finite f64");snprintf(text,sizeof text,"%.17g",a->scalar.real);}return apx_string(text,(int64_t)strlen(text));}
     if(op==43)return map_new(0);
     if(op>=44&&op<=49){
         require_kind(a,VMAP);
@@ -560,7 +612,7 @@ static ApxValue *pure_builtin(int32_t op,ApxValue *a,ApxValue *b,ApxValue *c){
         if(op==51){
             int64_t n=integer(b);if(n<0||(uint64_t)n>=a->length)bounds();
             ApxValue *out=a->integer&&c&&c->kind==VINT?apx_array_i64_new((int64_t)a->length):apx_array_new((int64_t)a->length);
-            if(out->integer){memcpy(out->members.i64,a->members.i64,a->length*sizeof(int64_t));out->members.i64[n]=c->integer;}
+            if(out->integer){widen(out->members.i64,a);out->members.i64[n]=c->integer;}
             else {
                 if(!a->integer)memcpy(out->items,a->items,a->length*sizeof *out->items);
                 else for(size_t i=0;i<a->length;i++)out->items[i]=array_item(a,i);
@@ -570,16 +622,18 @@ static ApxValue *pure_builtin(int32_t op,ApxValue *a,ApxValue *b,ApxValue *c){
         }
         if(op==52){
             int64_t count=integer(c);size_t start=checked_start(a->length,integer(b),count);
+            if(a->integer==BYTE_VIEW)return byte_slice(a,start,(size_t)count);
             ApxValue *out=a->integer?apx_array_i64_new(count):apx_array_new(count);
             if(a->integer){if(count)memcpy(out->members.i64,a->members.i64+start,(size_t)count*sizeof(int64_t));}
             else if(count)memcpy(out->items,a->items+start,(size_t)count*sizeof *out->items);
             return out;
         }
         require_kind(b,VARRAY);size_check((int64_t)a->length+(int64_t)b->length,sizeof(ApxValue*));
+        if(a->integer==BYTE_VIEW && b->integer==BYTE_VIEW)return byte_join(a,b);
         ApxValue *out=a->integer&&b->integer?apx_array_i64_new((int64_t)(a->length+b->length)):apx_array_new((int64_t)(a->length+b->length));
         if(out->integer){
-            if(a->length)memcpy(out->members.i64,a->members.i64,a->length*sizeof(int64_t));
-            if(b->length)memcpy(out->members.i64+a->length,b->members.i64,b->length*sizeof(int64_t));
+            widen(out->members.i64,a);
+            widen(out->members.i64+a->length,b);
         } else {
             if(!a->integer){if(a->length)memcpy(out->items,a->items,a->length*sizeof *out->items);}
             else for(size_t i=0;i<a->length;i++)out->items[i]=array_item(a,i);
@@ -610,7 +664,7 @@ ApxValue *apx_builtin(int32_t op, ApxValue *a, ApxValue *b) {
             return apx_int(apx_i64_checked(op, a->integer, b->integer));
         }
         if (a && b && a->kind == VFLOAT && b->kind == VFLOAT) {
-            double x=a->real,y=b->real;
+            double x=a->scalar.real,y=b->scalar.real;
             if (op==1) return apx_float(x+y);
             if (op==2) return apx_float(x-y);
             if (op==3) return apx_float(x*y);
@@ -624,7 +678,7 @@ ApxValue *apx_builtin(int32_t op, ApxValue *a, ApxValue *b) {
         int cmp;
         if (a && b && a->kind==VINT && b->kind==VINT) cmp=(a->integer>b->integer)-(a->integer<b->integer);
         else if (a && b && a->kind==VFLOAT && b->kind==VFLOAT) {
-            double x=a->real,y=b->real;
+            double x=a->scalar.real,y=b->scalar.real;
             return apx_bool(op==8?x<y:op==9?x<=y:op==10?x>y:x>=y);
         }
         else { fail("T101", "type", "type_mismatch", "ordering expects matching numbers"); return NULL; }
@@ -686,7 +740,7 @@ ApxValue *apx_builtin(int32_t op, ApxValue *a, ApxValue *b) {
     if(op==24) {
         if(a && a->kind==VINT)return a;
         if(!a || a->kind!=VFLOAT)fail("T101","type","type_mismatch","i64 cast expects number");
-        double n=a->real;return apx_int(isnan(n)?0:n>=0x1p63?INT64_MAX:n< -0x1p63?INT64_MIN:(int64_t)n);
+        double n=a->scalar.real;return apx_int(isnan(n)?0:n>=0x1p63?INT64_MAX:n< -0x1p63?INT64_MIN:(int64_t)n);
     }
     if(op==25) {
         if(a && a->kind==VFLOAT)return a;
@@ -807,7 +861,7 @@ static ApxValue *validate_value(ApxValue *schema,ApxValue *input,unsigned depth)
     if(depth>VALUE_TYPE_DEPTH)fail("A103","abi_input","type_nesting_limit_exceeded","input type nesting exceeds 64");
     const char *kind=schema_text(schema,"kind");
     if(!strcmp(kind,"i64")){if(input->kind!=VINT)fail("A103","abi_input","numeric_out_of_range","expected i64");return input;}
-    if(!strcmp(kind,"f64")){if(input->kind==VINT)return apx_float((double)input->integer);if(input->kind!=VFLOAT||!isfinite(input->real))fail("A103","abi_input","numeric_out_of_range","expected finite f64");return input->text?apx_float(input->real):input;}
+    if(!strcmp(kind,"f64")){if(input->kind==VINT)return apx_float((double)input->integer);if(input->kind!=VFLOAT||!isfinite(input->scalar.real))fail("A103","abi_input","numeric_out_of_range","expected finite f64");return input->text?apx_float(input->scalar.real):input;}
     if(!strcmp(kind,"bool")){if(input->kind!=VBOOL)fail("A103","abi_input","type_mismatch","expected bool");return input;}
     if(!strcmp(kind,"str")){if(input->kind!=VSTR)fail("A103","abi_input","type_mismatch","expected str");return input;}
     if(!strcmp(kind,"array")){if(input->kind!=VARRAY)fail("A103","abi_input","type_mismatch","expected array");ApxValue *items=apx_array_new((int64_t)input->length);ApxValue *inner=find_field(schema,"items");if(!inner)fail("R999","runtime","trap","invalid array schema");for(size_t i=0;i<input->length;i++)items->items[i]=validate_value(inner,array_item(input,i),depth+1);return items;}
@@ -855,8 +909,8 @@ static ApxValue *validate_static_value(const ApxSchema *s,ApxValue *input,unsign
         return input;
     case APX_SCHEMA_F64:
         if(input->kind==VINT)return apx_float((double)input->integer);
-        if(input->kind!=VFLOAT||!isfinite(input->real))fail("A103","abi_input","numeric_out_of_range","expected finite f64");
-        return input->text?apx_float(input->real):input;
+        if(input->kind!=VFLOAT||!isfinite(input->scalar.real))fail("A103","abi_input","numeric_out_of_range","expected finite f64");
+        return input->text?apx_float(input->scalar.real):input;
     case APX_SCHEMA_BOOL:
         if(input->kind!=VBOOL)fail("A103","abi_input","type_mismatch","expected bool");
         return input;
@@ -986,12 +1040,12 @@ static void encode(struct Output *o,ApxValue *v,unsigned depth){
     case VINT:json_integer(o,v->integer);break;
     case VFLOAT:
         if(v->text){literal(o,v->text);break;}
-        if(!isfinite(v->real)){literal(o,"null");break;}
+        if(!isfinite(v->scalar.real)){literal(o,"null");break;}
         /* Find a shortest round-tripping decimal instead of always exposing
          * binary artifacts such as 0.10000000000000001. */
         for(int precision=1;precision<=17;precision++){
-            snprintf(number,sizeof number,"%.*g",precision,v->real);
-            if(strtod(number,NULL)==v->real)break;
+            snprintf(number,sizeof number,"%.*g",precision,v->scalar.real);
+            if(strtod(number,NULL)==v->scalar.real)break;
         }
         literal(o,number);
         if(!strchr(number,'.')&&!strchr(number,'e')&&!strchr(number,'E'))literal(o,".0");
@@ -1008,7 +1062,7 @@ static void encode(struct Output *o,ApxValue *v,unsigned depth){
 static void finite_json(ApxValue *v,unsigned depth){
     if(depth>APX_DEPTH)fail("R205","runtime","recursion_limit_exceeded","JSON value nesting too deep");
     if(!v)return;
-    if(v->kind==VFLOAT&&!isfinite(v->real))apx_trap("json_encode requires finite numbers");
+    if(v->kind==VFLOAT&&!isfinite(v->scalar.real))apx_trap("json_encode requires finite numbers");
     if(v->kind==VARRAY){for(size_t i=0;i<v->length;i++){ApxValue scratch;finite_json(array_read(v,i,&scratch),depth+1);}}
     else if(v->kind==VRECORD||v->kind==VMAP||v->kind==VVARIANT){for(size_t i=0;i<v->length;i++)finite_json(v->items[i],depth+1);}
 }
@@ -1117,6 +1171,12 @@ static int sandbox(void){
         BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_ALLOW),
         BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_ERRNO|EPERM),
 #ifdef APX_TCP_SERVER
+        /* Scatter output is limited to the same client fd as cli_write. */
+        BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,__NR_writev,0,4),
+        BPF_STMT(BPF_LD|BPF_W|BPF_ABS,offsetof(struct seccomp_data,args[0])),
+        BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,1,0,1),
+        BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_ALLOW),
+        BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_ERRNO|EPERM),
         /* One bootstrap receive from the supervisor. Before guest entry fd 3
          * is closed permanently: no allowed operation can allocate a new fd. */
         BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,__NR_recvmsg,0,4),
