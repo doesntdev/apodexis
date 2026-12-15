@@ -249,6 +249,8 @@ static void append_diagnostics(struct Buffer *b,struct Artifact *a){
 static char *basic_check_response(struct Artifact *a,int ok){
     if(prepare_diagnostics(a,!ok))ok=0;
     struct Buffer b={0};b.maximum=DIAGNOSTIC_TRANSPORT_LIMIT;envelope(&b,"apodexis.check_response.v1",ok);source_identity(&b,a);
+    /* CheckResponse requires a nullable identity even when parsing failed. */
+    if(!*a->hash)text(&b,",\"source_hash\":null");
     text(&b,",\"diagnostics\":");append_diagnostics(&b,a);text(&b,"}");
     if(b.exceeded){free(b.text);diagnostic_transport_failure(a);return basic_check_response(a,0);}
     return finish(&b);
@@ -298,7 +300,7 @@ static char *apply_repairs(const char *source,ApxValue *request){struct Artifact
 }
 static char *format_response(const char *source){char *diagnostic=NULL,*formatted=apx_format_source(source,&diagnostic);struct Buffer b={0};char hash[80];envelope(&b,formatted?"apodexis.format_response.v1":"apodexis.check_response.v1",formatted!=NULL);
     if(formatted){hash_text("apxs1:",source,hash);text(&b,",\"source_text_hash\":");quote(&b,hash);hash_text("apx1:",formatted,hash);text(&b,",\"source_hash\":");quote(&b,hash);text(&b,",\"source\":");quote(&b,formatted);}
-    else{text(&b,",\"diagnostics\":[");text(&b,diagnostic?diagnostic:"{}");text(&b,"]");}text(&b,"}");free(formatted);free(diagnostic);return finish(&b);
+    else{text(&b,",\"source_hash\":null,\"diagnostics\":[");text(&b,diagnostic?diagnostic:"{}");text(&b,"]");}text(&b,"}");free(formatted);free(diagnostic);return finish(&b);
 }
 static char *failed_execution(struct Artifact *a,int tests){struct Buffer b={0};
     if(tests){envelope(&b,"apodexis.test_result.v1",0);if(*a->hash)source_identity(&b,a);text(&b,",\"tests\":[{\"name\":\"check\",\"status\":\"error\",\"fuel_used\":0,\"diagnostic\":");char *diag=clean_diagnostic(a->diagnostic?a->diagnostic:"{}");text(&b,diag);free(diag);text(&b,"}]}");}

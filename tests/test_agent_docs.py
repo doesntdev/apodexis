@@ -115,6 +115,10 @@ class MCP(unittest.TestCase):
         self.assertEqual(rows[-1]['result']['contents'][0]['text'],NEW['apodexis://spec/index'].read_text())
 
     def test_find(self):
+        for query,topic in [('builders','basic'),('arrays','collections')]:
+            result=self.client.call('find',query=query,limit=1)
+            self.assertTrue(result['matches'],query)
+            self.assertEqual(result['matches'][0]['uri'],'apodexis://stdlib/'+topic)
         for q,first in [('group records by field','group_by'),('sortBy','sort_by'),('sha256','sha256'),
                         ('round money','decimal_round'),('parse csv','csv_parse'),('hash text','sha256_text'),
                         ('remove duplicates','unique'),('lookup map key','map_get'),('zip list','archive_zip_list')]:
@@ -147,6 +151,18 @@ class MCP(unittest.TestCase):
         self.assertEqual(self.client.call('check',source=legacy)['status'],'ok')
         self.assertEqual(self.client.call('run',source='M rounding\nF main->str\n  R (decimal_round "1.025" 2 2)\n',
                                           input=None,limits=dict(fuel=10000,max_input_bytes=100,max_output_bytes=100))['output'],'1.02')
+
+    def test_parse_failure_survives_transport(self):
+        bad='M broken\nF main->i64\n  (push out 2)\n  R 1\n'
+        for method in ('verify','format','check','test','explain','pseudocode'):
+            response=self.client.rpc('tools/call',dict(name='apodexis_'+method,arguments=dict(source=bad)))
+            self.assertTrue(response['isError'])
+            data=response['structuredContent']
+            self.assertEqual(data,json.loads(response['content'][0]['text']))
+            self.assertIn('P out value',json.dumps(data))
+            self.assertIn('P001',json.dumps(data))
+            if method in ('format','explain','pseudocode'):
+                self.assertIsNone(data['source_hash'])
 
 if __name__=='__main__':
     unittest.main()

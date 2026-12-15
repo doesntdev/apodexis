@@ -71,6 +71,7 @@ EXAMPLES = {
     'json_pointer':'(json_pointer document "/items/0")', 'with':'(with point x=3)',
 }
 ALIAS = {
+    'buf':'builders allocate buffer capacity', 'array_get':'arrays access lookup index safe',
     'group_by':'group records by field partition bucket categorize', 'index_by':'index records by key dictionary lookup',
     'sort_by':'sort records by field order rank', 'unique':'remove duplicates deduplicate distinct dedup',
     'map_get':'lookup map key fetch', 'map_put':'insert update dictionary key', 'filter':'select rows predicate keep',
