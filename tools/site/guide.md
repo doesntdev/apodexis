@@ -187,7 +187,7 @@ Use a guard to return early, an element loop to traverse a list, or a while loop
 
 ## Guard a read
 
-There is no `else`. Return from the exceptional case, then write the ordinary case at the original indentation. This avoids reading past the end of an empty list.
+There is no general `if`/`else`. Return from the exceptional case, then write the ordinary case at the original indentation. This avoids reading past the end of an empty list.
 
 ```apx
 M first
@@ -198,6 +198,36 @@ F main values:[i64]->i64
 X empty
   A (= (main []) 0)
 ```
+
+## Compact native programs
+
+A short form can express the same program without spelling out a builder and its capacity. The compiler expands these forms into ordinary checked statements. The browser playground only supports its original teaching subset. Use the native compiler for these examples.
+
+```apx
+M invoices
+F main amounts:[i64]->[i64] = [E n amounts ? (> n 0) : (* n 2)]
+F product xs:[i64]->i64 = [fold acc 1 x xs : (* acc x)]
+X sample
+  A (= (main [3 -1 2]) [6 4])
+  A (= (product [3 4]) 12)
+```
+
+In `main`, read the expression as “for each n in amounts, if n is positive, emit twice n.” The input is evaluated once. The filter runs before the output expression. The product starts with 1 and replaces the accumulator once per item. An empty list returns 1. Add `? condition` before the colon in a fold to skip an update. Use a fold as the last return of a block. Use an array projection for a whole array return or an explicitly typed array local.
+
+```apx
+M quantity
+F main text:str->i64
+  L? n (parse_i64 (trim text)) else R 0
+  ? (< n 0) R 0
+  R n
+X bad
+  A (= (main "oops") 0)
+  A (= (main " 4 ") 4)
+```
+
+`L?` places the rest of the block inside the successful arm. Omit the fallback to propagate the error from a compatible result-returning function. Use `none` instead of `else` for an option. A bare `none` propagates absence. Use a full [match](variants.html) if you need to inspect the failure payload. The expanded case counts against the nesting limit.
+
+An inline guard or loop accepts one simple statement. A match arm uses a colon: `ok n: R n`. Write `+= total n`, `-= total n` or `*= total n` for checked updates. A constructor can use `:name` for `name=name`. The aliases `trim`, `split`, `join`, `replace`, `normalize`, `repeat`, `starts_with` and `ends_with` omit the `str_` prefix. `lower` and `upper` perform ASCII conversion only. A declaration with the short name takes precedence. See the [complete native example](https://github.com/doesntdev/apodexis/blob/main/examples/compact_pipeline.apx).
 
 ## Repeat while true
 

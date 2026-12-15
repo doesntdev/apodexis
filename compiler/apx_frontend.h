@@ -60,7 +60,7 @@ struct ApxExpr {
     char *text; size_t length; int64_t integer; double real;
     unsigned syntax_height; /* Includes lowered postfix/sugar nodes in depth budget. */
     ApxArg *args; size_t count; unsigned binding;
-    int opcode; ApxFunction *function; ApxDecl *record;
+    int opcode, borrowed_marker; ApxFunction *function; ApxDecl *record;
 };
 struct ApxField { char *name; ApxType *type; ApxSpan span; unsigned binding; ApxField *next; };
 struct ApxVariant { char *name; ApxField *fields; ApxSpan span; ApxVariant *next; };

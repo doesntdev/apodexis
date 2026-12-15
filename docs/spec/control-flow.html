@@ -93,8 +93,8 @@ X mixed
 <p><a href="/?example=positives#playground">Open positives.apx in the playground →</a></p>
 <p><code>E n values</code> visits each number once. The <code>?</code> block runs only when <code>n</code> is positive. <code>S</code> updates the binding outside that block. For an empty input, the result is the initial <code>0</code>.</p>
 <h2 id="guard-a-read">Guard a read</h2>
-<p>There is no <code>else</code>. Return from the exceptional case, then write the ordinary case at the original indentation. This avoids reading past the end of an empty list.</p>
-<div class="codebox"><div>Apodexis<button class="icon" data-copy="code-936" aria-label="Copy code"><svg class="copy" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button></div><pre id="code-936"><code>M first
+<p>There is no general <code>if</code>/<code>else</code>. Return from the exceptional case, then write the ordinary case at the original indentation. This avoids reading past the end of an empty list.</p>
+<div class="codebox"><div>Apodexis<button class="icon" data-copy="code-960" aria-label="Copy code"><svg class="copy" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button></div><pre id="code-960"><code>M first
 F main values:[i64]-&gt;i64
   ? (= (# values) 0)
     R 0
@@ -102,9 +102,30 @@ F main values:[i64]-&gt;i64
 X empty
   A (= (main []) 0)
 </code></pre></div>
+<h2 id="compact-native-programs">Compact native programs</h2>
+<p>A short form can express the same program without spelling out a builder and its capacity. The compiler expands these forms into ordinary checked statements. The browser playground only supports its original teaching subset. Use the native compiler for these examples.</p>
+<div class="codebox"><div>Apodexis<button class="icon" data-copy="code-1451" aria-label="Copy code"><svg class="copy" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button></div><pre id="code-1451"><code>M invoices
+F main amounts:[i64]-&gt;[i64] = [E n amounts ? (&gt; n 0) : (* n 2)]
+F product xs:[i64]-&gt;i64 = [fold acc 1 x xs : (* acc x)]
+X sample
+  A (= (main [3 -1 2]) [6 4])
+  A (= (product [3 4]) 12)
+</code></pre></div>
+<p>In <code>main</code>, read the expression as “for each n in amounts, if n is positive, emit twice n.” The input is evaluated once. The filter runs before the output expression. The product starts with 1 and replaces the accumulator once per item. An empty list returns 1. Add <code>? condition</code> before the colon in a fold to skip an update. Use a fold as the last return of a block. Use an array projection for a whole array return or an explicitly typed array local.</p>
+<div class="codebox"><div>Apodexis<button class="icon" data-copy="code-2184" aria-label="Copy code"><svg class="copy" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button></div><pre id="code-2184"><code>M quantity
+F main text:str-&gt;i64
+  L? n (parse_i64 (trim text)) else R 0
+  ? (&lt; n 0) R 0
+  R n
+X bad
+  A (= (main &quot;oops&quot;) 0)
+  A (= (main &quot; 4 &quot;) 4)
+</code></pre></div>
+<p><code>L?</code> places the rest of the block inside the successful arm. Omit the fallback to propagate the error from a compatible result-returning function. Use <code>none</code> instead of <code>else</code> for an option. A bare <code>none</code> propagates absence. Use a full <a href="variants.html">match</a> if you need to inspect the failure payload. The expanded case counts against the nesting limit.</p>
+<p>An inline guard or loop accepts one simple statement. A match arm uses a colon: <code>ok n: R n</code>. Write <code>+= total n</code>, <code>-= total n</code> or <code>*= total n</code> for checked updates. A constructor can use <code>:name</code> for <code>name=name</code>. The aliases <code>trim</code>, <code>split</code>, <code>join</code>, <code>replace</code>, <code>normalize</code>, <code>repeat</code>, <code>starts_with</code> and <code>ends_with</code> omit the <code>str_</code> prefix. <code>lower</code> and <code>upper</code> perform ASCII conversion only. A declaration with the short name takes precedence. See the <a href="https://github.com/doesntdev/apodexis/blob/main/examples/compact_pipeline.apx">complete native example</a>.</p>
 <h2 id="repeat-while-true">Repeat while true</h2>
 <p><code>W</code> checks its boolean before each iteration. There is no <code>break</code> or <code>continue</code>: update the condition, use a nested guard or return. Unbounded loops can exhaust a configured <a href="effects.html#limits">fuel limit</a>.</p>
-<div class="codebox"><div>Apodexis<button class="icon" data-copy="code-1399" aria-label="Copy code"><svg class="copy" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button></div><pre id="code-1399"><code>M countdown
+<div class="codebox"><div>Apodexis<button class="icon" data-copy="code-3887" aria-label="Copy code"><svg class="copy" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button></div><pre id="code-3887"><code>M countdown
 F main n:i64-&gt;i64
   L left n
   W (&gt; left 0)
@@ -115,7 +136,7 @@ X three
 </code></pre></div>
 <nav class="pager" aria-label="Adjacent articles"><a href="/spec/types.html"><small>← Previous</small>Types and operators</a><a href="/spec/text.html"><small>Next →</small>Strings and Unicode</a></nav>
 </article>
-<nav class="contents" aria-label="On this page"><strong>On this page</strong><a href="#visit-each-item">Visit each item</a><a href="#guard-a-read">Guard a read</a><a href="#repeat-while-true">Repeat while true</a></nav>
+<nav class="contents" aria-label="On this page"><strong>On this page</strong><a href="#visit-each-item">Visit each item</a><a href="#guard-a-read">Guard a read</a><a href="#compact-native-programs">Compact native programs</a><a href="#repeat-while-true">Repeat while true</a></nav>
 </main>
 <footer><div class="wrap"><a class="brand" href="/"><img src="/favicon.svg?v=2" alt="" width="29" height="21">Apodexis</a>
 <span>Experimental · 0.1.11</span><a href="https://github.com/doesntdev/apodexis/blob/main/LICENSE">MIT license</a>

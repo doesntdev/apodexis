@@ -247,7 +247,7 @@
     },
     {
       "name": "apodexis_format",
-      "description": "Canonicalize complete UTF-8 Apodexis source; return canonical source plus exact-input source_text_hash and semantic source_hash. Postfix reads and P writeback expand to the established prefix canonical syntax. Does not prove type correctness or run tests. Each statement/expression must occupy one physical line; blocks use two-space indentation.",
+      "description": "Canonicalize complete UTF-8 Apodexis source; return canonical source plus exact-input source_text_hash and semantic source_hash. Postfix reads, P writeback, guards, projections, folds and aliases expand to the established prefix canonical syntax. Does not prove type correctness or run tests. Each statement/expression must occupy one physical line; blocks use two-space indentation.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -3004,7 +3004,7 @@
     },
     {
       "name": "apodexis_verify",
-      "description": "Primary authoring feedback loop: format, type-check, and run declared X tests on complete exact source. Top-level status ok is the combined verdict; inspect check diagnostics/repairs and test failures otherwise. Default: read apodexis://spec/language, apodexis://spec/types and apodexis://spec/stdlib. Short alternatives: apodexis://spec/compact for all signatures, or apodexis://spec/core plus apodexis://spec/index and relevant topics. Use apodexis_find or apodexis_lookup for specific operations. Arithmetic and ordinary function calls remain prefix; use row.id and rows[index] for checked reads. Append with P out value, equivalent to S out (push out value); standalone calls are invalid statements. Prefer inferred locals for unambiguous initializers; keep function signatures, buf item types and context-free empty/variant locals typed. Short forms normalize to the established prefix canonical source. After each edit verify the new full source; main execution still requires apodexis_run. For multi-file programs first call apodexis_bundle and verify its returned source. Source tests execute without host capabilities.",
+      "description": "Primary authoring feedback loop: format, type-check, and run declared X tests on complete exact source. Top-level status ok is the combined verdict; inspect check diagnostics/repairs and test failures otherwise. Default: read apodexis://spec/language, apodexis://spec/types and apodexis://spec/stdlib. Short alternatives: apodexis://spec/compact for all signatures, or apodexis://spec/core plus apodexis://spec/index and relevant topics. Use apodexis_find or apodexis_lookup for specific operations. Arithmetic and ordinary function calls remain prefix; use row.id and rows[index] for checked reads. Append with P out value, equivalent to S out (push out value); standalone calls are invalid statements. Prefer inferred locals for unambiguous initializers; keep function signatures, buf item types and context-free empty/variant locals typed. Use inline guards, array returns [E x xs : x], folds and L? bindings where helpful. Short forms normalize to the established prefix canonical source. After each edit verify the new full source; main execution still requires apodexis_run. For multi-file programs first call apodexis_bundle and verify its returned source. Source tests execute without host capabilities.",
       "input_schema": {
         "type": "object",
         "properties": {

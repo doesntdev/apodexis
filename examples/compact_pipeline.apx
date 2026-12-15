@@ -1,0 +1,24 @@
+M compact_pipeline
+
+T Report struct
+  title:str
+  values:[i64]
+  total:i64
+
+F positive xs:[i64]->[i64] = [E x xs ? (> x 0) : (* x 2)]
+
+F main text:str->Report
+  L? xs (json_decode [i64] text) else R (Report title="invalid" values=[] total=0)
+  L values (positive xs)
+  L title (upper "scores")
+  L total 0
+  E x values += total x
+  R (Report :title :values :total)
+
+F product xs:[i64]->i64 = [fold acc 1 x xs : (* acc x)]
+
+X results
+  A (= (main "[2,-1,3]") (Report title="SCORES" values=[4 6] total=10))
+  A (= (main "bad").title "invalid")
+  A (= (product [2 3 4]) 24)
+  A (= (product []) 1)

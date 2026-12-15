@@ -14,7 +14,7 @@ compiler's structured diagnostics decide what is accepted.
 - Use two spaces per block level, never tabs. Blank lines are allowed.
 - Keep each declaration, statement, and expression on **one physical line**;
   parentheses do not enable multiline continuation. Long lines are valid.
-- There are no braces, colons after block headers, commas between arguments,
+- There are no braces, commas between arguments,
   semicolons, infix operators, expression statements, or implicit returns.
   There is no `B` statement for loop-breaking; top-level B metadata is separate.
 - `filter` takes the static name of a unary boolean function as its second
@@ -51,7 +51,7 @@ own line is invalid; use `P out value`. It is exactly one
 The target is one existing bare builder name, not a field or indexed value.
 The item is evaluated eagerly before the same capacity check as `push`.
 Likewise `L temporary (helper input)` binds a helper's result. There is no discard
-statement, assignment operator, `else`, `elif`, `break`, `continue`, or ternary.
+statement, general if/else, `elif`, `break`, `continue`, or ternary.
 For conditional return use `? condition` with a nested `R`, then a following `R`
 for the other path. A `?` can contain any number of statements. An empty block
 is legal but never substitutes for a required result.
@@ -64,6 +64,15 @@ bool. `E` iterates values, not numeric indices;
 use an i64 local and a `W` loop when an index is needed. Always update the index
 inside its loop. The checker rejects statically missing returns; ensure every
 actual function path returns or deliberately traps.
+
+## Compact forms (optional, same checked prefix canonical expansion)
+
+- `F twice x:i64->i64 = (* x 2)` is a whole function. `? condition R value`, `E x xs P out x` and `W cond S x next` take one inline leaf statement instead of an indented block. Match arms may use `ok x: R x` and `err: R 0` on separate arm lines. No general else or implicit return.
+- `R [E x xs : (* x 2)]` maps to an array. Filter before mapping: `R [E x xs ? (> x 0) : x]`. Use only as an array function's entire return (including `= ...`) or a typed local `L ys:[i64] [E x xs : x]`. The array expression is evaluated once, in order. Output item type comes from the declared array type. No nested comprehensions.
+- `R [fold acc 0 x xs : (+ acc x)]` returns a left fold. Optional `? condition` before `:` skips updates. Use only as final return or function body. The seed must infer its type. Introduce fresh names. Prefer `sum` for simple sums.
+- `L? n (parse_i64 s) else R 0` binds an ok payload for the remaining lines at the same indentation. Error returns 0. Omit `else R 0` to propagate `err` from a compatible result function. For options use `L? x (array_get xs 0) none R 0` or end with `none` to propagate absence. Fallback is one R or Z. Each guard nests a case two levels; compiler depth bounds still apply.
+- `+= n x`, `-= n x`, `*= n x` rebind one existing local with checked arithmetic. `(Point :x :y)` means `(Point x=x y=y)`; mix with named fields. Never assign fields in place.
+- Callable short names `trim split join starts_with ends_with replace normalize repeat` omit `str_`; `lower upper` mean `str_lower_ascii str_upper_ascii`. Same arguments. User declarations win. Exact lookup returns the canonical operation. No inferred aliases for other builtins.
 
 ## Expression grammar
 

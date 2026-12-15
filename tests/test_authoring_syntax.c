@@ -139,4 +139,16 @@ static void vocabulary_tests(void){
     equivalent("M m\nT lower struct\n  n:i64\nF main n:i64->lower\n  R (lower n=n)\n",
                "M m\nT lower struct\n  n:i64\nF main n:i64->lower\n  R (lower n=n)\n");
 }
-int main(void){vocabulary_tests();binding_tests();projection_tests();inline_tests();postfix_tests();push_tests();inference_tests();printf("native compact authoring steps 1-3: %u assertions PASS\n",assertions);return 0;}
+static void semantic_tests(void){
+    equivalent("M m\nF main xs:[i64]->i64\n  R [fold total 0 n xs ? (> n 0) : (+ total n)]\n",
+               "M m\nF main xs:[i64]->i64\n  L total 0\n  E n xs\n    ? (> n 0)\n      S total (+ total n)\n  R total\n");
+    equivalent("M m\nT Pair struct\n  x:i64\n  y:i64\nF main x:i64->Pair = (Pair :x y=0)\n",
+               "M m\nT Pair struct\n  x:i64\n  y:i64\nF main x:i64->Pair\n  R (Pair x=x y=0)\n");
+    equivalent("M m\nF main n:i64->i64\n  L x n\n  += x 2\n  -= x 1\n  *= x 4\n  R x\n",
+               "M m\nF main n:i64->i64\n  L x n\n  S x (+ x 2)\n  S x (- x 1)\n  S x (* x 4)\n  R x\n");
+    equivalent("M m\nF main xs:[i64]->i64 = [fold a 1 n xs : (* a n)]\n",
+               "M m\nF main xs:[i64]->i64\n  L a 1\n  E n xs\n    S a (* a n)\n  R a\n");
+    error("M m\nF main xs:[i64]->i64\n  R [fold a 0 n xs : true]\n","T101","type_mismatch");
+    error("M m\nF main xs:[i64]->i64\n  R [fold a 0 n xs : (+ a n)]\n  R a\n","P001","unexpected_token");
+}
+int main(void){semantic_tests();vocabulary_tests();binding_tests();projection_tests();inline_tests();postfix_tests();push_tests();inference_tests();printf("native compact authoring steps 1-3: %u assertions PASS\n",assertions);return 0;}

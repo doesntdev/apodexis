@@ -324,6 +324,18 @@ static ApxExpr *parse_atom(ApxContext *ctx, Token **tokens, unsigned depth) {
         }
         while (*tokens && strcmp((*tokens)->text, close)) {
             ApxArg *a = apx_alloc(ctx, sizeof *a);
+            if (call && !strcmp((*tokens)->text, ":")) {
+                Token *colon = take(ctx,tokens);
+                Token *field = take(ctx,tokens);
+                require_ident(ctx,field->text,field->span);
+                if (field->span.start!=colon->span.end || !strcmp(field->text,"true") || !strcmp(field->text,"false"))
+                    apx_fail(ctx,"P001","parse","unexpected_token",field->span,"use :name for a same-name field");
+                a->name = field->text;
+                a->expr = apx_alloc(ctx,sizeof *a->expr);
+                a->expr->kind = APX_VAR_EXPR; a->expr->text = field->text; a->expr->span = field->span;
+                *tail = a; tail = &a->next; ++e->count;
+                continue;
+            }
             if (call && identifier((*tokens)->text) && (*tokens)->next && !strcmp((*tokens)->next->text, "=")) {
                 a->name = (*tokens)->text; *tokens = (*tokens)->next->next;
             }
@@ -423,7 +435,7 @@ static ApxStmt *inline_leaf(Parser *, Line *, Token *, unsigned);
 /* Parse an inline leaf with the ordinary statement grammar. The isolated
  * parser cannot consume another physical line or begin a second block. */
 static ApxStmt *inline_leaf(Parser *p, Line *line, Token *first, unsigned indent) {
-    if (!first || !first->text[0] || first->text[1] || !strchr("RZASPL", first->text[0]))
+    if (!first || !first->text[0] || first->text[1] || (!strchr("RZASPL", first->text[0]) && !update_prefix(line->text + (first->span.start - line->span.start))))
         apx_fail(p->ctx,"P001","parse","unexpected_token",first ? first->span : line->span,"expected one inline statement");
     Line leaf = {line->text + (first->span.start - line->span.start), indent,
                  {first->span.start,line->span.end}, NULL};
@@ -438,6 +450,10 @@ static ApxStmt *parse_block(Parser *p, unsigned indent) {
     while (p->line && p->line->indent >= indent) {
         Line *l = p->line; ApxStmt *s; Token *tokens,*target=NULL; unsigned depth = indent / 2 - 1 + p->extra;
         if (l->indent != indent) apx_fail(p->ctx, "P003", "parse", "bad_indentation", l->span, "unexpected block indentation");
+        if (update_prefix(l->text)) {
+            *tail = update_stmt(p,l,depth); tail = &(*tail)->next;
+            p->line = l->next; continue;
+        }
         if (!strncmp(l->text,"L? ",3)) {
             p->line = l->next;
             *tail = guarded_binding(p,l,indent,depth);
@@ -456,7 +472,13 @@ static ApxStmt *parse_block(Parser *p, unsigned indent) {
             } else if (tokens && tokens->span.start == name->span.end)
                 apx_fail(p->ctx, "P001", "parse", "unexpected_token", name->span, "binding must be separated from expression");
         }
-        if ((s->kind=='R' || s->kind=='L') && projection_start(tokens)) {
+        if (s->kind=='R' && special_array(tokens,"fold")) {
+            if (p->line && p->line->indent >= indent)
+                apx_fail(p->ctx,"P001","parse","unexpected_token",l->span,"fold must end its block");
+            *tail = fold_return(p,s,tokens,depth);
+            return head;
+        }
+        if ((s->kind=='R' || s->kind=='L') && special_array(tokens,"E")) {
             *tail = projection(p,s,tokens,depth);
             tail = &s->next;
             continue;
@@ -542,7 +564,10 @@ static ApxProgram *parse_program(ApxContext *ctx) {
             if (tokens && !strcmp(tokens->text,"=")) {
                 ApxStmt *ret = apx_alloc(ctx,sizeof *ret);
                 ret->kind = 'R'; ret->span = tokens->span; tokens = tokens->next;
-                if (projection_start(tokens)) {
+                if (special_array(tokens,"fold")) {
+                    ret->span.end = l->span.end;
+                    f->body = fold_return(&p,ret,tokens,0); tokens = NULL;
+                } else if (special_array(tokens,"E")) {
                     ret->span.end = l->span.end;
                     f->body = projection(&p,ret,tokens,0); tokens = NULL;
                 } else {

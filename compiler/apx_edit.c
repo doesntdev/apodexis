@@ -73,8 +73,11 @@ static int field_refs(ApxEditIndex *idx, int owner, ApxField *f) {
 static int expr_refs(ApxEditIndex *idx, int owner, ApxExpr *e) {
     if (!e)
         return 1;
-    if (e->kind == APX_TYPE_EXPR)
-        return type_refs(idx, owner, e->marker);
+    if (e->kind == APX_TYPE_EXPR) {
+        /* Lowered projection markers borrow the already indexed annotation
+         * or return type. Never splice the same authored token twice. */
+        return e->borrowed_marker || type_refs(idx, owner, e->marker);
+    }
     if (e->kind == APX_VAR_EXPR && e->function)
         return reference(idx, owner, e->function->name, e->span);
     if (e->kind == APX_CALL_EXPR && !e->opcode && (e->function || e->record)) {

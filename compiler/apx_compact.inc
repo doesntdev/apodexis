@@ -27,8 +27,8 @@ static ApxExpr *unary(Parser *p, const char *head, ApxExpr *arg, unsigned depth)
 }
 /* [E x xs] can still be a three-item literal. Only a top-level colon
  * distinguishes the compact projection, not the variable name E. */
-static int projection_start(Token *t) {
-    if (!t || strcmp(t->text,"[") || !t->next || strcmp(t->next->text,"E")) return 0;
+static int special_array(Token *t, const char *head) {
+    if (!t || strcmp(t->text,"[") || !t->next || strcmp(t->next->text,head)) return 0;
     unsigned level = 0;
     for (t=t->next->next; t; t=t->next) {
         if (!level && !strcmp(t->text,":")) return 1;
@@ -59,7 +59,7 @@ static ApxStmt *projection(Parser *p, ApxStmt *dest, Token *tokens, unsigned dep
     }
     char *out = fresh_name(p);
     ApxExpr *type = apx_alloc(ctx,sizeof *type);
-    type->kind = APX_TYPE_EXPR; type->marker = array->a; type->span = array->a->span;
+    type->kind = APX_TYPE_EXPR; type->borrowed_marker = 1; type->marker = array->a; type->span = array->a->span;
     type->syntax_height = parsed_type_height(type->marker);
     ApxExpr *size = unary(p,"#",variable(p,xs->text,xs->span),depth+1);
     ApxExpr *buf = access_call(ctx,"buf",type,size,dest->span,depth);
@@ -82,6 +82,54 @@ static ApxStmt *projection(Parser *p, ApxStmt *dest, Token *tokens, unsigned dep
     *body = statement(p,'S',out,push,value->span);
     dest->expr = unary(p,"finish",variable(p,out,dest->span),outer);
     return head;
+}
+
+/* A fold is a terminal return, so its accumulator cannot escape into the
+ * author's following statements. The loop evaluates its source exactly once. */
+static ApxStmt *fold_return(Parser *p, ApxStmt *ret, Token *tokens, unsigned depth) {
+    ApxContext *ctx = p->ctx;
+    expect(ctx,&tokens,"["); expect(ctx,&tokens,"fold");
+    Token *name = take(ctx,&tokens);
+    require_ident(ctx,name->text,name->span);
+    if (!strcmp(name->text,"true") || !strcmp(name->text,"false"))
+        apx_fail(ctx,"P001","parse","invalid_identifier",name->span,"expected accumulator name");
+    ApxExpr *initial = parse_expr(ctx,&tokens,depth);
+    Token *item = take(ctx,&tokens);
+    require_ident(ctx,item->text,item->span);
+    ApxExpr *xs = parse_expr(ctx,&tokens,depth);
+    ApxStmt *start = statement(p,'L',name->text,initial,name->span);
+    ApxStmt *loop = statement(p,'E',item->text,xs,item->span);
+    start->next = loop; loop->next = ret;
+    ret->expr = variable(p,name->text,name->span);
+    ApxStmt **body = &loop->body;
+    ++depth;
+    if (tokens && !strcmp(tokens->text,"?")) {
+        tokens = tokens->next;
+        ApxExpr *test = parse_expr(ctx,&tokens,depth);
+        *body = statement(p,'?',NULL,test,test->span); body = &(*body)->body;
+        ++depth;
+    }
+    syntax_depth(ctx,depth+1,item->span);
+    expect(ctx,&tokens,":");
+    ApxExpr *update = parse_expr(ctx,&tokens,depth);
+    expect(ctx,&tokens,"]"); end_tokens(ctx,tokens);
+    *body = statement(p,'S',name->text,update,update->span);
+    return start;
+}
+static int update_prefix(const char *text) {
+    return text[0] && strchr("+-*",text[0]) && text[1]=='=' && text[2]==' ';
+}
+static ApxStmt *update_stmt(Parser *p, Line *line, unsigned depth) {
+    Token *tokens = lex(p->ctx,line->text+3,line->span.start+3);
+    Token *target = take(p->ctx,&tokens);
+    require_ident(p->ctx,target->text,target->span);
+    if (!tokens || tokens->span.start==target->span.end || !strcmp(target->text,"true") || !strcmp(target->text,"false"))
+        apx_fail(p->ctx,"P001","parse","unexpected_token",target->span,"expected local name followed by one operand");
+    ApxExpr *operand = parse_expr(p->ctx,&tokens,depth+1);
+    end_tokens(p->ctx,tokens);
+    char op[2] = {line->text[0],0};
+    ApxExpr *expr = access_call(p->ctx,op,variable(p,target->text,target->span),operand,line->span,depth);
+    return statement(p,'S',target->text,expr,line->span);
 }
 
 /* The tail of the current lexical block becomes the success arm. Track the

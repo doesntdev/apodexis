@@ -161,6 +161,37 @@ class MCP(unittest.TestCase):
                                limits=dict(fuel=10000,max_input_bytes=1024,max_output_bytes=1024))
         self.assertEqual(reply['output'],'hello')
 
+    def test_compact_pipeline(self):
+        code = (Path(__file__).resolve().parents[1]/'examples/compact_pipeline.apx').read_text()
+        for uri in ['language','compact','core']:
+            page=self.client.rpc('resources/read',dict(uri='apodexis://spec/'+uri))['contents'][0]['text']
+            for word in ['L?', '[fold ', '[E ', 'lower', '+=']:
+                self.assertIn(word,page)
+        tools=self.client.rpc('tools/list',{})['tools']
+        self.assertIn('L?', next(t['description'] for t in tools if t['name']=='apodexis_verify'))
+        verified=self.client.call('verify',source=code)
+        canonical=verified['format']['response']['source']
+        self.assertIn('(buf i64',canonical)
+        self.assertIn('(str_upper_ascii',canonical)
+        self.assertNotIn('L?',canonical)
+        self.assertEqual(self.client.call('format',source=canonical)['source'],canonical)
+        for text,want in [('[2,-1,3]',{'title':'SCORES','values':[4,6],'total':10}),
+                          ('bad',{'title':'invalid','values':[],'total':0})]:
+            results=[self.client.call('run',source=s,input=text,
+                          limits=dict(fuel=10000,max_input_bytes=1024,max_output_bytes=1024)) for s in [code,canonical]]
+            self.assertEqual(results[0]['output'],want)
+            for field in ['source_hash','output_hash','contract_hash','fuel_used','output']:
+                self.assertEqual(results[0][field],results[1][field])
+
+    def test_projection_type_has_one_edit_site(self):
+        code=('M demo\nT Row struct\n  n:i64\nF main xs:[i64]->[Row] = [E n xs : (Row :n)]\n'
+              'X sample\n  A (= (main [3]) [(Row n=3)])\n')
+        self.client.call('save',source=code,name='demo',description='Projection',mutation_id='one')
+        edit=self.client.call('edit',name='demo',expected_version=1,
+                              changes=[dict(op='rename',symbol='Row',new_name='Record')])
+        preview=self.client.call('preview',name='demo',expected_version=1, edit_id=edit['edit_id'])
+        self.assertIn('->[Record]',preview['added'])
+
     def test_plain_stdio(self):
         req=[('initialize',{}),('notifications/initialized',{}),('tools/list',{}),
              ('tools/call',dict(name='apodexis_lookup',arguments={'name':'sort_by'})),
