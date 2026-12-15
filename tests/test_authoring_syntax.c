@@ -104,4 +104,16 @@ static void inline_tests(void){
     error("M g\nF main->i64\n  ? true R 1 R 2\n  R 3\n","P001","unexpected_token");
     error("M g\nF main->i64\n  ? true R 1\n    R 2\n  R 3\n","P003","bad_indentation");
 }
-int main(void){inline_tests();postfix_tests();push_tests();inference_tests();printf("native compact authoring steps 1-3: %u assertions PASS\n",assertions);return 0;}
+static void projection_tests(void){
+    equivalent("M m\nF main xs:[i64]->[i64]\n  R [E x xs ? (!= x 0) : (/ 10 x)]\n",
+               "M m\nF main xs:[i64]->[i64]\n  L apxTmp0 (buf i64 (# xs))\n  E x xs\n    ? (!= x 0)\n      P apxTmp0 (/ 10 x)\n  R (finish apxTmp0)\n");
+    equivalent("M q\nF main xs:[i64]->[str]\n  L apxTmp0 2\n  L ys:[str] [E x (reverse xs) : (str_i64 (+ x apxTmp0))]\n  R ys\n",
+               "M q\nF main xs:[i64]->[str]\n  L apxTmp0 2\n  L apxTmp1 (reverse xs)\n  L apxTmp2 (buf str (# apxTmp1))\n  E x apxTmp1\n    P apxTmp2 (str_i64 (+ x apxTmp0))\n  L ys:[str] (finish apxTmp2)\n  R ys\n");
+    equivalent("M old\nF main E:i64->[i64]\n  R [E 1 2]\n",
+               "M old\nF main E:i64->[i64]\n  R [E 1 2]\n");
+    error("M m\nF main xs:[i64]->[str]\n  R [E x xs : x]\n","T101","type_mismatch");
+    error("M m\nF main xs:[i64]->[i64]\n  R [E x xs : apxTmp0]\n","N101","unknown_symbol");
+    error("M m\nF main xs:[i64]->[i64]\n  R [E x xs ? 1 : x]\n","T101","type_mismatch");
+    error("M m\nF main xs:[i64]->[i64]\n  R [E x xs : (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 (+ 0 x))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))]\n","P001","nesting_limit_exceeded");
+}
+int main(void){projection_tests();inline_tests();postfix_tests();push_tests();inference_tests();printf("native compact authoring steps 1-3: %u assertions PASS\n",assertions);return 0;}

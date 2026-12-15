@@ -171,7 +171,7 @@ static void utf8_put(ApxBuffer *b, unsigned v) {
 
 typedef struct Token { char *text; ApxSpan span; struct Token *next; } Token;
 typedef struct Line { char *text; unsigned indent; ApxSpan span; struct Line *next; } Line;
-typedef struct { ApxContext *ctx; Line *line; } Parser;
+typedef struct { ApxContext *ctx; Line *line; ApxType *returns; unsigned *serial; } Parser;
 static void syntax_depth(ApxContext *ctx, unsigned depth, ApxSpan span) {
     if (depth > APX_MAX_DEPTH) apx_fail(ctx, "P001", "parse", "nesting_limit_exceeded", span, "syntax nesting exceeds maximum depth 64");
 }
@@ -416,6 +416,8 @@ static Line *source_lines(ApxContext *ctx) {
     }
     (void)line_number; return head;
 }
+#include "apx_compact.inc"
+
 static ApxStmt *parse_block(Parser *p, unsigned indent);
 /* Parse an inline leaf with the ordinary statement grammar. The isolated
  * parser cannot consume another physical line or begin a second block. */
@@ -447,6 +449,11 @@ static ApxStmt *parse_block(Parser *p, unsigned indent) {
                 tokens = tokens->next; s->annotation = parse_type(p->ctx, &tokens, depth);
             } else if (tokens && tokens->span.start == name->span.end)
                 apx_fail(p->ctx, "P001", "parse", "unexpected_token", name->span, "binding must be separated from expression");
+        }
+        if ((s->kind=='R' || s->kind=='L') && projection_start(tokens)) {
+            *tail = projection(p,s,tokens,depth);
+            tail = &s->next;
+            continue;
         }
         s->expr = parse_expr(p->ctx, &tokens, depth+(s->kind=='P'));
         if (tokens && (s->kind=='?' || s->kind=='E' || s->kind=='W')) {
@@ -488,7 +495,8 @@ static ApxStmt *parse_block(Parser *p, unsigned indent) {
 static ApxProgram *parse_program(ApxContext *ctx) {
     ApxProgram *program = apx_alloc(ctx, sizeof *program); Parser p;
     ApxDecl **dt = &program->types; ApxFunction **ft = &program->functions, **tt = &program->tests;
-    Token *tokens, *name; unsigned function_index = 0, test_index = 0;
+    Token *tokens, *name; unsigned function_index = 0, test_index = 0, serial = 0;
+    p.returns = NULL; p.serial = &serial;
     p.ctx = ctx; p.line = source_lines(ctx);
     if (!p.line) apx_fail(ctx, "P001", "parse", "empty_source", no_span, "source is empty");
     if (p.line->indent) apx_fail(ctx, "P003", "parse", "bad_indentation", p.line->span, "module must start at column zero");
@@ -524,17 +532,22 @@ static ApxProgram *parse_program(ApxContext *ctx) {
             left = apx_copy(ctx, l->text + 2, (size_t)(arrow - l->text - 2)); tokens = lex(ctx, left, l->span.start + 2); name = take(ctx, &tokens);
             require_ident(ctx, name->text, name->span); f->name = name->text; f->span = l->span;f->name_span=name->span; f->index = function_index++;
             f->params = parse_fields(ctx, &tokens); tokens = lex(ctx, arrow + 2, l->span.start + (size_t)(arrow - l->text) + 2);
-            f->returns = parse_type(ctx, &tokens, 0);
+            p.returns = f->returns = parse_type(ctx, &tokens, 0);
             if (tokens && !strcmp(tokens->text,"=")) {
                 ApxStmt *ret = apx_alloc(ctx,sizeof *ret);
                 ret->kind = 'R'; ret->span = tokens->span; tokens = tokens->next;
-                ret->expr = parse_expr(ctx,&tokens,0); ret->span.end = ret->expr->span.end;
-                f->body = ret;
+                if (projection_start(tokens)) {
+                    ret->span.end = l->span.end;
+                    f->body = projection(&p,ret,tokens,0); tokens = NULL;
+                } else {
+                    ret->expr = parse_expr(ctx,&tokens,0); ret->span.end = ret->expr->span.end;
+                    f->body = ret;
+                }
             } else f->body = parse_block(&p, 2);
             end_tokens(ctx,tokens); *ft = f; ft = &f->next;
         } else if (k == 'X') {
             ApxFunction *f = apx_alloc(ctx, sizeof *f); tokens = lex(ctx, l->text + 2, l->span.start + 2); name = take(ctx, &tokens);
-            require_ident(ctx, name->text, name->span); f->name = name->text; f->span = l->span;f->name_span=name->span; f->index = test_index++; f->is_test = 1;
+            require_ident(ctx, name->text, name->span); f->name = name->text; f->span = l->span;f->name_span=name->span; f->index = test_index++; f->is_test = 1; p.returns = NULL;
             end_tokens(ctx, tokens); f->body = parse_block(&p, 2); *tt = f; tt = &f->next;
         } else apx_fail(ctx, "P001", "parse", "unexpected_token", l->span, "unknown top-level declaration");
     }
