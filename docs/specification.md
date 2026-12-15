@@ -44,6 +44,15 @@ library names or operation availability.
   calls remain ungranted. Host
   observations and effects are not deterministic.
 
+## Execution policy
+
+Local execution inherits system limits. Fuel is counted, not rationed by default;
+`--fuel`, `--max-input-bytes` and `--max-output-bytes` opt into specific budgets.
+`--bounded` on `run`, `test`, `verify` or a newly compiled executable selects the
+worker ceilings instead. MCP and serving always select worker policy. Neither
+mode changes checked arithmetic, authority, the JSON ABI or validation rules.
+See [backend boundaries](qbe-native-backend.md#boundaries) for scope.
+
 ## Validation and execution
 
 `check` parses and statically checks source without executing it. `test` compiles

@@ -124,9 +124,12 @@ Use explicit caller-selected limits for representative runs:
 bin/apodexis run examples/double_values.apx --input fixtures/double_values/values.input.json --fuel 100000 --max-input-bytes 1048576 --max-output-bytes 1048576 --json
 ```
 
-Fuel, byte limits, runtime memory/recursion bounds and worker deadlines are
-separate controls. A failed bound is a diagnostic, not an automatic retry with
-more authority or resources.
+Local execution uses system resources by default. The JSON entrypoint is still
+whole-document, so memory and scratch space must fit the workload. Fuel is
+metered; explicit byte budgets count normalized input and encoded output.
+`--bounded` restores the worker policy on `run`, `test`, `verify` or a newly
+built executable. MCP and serving always use the worker policy. A budget failure
+is never an automatic retry. Old executables need recompilation.
 
 ## Build a standalone program
 
@@ -144,7 +147,7 @@ example, or remove only your own generated output.
 
 The generated executable reads one JSON input from stdin and writes a structured
 execution result. It supports `--test`, `--fuel`, `--max-input-bytes` and
-`--max-output-bytes`. It is a bounded one-shot program, not an HTTP listener or
+`--max-output-bytes`. It is a one-shot program, not an HTTP listener or
 persistent application server. `examples/http_hello.apx` and
 `examples/web_static.apx` construct response data; they do not host websites.
 
@@ -210,7 +213,7 @@ full schemas/lifetime and `docs/config-validator.md` for repeated validator use.
 ## Host authority and security
 
 Pure programs have no ambient file, network, environment, clock, entropy or
-process access. Native workers retain seccomp and resource restrictions. Source
+process access. Native workers retain seccomp and the selected resource policy. Source
 tests, `verify`, ordinary MCP calls and standalone artifacts without a trusted
 broker channel remain ungranted.
 

@@ -1,11 +1,10 @@
 # Apodexis
 
-**An experimental compiled language for AI-agent-authored tools, with deterministic core semantics, bounded execution, and structured validation and repair over MCP.**
+**Apodexis is an experimental general-purpose compiled language.**
 
-Apodexis turns agent-authored source into checked native programs. An agent can
-inspect the language, submit source, receive structured diagnostics, apply
-compiler-issued repairs, run source-declared tests, and execute against typed JSON
-input under explicit limits. Humans can use the same compiler from the command line.
+Write typed programs, compile them to native executables, or run them locally
+from source. The same toolchain exposes checking, diagnostics, repair and
+controlled execution over MCP for agent workflows.
 
 **Start here:** [Project website](https://doesntdev.github.io/apodexis/) ·
 [Language specification](docs/specification.md) ·
@@ -23,9 +22,9 @@ or independently audited security claim.
 
 ## Purpose
 
-AI agents can already write Python, JavaScript and shell scripts. Apodexis explores
-whether a smaller, typed, machine-checkable programming surface can make generated
-tools easier to validate, repair, bound and audit.
+Apodexis is designed for general-purpose programming by people and agents.
+Its compiler separates the semantics of a program from the resource policy
+of the environment running it.
 
 The design puts these concerns in the normal authoring loop:
 
@@ -36,8 +35,8 @@ The design puts these concerns in the normal authoring loop:
 - **Make behavior inspectable.** Canonical source, program identities, source tests,
   entrypoint contracts and deterministic pseudocode connect the authored program
   to the thing being reviewed and run.
-- **Bound execution.** Checked arithmetic, indexing and builders operate within fuel,
-  memory, recursion, input/output and worker limits.
+- **Choose execution policy.** Local programs inherit system resources. Operators
+  can request budgets; MCP and serving select a separate worker policy.
 - **Grant effects deliberately.** Pure computation has no ambient file, network,
   environment, clock, entropy or process access. Supported host operations require
   an operator-owned policy and a trusted broker.
@@ -271,12 +270,25 @@ execution result. It needs a compatible Linux kernel and platform C library, not
 the compiler, QBE, source file or repository. It is not a persistent application
 server. Host effects remain denied without an appropriate trusted broker channel.
 
-Execution controls include `--fuel`, `--max-input-bytes` and
-`--max-output-bytes`. For example:
+Local `run`, `test`, `verify` and newly built executables do not impose the
+worker's JSON byte, allocation, arena backing, CPU, wall time, address-space,
+stack, output file-size or fuel budgets. OS limits, available memory, checked
+sizes, nesting and recursion guards still apply. The JSON entrypoint reads one
+whole document, not a binary stream. Compiler source limits, individual format
+limits and broker permissions are independent of execution resources.
+
+Use `--fuel`, `--max-input-bytes` (normalized JSON) and `--max-output-bytes`
+(encoded result) for explicit budgets. `--bounded` on `run`, `test`, `verify`
+or when invoking a new executable opts into the worker policy. For example:
 
 ```sh
 bin/apodexis run examples/rowdiff.apx --input fixtures/rowdiff/changed.input.json --fuel 100000 --max-input-bytes 1048576 --max-output-bytes 1048576 --json
 ```
+
+The CLI supervisor also sets a deadline in bounded mode. Direct executables
+have no supervisor: use an external timeout if a wall deadline is needed.
+Programs built with an older runtime must be rebuilt. Use `make test-local-execution`
+for local and worker policy regressions (Python 3, Linux, over 512 MiB available).
 
 ### Success, application errors and exit codes
 
@@ -295,6 +307,7 @@ assertion failure, resource failure or runtime trap.
 | `66` | A requested source/input file was unreadable or exceeded its accepted read limit. |
 | `70` | An explicit `build` failed in the host toolchain, or the driver encountered an internal fatal error. |
 | `73` | A requested output artifact could not be created, including an existing output path. |
+| `74` | An execution result could not be written to stdout. |
 
 ## Agent integration with MCP
 
@@ -424,9 +437,9 @@ write host files. MCP source/input is inline and cannot self-grant host access.
   correctness or a record of all inputs, compiler versions, limits or host effects.
 - **Values:** arrays, records, maps and builders preserve immutable snapshots.
   Updating a local binding does not mutate its old aliases.
-- **Workers:** native execution has Linux seccomp restrictions and finite
-  memory/recursion/CPU/input/output bounds. Workers cannot directly open files,
-  use sockets or create processes.
+- **Workers:** native execution uses Linux seccomp. Workers cannot directly open
+  files, use sockets or create processes. MCP and serving retain their independent
+  execution and transport budgets; the local CLI is not a resource sandbox.
 - **Effects:** an operator-owned CLI `run --capabilities policy.json` can grant
   narrow brokered file/environment/time/entropy, HTTP client and named-key crypto
   operations. These host observations/effects and encryption randomness are not deterministic. No policy means no grants; source tests,

@@ -15,7 +15,14 @@ static void save(const char *path,const char *text){FILE *f=fopen(path,"wb");req
 static char *readall(const char *path){FILE *f=fopen(path,"rb");require(f!=NULL,"response open");require(!fseek(f,0,SEEK_END),"response seek");long n=ftell(f);require(n>=0&&n<12*1024*1024,"bounded response");rewind(f);char *s=calloc(1,(size_t)n+1);require(s&&fread(s,1,(size_t)n,f)==(size_t)n&&!fclose(f),"response read");return s;}
 static void native(const char *source,const char *input,const char *want,const char *error,const char *directory){
     char file[4096],in[4096],out[4096];snprintf(file,sizeof file,"%s/source.apx",directory);snprintf(in,sizeof in,"%s/input.json",directory);snprintf(out,sizeof out,"%s/output",directory);save(file,source);save(in,input);fflush(NULL);pid_t pid=fork();require(pid>=0,"fork native CLI");
-    if(!pid){alarm(15);if(!freopen(out,"wb",stdout))_exit(126);execl("bin/apodexis","bin/apodexis","run",file,"--input",in,"--json",(char*)NULL);_exit(127);}
+    if(!pid){
+        alarm(15);if(!freopen(out,"wb",stdout))_exit(126);
+        /* R202/R203/R204 below exercise the optional worker policy. Ordinary
+         * successful and semantic cases cover local execution by default. */
+        int bounded=error&&(!strcmp(error,"R202")||!strcmp(error,"R203")||!strcmp(error,"R204"));
+        execl("bin/apodexis","bin/apodexis","run",file,"--input",in,"--json",bounded?"--bounded":NULL,(char*)NULL);
+        _exit(127);
+    }
     int status;require(waitpid(pid,&status,0)==pid&&WIFEXITED(status),"bounded native process exit");char *text=readall(out);ApxValue *v=apx_json_parse(text,strlen(text));
     if(!v||WEXITSTATUS(status)!=(error?2:0)){fprintf(stderr,"SOURCE:\n%s\nRESULT:\n%s\n",source,text);require(0,"native success/error status");}
     require(v!=NULL,"native envelope JSON");
@@ -99,7 +106,7 @@ static void decode_semantic(void){
     require(apx_builtin_opcode("json_decode")==55&&apx_builtin_opcode("fs_read")==1001&&apx_builtin_opcode("http_get")==1006,"decode appends opcode without moving hosts");
 }
 static void decode_resources(const char *d){
-    /* These are natural native decoder quotas, not injected child failures. */
+    /* These exercise real quotas via --bounded, not injected child failures. */
     size_t n=1600000;char *wire=malloc(2*n+2);require(wire!=NULL,"decoder resource input");wire[0]='[';
     for(size_t i=0;i<n;i++){wire[2*i+1]='0';wire[2*i+2]=i+1==n?']':',';}wire[2*n+1]=0;
     decode("[i64]",wire,2*n+1,NULL,"R204",d);free(wire);

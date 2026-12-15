@@ -82,8 +82,8 @@ Each executed statement consumes one fuel unit; each while/each iteration also
 consumes two additional fuel units.
 Legacy builtins retain their original fuel behavior. Extended operations may
 also charge for traversal, comparison and byte processing. Statements inside
-a helper still cost fuel. Helpers,
-loops, and self-tests must remain bounded. `apodexis_run` requires explicit
+a helper still cost fuel. Local programs count fuel without imposing a default
+budget. Explicit limits and `--bounded` are available to local callers. `apodexis_run` requires explicit
 `limits`; input/output byte limits are independent of fuel. The `apodexis_run`
 input schema defines the caller-selected limit fields and accepted ranges.
 Caller-selected limits do not remove the separate runtime and worker bounds.
@@ -179,7 +179,8 @@ A101/A102/A103 and A104/`duplicate_field` `abi_input` failures return `err` with
 such as `invalid_json`, `numeric_out_of_range`, `type_mismatch`, `missing_field`,
 `extra_field`, `duplicate_field` or `type_nesting_limit_exceeded`. No document text or diagnostic
 message is returned. All other failures propagate, including operand
-traps, R204 memory exhaustion and R202 when decoded text exceeds 8 MiB.
+traps, R204 memory exhaustion and, under the worker policy, R202 when decoded
+text exceeds 8 MiB. Local execution has no implicit JSON size quota.
 Decode retains existing values/snapshots and does not reset the arena. It adds no
 per-builtin fuel surcharge; helper statements and existing hard budgets still apply.
 

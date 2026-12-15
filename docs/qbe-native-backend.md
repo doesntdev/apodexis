@@ -82,7 +82,7 @@ existing parser/static validator, not schema JSON parsing at runtime.
 
 The helper catches A101/A102/A103 and A104/`duplicate_field` `abi_input` document failures and returns
 the diagnostic kind, never a payload-bearing message. Duplicate keys are rejected through the typed error result.
-Decoded text is bounded by the existing 8 MiB hard input quota;
+Only the worker policy caps decoded text at 8 MiB;
 R202, R204 and other runtime failures propagate with their actual diagnostics.
 Every path restores the caller's trap target; no arena reset invalidates earlier
 values. Statement fuel, ABI strictness and default-denied host capabilities are
@@ -227,7 +227,8 @@ The trusted internal amd64_sysv `ApxExecutionState` ABI is align 8, size 24:
 reserved zero word at 20. Header-level C99 layout assertions and linked tests pin
 these offsets. Generated code and compatibility `apx_charge`, `apx_enter` and
 `apx_leave` all use the one `apx_execution_state` object, initialized to a
-1,000,000 fuel limit and zero usage/depth. Only addresses are hoisted, not shadow
+1,000,000 fuel limit and zero usage/depth in worker mode. Local startup uses
+the full unsigned counter range unless an explicit fuel limit was requested. Only addresses are hoisted, not shadow
 counters across calls. Arena/JSON reset clears depth but preserves fuel limit
 and usage; invocation/test drivers retain their existing initialization policy.
 Private in-process fixture names remain aliases of this state. This is serial
@@ -254,8 +255,8 @@ block and clears allocation/call-depth state without resetting semantic fuel.
 There is no cross-invocation arena cache, garbage collector, reference counting,
 large sparse reservation or new ownership annotation.
 
-The requested-payload limit remains 128 MiB. Arena backing has a separate
-256 MiB ceiling including block headers, padding and unused capacity. These are
+Under the worker policy, requested payload is limited to 128 MiB. Arena backing
+has a separate 256 MiB ceiling including block headers, padding and unused capacity. These are
 not RSS measurements and do not increase the native worker's existing
 address-space limit. The library-only CLI/MCP JSON implementation uses the same
 allocator. Parsed values live until reset; encoded JSON strings remain
@@ -295,7 +296,7 @@ slot, and growth retains the previous backing until reset. Repeated finishes at
 an unchanged length reuse the cached array; later appends invalidate only the
 builder's cache, not earlier arrays or boxed items. Allocation failures publish no
 partial growth or finish state. All retained backing and compatibility boxes count
-against the unchanged payload and backing limits.
+against the selected payload and backing budgets.
 
 `make test-native-collections` covers packed/generic consumers, extrema, alias and
 fork fallback, captured prefixes at 0/1/63/64/65/4096, capacity/OOM recovery and
@@ -377,7 +378,7 @@ now rejected as invalid JSON (for example the supplied bytes `null\0` or
 `"a"\0`), an intentional invalid-input compatibility change. Raw NUL inside a
 string remains invalid; escaped `\u0000` remains valid and length-aware. Earlier
 benchmark evidence is historical and does not qualify this correctness repair.
-Allocation representation and OOM locations may change, not the hard quotas or
+Allocation representation and OOM locations may change, not the hosted budgets or
 guarded public-API recovery contract.
 
 `make test-native-json` checks token allocation, forbidden integer formatting,
@@ -422,10 +423,22 @@ cross-language qualification remain separate measurements.
   are not implemented (options/results are supported inside typed map payloads);
   option/result values and matches inside native functions/tests
   are supported. Builders are local-only.
-- **Execution:** runtime arenas, recursion, fuel, input/output and process output
-  are bounded. Driver-managed children have CPU, address-space, stack, file-size
-  and wall deadlines. Each compilation/execution subprocess has a 30-second
-  deadline; a tool call can include several subprocesses.
+- **Local execution:** `run`, `test`, `verify` and directly invoked programs
+  inherit CPU, address-space, stack and output-file limits. No wall alarm, fuel,
+  JSON byte or arena quotas are selected by default. Machine representation,
+  successful allocation and structural checks still apply. The wire input grows
+  on demand; JSON values and the result must fit in memory. An explicit input
+  budget measures the normalized value without making a second serialized copy.
+  Byte budgets describe the entrypoint, not file grants or arbitrary intermediate values.
+- **Hosted execution:** MCP and serving select the worker profile before the
+  worker runs. `--bounded` selects it explicitly for local execution. It retains
+  the 8 MiB JSON input and encoded output budgets, 128 MiB allocation and 256 MiB
+  backing budgets, 30 CPU seconds, 512 MiB address space, 8 MiB stack, 32 MiB
+  file size and a default of 1,000,000 fuel. Stricter inherited limits win. The
+  supervising driver enforces a 30-second deadline per bounded subprocess;
+  serving may shorten it. Standalone executables have no wall-clock supervisor.
+  Protocol framing, host operation policies, compiler source and diagnostics and
+  library-specific limits are independent.
 - **Kernel:** native-worker seccomp denies filesystem opens, sockets and process
   creation. Allowed mappings are anonymous/non-executable. Failure to install
   required restrictions fails closed.

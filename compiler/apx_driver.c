@@ -11,6 +11,7 @@
 #include "apx_serve.h"
 #include "apx_library.h"
 #include "../runtime/apx_runtime.h"
+#include "../runtime/apx_worker_limits.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <inttypes.h>
@@ -49,6 +50,9 @@ static char root[PATH_LIMIT];
 static volatile sig_atomic_t active_process,timed_out,shutdown_requested;
 static ApxHostPolicy *host_policy;
 static int host_enabled;
+/* The CLI selects local execution after dispatching MCP and serve. Untrusted
+ * input, modules and application-defined arguments never choose this policy. */
+static int local_execution;
 static int serving_invocation;
 static int library_execution, library_output_limit;
 static int64_t serving_deadline;
@@ -58,8 +62,16 @@ static char *duplicate(const char *s){size_t n=strlen(s)+1;char *p=memory(n);mem
 static void add(struct Buffer *b,const char *s,size_t n){
     if(b->exceeded)return;
     if(b->maximum&&(n>b->maximum||b->length>b->maximum-n)){b->exceeded=1;return;}
-    if(n>PROCESS_LIMIT||b->length>PROCESS_LIMIT-n)die("response exceeds bounded storage");
-    if(b->length+n+1>b->capacity){size_t next=b->capacity?b->capacity:256;while(next<b->length+n+1)next*=2;b->text=realloc(b->text,next);if(!b->text)die("allocation failed");b->capacity=next;}
+    size_t ceiling=local_execution ? (size_t)PTRDIFF_MAX - 1 : PROCESS_LIMIT;
+    if(n>ceiling || b->length>ceiling-n)die("response size overflow");
+    size_t need=b->length+n+1;
+    if(need>b->capacity){
+        size_t next=b->capacity?b->capacity:256;
+        while(next<need)next=next>ceiling/2?need:next*2;
+        char *grown=realloc(b->text,next);
+        if(!grown)die("allocation failed");
+        b->text=grown;b->capacity=next;
+    }
     memcpy(b->text+b->length,s,n);b->length+=n;b->text[b->length]=0;
 }
 static void text(struct Buffer *b,const char *s){add(b,s,strlen(s));}
@@ -74,11 +86,15 @@ static char *finish(struct Buffer *b){return b->text?b->text:duplicate("");}
 static void path(char out[PATH_LIMIT],const char *directory,const char *name){
     size_t a=strlen(directory),b=strlen(name);if(a+b+2>PATH_LIMIT)die("path too long");memcpy(out,directory,a);out[a]='/';memcpy(out+a+1,name,b+1);
 }
-static char *read_stream(FILE *stream,size_t maximum){struct Buffer b={0};char block[8192];size_t n;
-    while((n=fread(block,1,sizeof block,stream))){if(n>maximum||b.length>maximum-n||((maximum==SOURCE_LIMIT||maximum==FRAME_LIMIT)&&memchr(block,0,n))){free(b.text);return NULL;}add(&b,block,n);}
+static char *read_stream(FILE *stream,size_t maximum,int binary){
+    struct Buffer b={0};char block[8192];size_t n;
+    while((n=fread(block,1,sizeof block,stream))){
+        if(n>maximum || b.length>maximum-n || (!binary && memchr(block,0,n))){free(b.text);return NULL;}
+        add(&b,block,n);
+    }
     if(ferror(stream)){free(b.text);return NULL;}return finish(&b);
 }
-static char *read_path(const char *name,size_t maximum){FILE *stream=fopen(name,"rb");if(!stream)return NULL;char *s=read_stream(stream,maximum);fclose(stream);return s;}
+static char *read_path(const char *name,size_t maximum){FILE *stream=fopen(name,"rb");if(!stream)return NULL;char *s=read_stream(stream,maximum,0);fclose(stream);return s;}
 static int write_new(const char *name,const char *data,size_t length,int mode){int fd=open(name,O_WRONLY|O_CREAT|O_EXCL|O_CLOEXEC|O_NOFOLLOW,mode);if(fd<0)return -1;
     size_t offset=0;while(offset<length){ssize_t n=write(fd,data+offset,length-offset);if(n<0&&errno==EINTR)continue;if(n<=0){close(fd);unlink(name);return -1;}offset+=(size_t)n;}
     if(close(fd)){unlink(name);return -1;}return 0;
@@ -95,11 +111,10 @@ static void find_root(void){ssize_t n=readlink("/proc/self/exe",root,sizeof root
  * environment. SIGALRM terminates the entire owned process group on deadline. */
 static void deadline(int signo){(void)signo;timed_out=1;if(active_process>0)kill(-(pid_t)active_process,SIGKILL);}
 static void shutdown_signal(int signo){shutdown_requested=signo;if(active_process>0)kill(-(pid_t)active_process,SIGKILL);}
-static void limit_child(int native){struct rlimit bound={30,30};int ok=setrlimit(RLIMIT_CPU,&bound)==0;bound.rlim_cur=bound.rlim_max=512u*1024u*1024u;ok=ok&&setrlimit(RLIMIT_AS,&bound)==0;
-    bound.rlim_cur=bound.rlim_max=32u*1024u*1024u;ok=ok&&setrlimit(RLIMIT_FSIZE,&bound)==0;bound.rlim_cur=bound.rlim_max=64;ok=ok&&setrlimit(RLIMIT_NOFILE,&bound)==0;
-    bound.rlim_cur=bound.rlim_max=0;ok=ok&&setrlimit(RLIMIT_CORE,&bound)==0;if(native)ok=ok&&setrlimit(RLIMIT_NPROC,&bound)==0;
-    bound.rlim_cur=bound.rlim_max=8u*1024u*1024u;ok=ok&&setrlimit(RLIMIT_STACK,&bound)==0;
-    if(!ok)_exit(125);
+static void limit_child(int native) {
+    if (!local_execution && !apx_worker_limits()) _exit(125);
+    if (!apx_lower_limit(RLIMIT_CORE, 0) || (!local_execution && !apx_lower_limit(RLIMIT_NOFILE, 64)) ||
+        (native && !apx_lower_limit(RLIMIT_NPROC, 0))) _exit(125);
 }
 struct Process {int exit_code;char *out,*error;};
 static struct Process execute_image(char *const argv[],const char *input,const char *directory,int native,int image_fd){
@@ -111,7 +126,7 @@ static struct Process execute_image(char *const argv[],const char *input,const c
     int broker[2]={-1,-1};int use_host=native&&host_policy&&host_enabled;if(use_host&&socketpair(AF_UNIX,SOCK_STREAM|SOCK_CLOEXEC,0,broker))die("host broker channel failed");
     if(shutdown_requested){close(fi);close(fo);close(fe);if(use_host){close(broker[0]);close(broker[1]);}unlink(in);unlink(out);unlink(err);result.error=duplicate("server is shutting down");return result;}
     sigset_t blocked,previous;sigemptyset(&blocked);sigaddset(&blocked,SIGTERM);sigaddset(&blocked,SIGINT);sigprocmask(SIG_BLOCK,&blocked,&previous);
-    int64_t execution_deadline=serving_invocation?serving_deadline:apx_http_now()+30000;pid_t parent=getpid();fflush(NULL);pid_t pid=fork();if(pid<0)die("fork failed");
+    int64_t execution_deadline=local_execution?INT64_MAX:(serving_invocation?serving_deadline:apx_http_now()+30000);pid_t parent=getpid();fflush(NULL);pid_t pid=fork();if(pid<0)die("fork failed");
     if(!pid){if(prctl(PR_SET_PDEATHSIG,SIGKILL)||getppid()!=parent)_exit(125);if(!serving_invocation)setpgid(0,0);signal(SIGALRM,SIG_DFL);signal(SIGTERM,SIG_DFL);signal(SIGINT,SIG_DFL);sigprocmask(SIG_SETMASK,&previous,NULL);dup2(fi,STDIN_FILENO);dup2(fo,STDOUT_FILENO);dup2(fe,STDERR_FILENO);close(fi);close(fo);close(fe);
         /* Duplicate both sources before remapping: either may occupy fd 3/4.
          * The image remains CLOEXEC, independently of the worker broker fd. */
@@ -125,7 +140,7 @@ static struct Process execute_image(char *const argv[],const char *input,const c
         char *const env[]={"PATH=/usr/bin:/bin","LC_ALL=C",use_host?"APX_HOST_FD=3":NULL,NULL};
         if(image_fd>=0)syscall(SYS_execveat,4,"",argv,env,AT_EMPTY_PATH);else execve(argv[0],argv,env);_exit(127);
     }
-    close(fi);close(fo);close(fe);if(!serving_invocation)setpgid(pid,pid);pid_t group=serving_invocation?getpgrp():pid;active_process=group;timed_out=0;alarm(30);if(shutdown_requested)kill(-group,SIGKILL);sigprocmask(SIG_SETMASK,&previous,NULL);int status=0;
+    close(fi);close(fo);close(fe);if(!serving_invocation)setpgid(pid,pid);pid_t group=serving_invocation?getpgrp():pid;active_process=group;timed_out=0;if(!local_execution)alarm(30);if(shutdown_requested)kill(-group,SIGKILL);sigprocmask(SIG_SETMASK,&previous,NULL);int status=0;
     if(use_host){close(broker[1]);int pidfd=(int)syscall(SYS_pidfd_open,pid,0);if(pidfd<0)kill(-group,SIGKILL);else{
         apx_host_execution(host_policy,execution_deadline,group,pidfd,&timed_out,&shutdown_requested);
         struct pollfd watched[2]={{pidfd,POLLIN,0},{broker[0],POLLIN,0}};
@@ -133,9 +148,10 @@ static struct Process execute_image(char *const argv[],const char *input,const c
         close(pidfd);
     }close(broker[0]);}
     while(waitpid(pid,&status,0)<0){if(errno!=EINTR){kill(-group,SIGKILL);waitpid(pid,&status,0);break;}}
-    alarm(0);active_process=0;
+    if(!local_execution)alarm(0);
+    active_process=0;
     result.exit_code=timed_out?124:WIFEXITED(status)?WEXITSTATUS(status):128+WTERMSIG(status);
-    result.out=read_path(out,PROCESS_LIMIT);result.error=read_path(err,1048576);
+    result.out=read_path(out,local_execution&&native?SIZE_MAX:PROCESS_LIMIT);result.error=read_path(err,1048576);
     if(!result.out)result.out=duplicate("");
     if(!result.error)result.error=duplicate("bounded process output exceeded");
     unlink(in);unlink(out);unlink(err);return result;
@@ -201,7 +217,9 @@ static struct Limits defaults(void){struct Limits limits={1000000,0,0,0,0};retur
 static char *limits_json(struct Limits limits){struct Buffer b={0};text(&b,"{\"fuel\":");number(&b,limits.fuel);text(&b,",\"max_input_bytes\":");if(limits.has_input)number(&b,limits.input);else text(&b,"null");text(&b,",\"max_output_bytes\":");if(limits.has_output)number(&b,limits.output);else text(&b,"null");text(&b,"}");return finish(&b);}
 static char *run_native_image(struct Artifact *a,const char *input,struct Limits limits,int tests,int image_fd){
     char fuel[32],maxin[32],maxout[32];snprintf(fuel,sizeof fuel,"%"PRIu64,limits.fuel);snprintf(maxin,sizeof maxin,"%"PRIu64,limits.input);snprintf(maxout,sizeof maxout,"%"PRIu64,limits.output);
-    char *argv[10];int n=0;argv[n++]=image_fd>=0?"apodexis-artifact":a->program;argv[n++]="--fuel";argv[n++]=fuel;if(limits.has_input){argv[n++]="--max-input-bytes";argv[n++]=maxin;}if(limits.has_output){argv[n++]="--max-output-bytes";argv[n++]=maxout;}if(tests)argv[n++]="--test";argv[n]=NULL;
+    char *argv[10];int n=0;argv[n++]=image_fd>=0?"apodexis-artifact":a->program;
+    if(!local_execution)argv[n++]="--bounded";
+    argv[n++]="--fuel";argv[n++]=fuel;if(limits.has_input){argv[n++]="--max-input-bytes";argv[n++]=maxin;}if(limits.has_output){argv[n++]="--max-output-bytes";argv[n++]=maxout;}if(tests)argv[n++]="--test";argv[n]=NULL;
     host_enabled=!tests;struct Process p=execute_image(argv,input,a->directory,1,image_fd);host_enabled=0;
     if(p.exit_code>2){process_free(&p);return generic_error("native_worker_failed","native worker exceeded its resource/deadline bounds or failed");}
     if(library_execution && (strlen(p.out)>APX_LIB_REPLY || !apx_bounded_json(p.out,strlen(p.out),NULL))){
@@ -754,7 +772,7 @@ static int launch_mcp(int argc, char **argv) {
     library_fd = -1;
     return code;
 }
-static void usage(void){fputs("Usage: apodexis {fmt|check|explain|contract|pseudocode|run|test|verify|emit-qbe|build|bundle} source.apx [--json] [--input file.json] [--fuel n] [--max-input-bytes n] [--max-output-bytes n] [--capabilities policy.json] [-o path]\n       apodexis pqc-keygen ABSOLUTE_NEW_DIRECTORY --json\n       apodexis capabilities\n       apodexis mcp [--library ABSOLUTE_PRIVATE_DIRECTORY]\n       apodexis serve --manifest FILE\n",stderr);}
+static void usage(void){fputs("Usage: apodexis {fmt|check|explain|contract|pseudocode|run|test|verify|emit-qbe|build|bundle} source.apx [--json] [--input file.json] [--bounded] [--fuel n] [--max-input-bytes n] [--max-output-bytes n] [--capabilities policy.json] [-o path]\n       apodexis pqc-keygen ABSOLUTE_NEW_DIRECTORY --json\n       apodexis capabilities\n       apodexis mcp [--library ABSOLUTE_PRIVATE_DIRECTORY]\n       apodexis serve --manifest FILE\n",stderr);}
 static int unsigned_argument(const char *s,uint64_t *value){if(!s||!*s||*s=='-')return 0;errno=0;char *end;unsigned long long n=strtoull(s,&end,10);if(errno||*end)return 0;*value=(uint64_t)n;return 1;}
 int main(int argc,char **argv){find_root();struct sigaction action={0};action.sa_handler=deadline;sigemptyset(&action.sa_mask);sigaction(SIGALRM,&action,NULL);action.sa_handler=shutdown_signal;sigaction(SIGTERM,&action,NULL);sigaction(SIGINT,&action,NULL);apx_host_cancel_signals(&timed_out,&shutdown_requested);
     const char *basename=strrchr(argv[0],'/');basename=basename?basename+1:argv[0];if(!strcmp(basename,"apx-mcp")||(argc>1&&!strcmp(argv[1],"mcp")))return launch_mcp(argc,argv);
@@ -763,15 +781,28 @@ int main(int argc,char **argv){find_root();struct sigaction action={0};action.sa
     if(argc>1&&!strcmp(argv[1],"capabilities")){char *out=capabilities();puts(out);free(out);return 0;}if(argc<3){usage();return 64;}
     const char *command=argv[1];const char *commands[]={"fmt","check","explain","contract","pseudocode","run","test","verify","emit-qbe","build","bundle"};int known=0;for(size_t i=0;i<sizeof commands/sizeof commands[0];i++)if(!strcmp(command,commands[i]))known=1;if(!known){usage();return 64;}
     struct Limits limits=defaults();const char *input_name=NULL,*output=NULL;int json_mode=0;
+    int bounded=0,explicit_fuel=0;
     for(int i=3;i<argc;i++){
         if(!strcmp(argv[i],"--json")){json_mode=1;continue;}
+        if(!strcmp(argv[i],"--bounded")){
+            if(strcmp(command,"run") && strcmp(command,"test") && strcmp(command,"verify")){
+                usage();return 64;
+            }
+            bounded=1;continue;
+        }
+        if(!strcmp(argv[i],"--fuel"))explicit_fuel=1;
         if(i+1<argc&&(!strcmp(argv[i],"-o")||!strcmp(argv[i],"--output"))){output=argv[++i];continue;}
         if(i+1<argc&&!strcmp(argv[i],"--input")){input_name=argv[++i];continue;}
         if(i+1<argc&&!strcmp(argv[i],"--capabilities")){if(strcmp(command,"run")||host_policy){fputs("capabilities are supported only for one CLI run policy\n",stderr);return 64;}char *error=NULL;host_policy=apx_host_policy_load(argv[++i],&error);if(!host_policy){fprintf(stderr,"apodexis: %s\n",error?error:"invalid host policy");free(error);return 64;}continue;}
         uint64_t *value=NULL;if(!strcmp(argv[i],"--fuel"))value=&limits.fuel;else if(!strcmp(argv[i],"--max-input-bytes")){value=&limits.input;limits.has_input=1;}else if(!strcmp(argv[i],"--max-output-bytes")){value=&limits.output;limits.has_output=1;}
         if(!value||i+1>=argc||!unsigned_argument(argv[++i],value)){usage();return 64;}
     }
-    char *source=!strcmp(argv[2],"-")?read_stream(stdin,SOURCE_LIMIT):read_path(argv[2],SOURCE_LIMIT);if(!source){fputs("source unreadable or exceeds 65536 bytes\n",stderr);return 66;}
+    if(!bounded){
+        local_execution=1;
+        if(!explicit_fuel)limits.fuel=UINT64_MAX;
+        apx_local_resources();
+    }
+    char *source=!strcmp(argv[2],"-")?read_stream(stdin,SOURCE_LIMIT,0):read_path(argv[2],SOURCE_LIMIT);if(!source){fputs("source unreadable or exceeds 65536 bytes\n",stderr);return 66;}
     if(strcmp(argv[2],"-")&&(strstr(source,"\nI ")||strstr(source,"\nV "))){char *assembled=NULL,*diag=NULL;if(apx_modules_load_file(argv[2],&assembled,&diag)){struct Buffer b={0};envelope(&b,"apodexis.check_response.v1",0);text(&b,",\"diagnostics\":[");text(&b,diag?diag:"{}");text(&b,"]}");puts(finish(&b));free(b.text);free(source);free(diag);return 2;}free(source);source=assembled;}
     if(!strcmp(command,"bundle")){if(json_mode){struct Buffer b={0};envelope(&b,"apodexis.bundle_response.v1",1);text(&b,",\"source\":");quote(&b,source);text(&b,",\"diagnostics\":[]}");puts(finish(&b));free(b.text);}else fputs(source,stdout);free(source);return 0;}
     if(!strcmp(command,"emit-qbe")||!strcmp(command,"build")){
@@ -779,15 +810,15 @@ int main(int argc,char **argv){find_root();struct sigaction action={0};action.sa
         int code=0;if(!strcmp(command,"emit-qbe")){if(output){if(write_new(output,a.il,strlen(a.il),0644))code=73;}else fputs(a.il,stdout);}
         else if(!output){usage();code=64;}else{
             char *error=build_native(&a);if(error){puts(error);free(error);code=70;}else{
-                FILE *file=fopen(a.program,"rb");char *bytes=file?read_stream(file,PROCESS_LIMIT):NULL;if(file)fclose(file);
+                FILE *file=fopen(a.program,"rb");char *bytes=file?read_stream(file,local_execution?SIZE_MAX:PROCESS_LIMIT,1):NULL;if(file)fclose(file);
                 /* ELF contains NUL bytes: determine its actual size separately. */
                 struct stat statbuf;if(!bytes||stat(a.program,&statbuf)||write_new(output,bytes,(size_t)statbuf.st_size,0755)){fputs("output must be a new writable artifact path\n",stderr);code=73;}
                 else{char hash[65];apx_sha256(bytes,(size_t)statbuf.st_size,hash);struct Buffer b={0};text(&b,"{\"schema\":\"apodexis.native_build.v1\",\"status\":\"ok\",\"backend\":\"qbe\",\"target\":\"amd64_sysv\",\"source_hash\":");quote(&b,a.hash);text(&b,",\"output\":");quote(&b,output);text(&b,",\"program_sha256\":");quote(&b,hash);text(&b,",\"requires_rust\":false,\"requires_python\":false}");puts(finish(&b));free(b.text);}free(bytes);
             }
         }artifact_free(&a);free(source);return code;
     }
-    char *input=input_name?read_path(input_name,FRAME_LIMIT):duplicate("null");if(!input){free(source);return 66;}
+    char *input=input_name?read_path(input_name,local_execution?SIZE_MAX:FRAME_LIMIT):duplicate("null");if(!input){free(source);return 66;}
     if(!strcmp(command,"fmt")){char *diag=NULL,*formatted=apx_format_source(source,&diag);if(formatted){fputs(formatted,stdout);free(formatted);free(diag);free(source);free(input);return 0;}free(diag);}
     char *response=operation(command,source,input,limits);int ok=successful(response);
-    if(!strcmp(command,"pseudocode")&&ok&&!json_mode){ApxValue *value=apx_json_parse(response,strlen(response));const char *projection=apx_json_string(apx_json_get(value,"text"));fputs(projection,stdout);}else puts(response);free(response);free(source);free(input);apx_host_policy_free(host_policy);apx_json_reset();return ok?0:!strcmp(command,"test")?1:2;
+    if(!strcmp(command,"pseudocode")&&ok&&!json_mode){ApxValue *value=apx_json_parse(response,strlen(response));const char *projection=apx_json_string(apx_json_get(value,"text"));fputs(projection,stdout);}else puts(response);free(response);free(source);free(input);apx_host_policy_free(host_policy);apx_json_reset();if(fflush(stdout)||ferror(stdout))return 74;return ok?0:!strcmp(command,"test")?1:2;
 }

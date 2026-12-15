@@ -6,7 +6,7 @@ QBE_SOURCE := third_party/qbe
 QBE := $(BUILD)/tools/qbe
 FRONTEND := compiler/apx_frontend.c compiler/apx_qbe.c compiler/apx_metadata.c compiler/apx_hash.c compiler/apx_unicode.c
 DRIVER_HELPERS := compiler/apx_edit.c compiler/apx_library.c compiler/apx_library_mcp.c compiler/apx_modules.c compiler/apx_host.c compiler/apx_http.c compiler/apx_pqc.c compiler/apx_serve.c
-STDLIB := compiler/apx_chunks.inc compiler/apx_hash.c compiler/apx_hash.h $(wildcard runtime/stdlib/*.def runtime/stdlib/*.h runtime/stdlib/*.inc)
+STDLIB := runtime/apx_worker_limits.h compiler/apx_chunks.inc compiler/apx_hash.c compiler/apx_hash.h $(wildcard runtime/stdlib/*.def runtime/stdlib/*.h runtime/stdlib/*.inc)
 HEADERS := $(STDLIB) compiler/apx_stdlib.inc compiler/apx_edit.h compiler/apx_library.h compiler/apx_serve.h compiler/apx_pqc.h compiler/apx_frontend.h compiler/apx_qbe.h compiler/apx_hash.h compiler/apx_unicode.h runtime/apx_runtime.h
 
 .PHONY: all toolchain test test-support test-memory test-sanitize smoke check clean dist
@@ -76,6 +76,10 @@ $(BUILD)/test-runtime-memory: tests/test_runtime_memory.c runtime/apx_runtime.c 
 
 test-memory: $(BUILD)/test-runtime-memory
 	$(BUILD)/test-runtime-memory
+
+.PHONY: test-local-execution
+test-local-execution: all
+	python3 -B tests/test_local_execution.py
 
 check:
 	$(CC) $(CFLAGS) -Icompiler -fsyntax-only compiler/apx_driver.c $(FRONTEND) $(DRIVER_HELPERS)
