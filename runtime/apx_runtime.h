@@ -119,6 +119,8 @@ const char *apx_json_key(ApxValue *value, size_t index);
  * Check apx_json_key first to distinguish an empty name from an invalid index. */
 size_t apx_json_key_length(ApxValue *value, size_t index);
 void apx_json_reset(void);
+/* Internal startup policy for a single local command, never MCP/serve. */
+void apx_local_resources(void);
 /* QBE-generated entrypoints and metadata; no AST interpreter is linked. */
 extern ApxValue *apx_entry(ApxValue *input);
 extern int64_t apx_test_count(void);

@@ -379,7 +379,7 @@ static ApxValue *std_text(int op, ApxValue *a, ApxValue *b, ApxValue *c) {
         return apx_string(o, (int64_t)n);
     }
     if (op == 129 || op == 130) {
-        if (!text_isstr(a) || !b || b->kind != VINT || b->integer < 0 || b->integer > APX_MEMORY)
+        if (!text_isstr(a) || !b || b->kind != VINT || b->integer < 0 || (uint64_t)b->integer > APX_MEMORY)
             apx_trap("pad expects string and bounded width");
         size_t n = (size_t)b->integer;
         text_charge(n);

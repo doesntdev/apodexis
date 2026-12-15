@@ -4,6 +4,9 @@
  */
 #define _POSIX_C_SOURCE 200809L
 #include "apx_runtime.h"
+#ifndef APX_LIBRARY_ONLY
+#include "apx_worker_limits.h"
+#endif
 #include "stdlib/opcodes.h"
 #include <ctype.h>
 #include <errno.h>
@@ -26,9 +29,17 @@
 #include <unistd.h>
 #endif
 
-#define APX_MEMORY (128u * 1024u * 1024u)
-#define APX_INPUT (8u * 1024u * 1024u)
-#define APX_OUTPUT (8u * 1024u * 1024u)
+/* Policy is supplied by the supervisor, not by the source being executed.
+ * The compiler/transport starts with the hosted policy. A local program
+ * selects machine-sized counters before its first allocation. */
+#define WORKER_MEMORY ((size_t)128 * 1024 * 1024)
+#define WORKER_JSON ((size_t)8 * 1024 * 1024)
+static size_t payload_budget = WORKER_MEMORY;
+static size_t backing_budget = 2 * WORKER_MEMORY;
+static size_t json_budget = WORKER_JSON;
+#define APX_MEMORY payload_budget
+#define APX_INPUT json_budget
+#define APX_OUTPUT json_budget
 #define JSON_DEPTH 128
 #define VALUE_TYPE_DEPTH 64
 #define GENERATED_SCHEMA_DEPTH (4u * VALUE_TYPE_DEPTH + 16u)
@@ -38,7 +49,7 @@
 #define APX_RUNTIME_ARENA 1
 #define APX_ARENA_INITIAL 512u
 #define APX_ARENA_CHUNK_MAX (1024u - sizeof(struct ArenaChunk))
-#define APX_ARENA_BACKING (2u * APX_MEMORY)
+#define APX_ARENA_BACKING backing_budget
 #if defined(__SANITIZE_ADDRESS__)
 #define APX_ARENA_ASAN 1
 #elif defined(__has_feature)
@@ -102,6 +113,13 @@ ApxExecutionState apx_execution_state = {1000000, 0, 0, 0};
 #ifndef APX_LIBRARY_ONLY
 static uint64_t input_limit = UINT64_MAX, output_limit = UINT64_MAX;
 #endif
+/* Entry points use this only at process startup. Byte counts crossing the
+ * language ABI must fit i64; total backing uses checked size_t. */
+void apx_local_resources(void) {
+    payload_budget = (size_t)INT64_MAX;
+    backing_budget = SIZE_MAX;
+    json_budget = (size_t)INT64_MAX;
+}
 static jmp_buf escape;
 static jmp_buf *trap_target=&escape;
 static char error_code[32], error_kind[80], error_message[65537], error_phase[32];
@@ -594,7 +612,7 @@ ApxValue *apx_builtin(int32_t op, ApxValue *a, ApxValue *b) {
     if (op==13 || op==14) { int x=apx_truth(a),y=apx_truth(b); return apx_bool(op==13 ? (x&&y) : (x||y)); }
     if (op==15) {
         if (!a || !b || a->kind!=VSTR || b->kind!=VSTR) fail("T101","type","type_mismatch","cat expects str");
-        if (a->length > APX_MEMORY - b->length) fail("R204","runtime","memory_limit_exceeded","string too large");
+        if (b->length > APX_MEMORY || a->length > APX_MEMORY - b->length) fail("R204","runtime","memory_limit_exceeded","string too large");
         char *text=allocate(a->length+b->length+1); memcpy(text,a->text,a->length); memcpy(text+a->length,b->text,b->length);
         ApxValue *out=value(VSTR); out->text=text;out->length=a->length+b->length;return out;
     }
@@ -897,10 +915,24 @@ ApxValue *apx_json_decode(const ApxSchema *schema,ApxValue *text){return json_de
 ApxValue *apx_json_decode_fields(const ApxSchema *schema,ApxValue *text){return json_decode_mode(schema,text,1);}
 
 /* Deterministic compact output; quota measured before publication. */
-struct Output { char *text;size_t length,capacity; };
+struct Output { char *text;size_t length,capacity;int measure_only,entry_output; };
 static void put(struct Output *o,const char *text,size_t n){
     if(n>APX_OUTPUT||o->length>APX_OUTPUT-n)fail("R203","runtime","output_limit_exceeded","native output hard limit exceeded");
-    if(o->length+n+1>o->capacity){size_t next=o->capacity?o->capacity:256;while(next<o->length+n+1){if(next>APX_OUTPUT/2){next=APX_OUTPUT+1;break;}next*=2;}char *p=allocate(next);if(o->length)memcpy(p,o->text,o->length);o->text=p;o->capacity=next;}
+    if (o->measure_only) { o->length += n; return; }
+#ifndef APX_LIBRARY_ONLY
+    if (o->entry_output && (n>output_limit || o->length>output_limit-n))
+        fail("R203", "runtime", "output_limit_exceeded", "output JSON exceeds requested byte limit");
+#endif
+    if (o->length+n+1 > o->capacity) {
+        size_t next=o->capacity?o->capacity:256;
+        while (next < o->length+n+1) {
+            if (next > APX_OUTPUT/2) { next=APX_OUTPUT+1; break; }
+            next*=2;
+        }
+        char *p=allocate(next);
+        if(o->length)memcpy(p,o->text,o->length);
+        o->text=p;o->capacity=next;
+    }
     memcpy(o->text+o->length,text,n);o->length+=n;o->text[o->length]=0;
 }
 static void literal(struct Output *o,const char *s){put(o,s,strlen(s));}
@@ -1080,15 +1112,72 @@ static void print_json_string(const char *s){fputc('"',stdout);for(;*s;s++){unsi
 static void print_json_bytes(const char *s,size_t length){fputc('"',stdout);for(size_t i=0;i<length;i++){unsigned char c=(unsigned char)s[i];if(c=='"'||c=='\\'){fputc('\\',stdout);fputc(c,stdout);}else if(c<32)printf("\\u%04x",c);else fputc(c,stdout);}fputc('"',stdout);}
 static void diagnostic(void){fputs("{\"schema\":\"apodexis.diagnostic.v1\",\"severity\":\"error\",\"code\":",stdout);print_json_string(error_code);fputs(",\"phase\":",stdout);print_json_string(error_phase);fputs(",\"kind\":",stdout);print_json_string(error_kind);fputs(",\"message\":",stdout);print_json_bytes(error_message,error_message_length);fputc('}',stdout);}
 static uint64_t parse_limit(const char *s){if(!s||!*s||*s=='-')exit(64);errno=0;char *end;unsigned long long n=strtoull(s,&end,10);if(errno||*end)exit(64);return (uint64_t)n;}
+/* Read one JSON document incrementally. Keep the transient wire buffer out
+ * of the value arena: the parser copies its strings and never retains it.
+ * A failing parse can longjmp, so the owner survives until main's cleanup. */
+static char *wire_input;
+static ApxValue *read_entry_input(void) {
+    size_t used = 0, capacity = 0;
+    static char block[16384];
+    for (;;) {
+        size_t remaining = APX_INPUT - used;
+        size_t n = fread(block, 1, remaining < sizeof block ? remaining+1 : sizeof block, stdin);
+        if (!n) break;
+        if (n > remaining)
+            fail("R202", "runtime", "input_limit_exceeded", "native input hard limit exceeded");
+        if (used + n > capacity) {
+            size_t next = capacity ? capacity : sizeof block;
+            while (next < used + n) next = next > APX_INPUT / 2 ? APX_INPUT : next * 2;
+            char *grown = realloc(wire_input, next);
+            if (!grown) fail("R204", "runtime", "memory_limit_exceeded", "native allocation failed");
+            wire_input = grown;
+            capacity = next;
+        }
+        memcpy(wire_input + used, block, n);
+        used += n;
+    }
+    if (ferror(stdin)) fail("A103", "abi_input", "invalid_json", "input read failed");
+    ApxValue *parsed = used ? parse_complete(wire_input, used) : value(VNULL);
+    free(wire_input);
+    wire_input = NULL;
+    if (input_limit != UINT64_MAX) {
+        struct Output normalized = {0};
+        normalized.measure_only = 1;
+        encode(&normalized, parsed, 0);
+        if (normalized.length > input_limit) {
+            char msg[256];
+            snprintf(msg, sizeof msg, "input JSON size %zu exceeds limit %" PRIu64, normalized.length, input_limit);
+            fail("R202", "runtime", "input_limit_exceeded", msg);
+        }
+    }
+    return parsed;
+}
 int main(int argc,char **argv){
     static char stdout_buffer[8192],stdin_buffer[4096];
     setvbuf(stdout,stdout_buffer,_IOFBF,sizeof stdout_buffer);
     setvbuf(stdin,stdin_buffer,_IOFBF,sizeof stdin_buffer);
-    struct rlimit bound={30,30};int limits_ok=setrlimit(RLIMIT_CPU,&bound)==0;
-    bound.rlim_cur=bound.rlim_max=512u*1024u*1024u;limits_ok=limits_ok&&setrlimit(RLIMIT_AS,&bound)==0;
-    bound.rlim_cur=bound.rlim_max=8u*1024u*1024u;limits_ok=limits_ok&&setrlimit(RLIMIT_STACK,&bound)==0;
-    bound.rlim_cur=bound.rlim_max=32u*1024u*1024u;limits_ok=limits_ok&&setrlimit(RLIMIT_FSIZE,&bound)==0;
-    bound.rlim_cur=bound.rlim_max=0;limits_ok=limits_ok&&setrlimit(RLIMIT_CORE,&bound)==0;
+    int bounded = 0, tests = 0, explicit_fuel = 0;
+    for (int i = 1; i < argc; i++) {
+        if (!strcmp(argv[i], "--test")) tests = 1;
+        else if (!strcmp(argv[i], "--bounded")) bounded = 1;
+        else if (i+1 < argc && !strcmp(argv[i], "--fuel")) {
+            explicit_fuel = 1;
+            fuel_limit = parse_limit(argv[++i]);
+        } else if (i+1 < argc && !strcmp(argv[i], "--max-input-bytes")) {
+            input_limit = parse_limit(argv[++i]);
+        } else if (i+1 < argc && !strcmp(argv[i], "--max-output-bytes")) {
+            output_limit = parse_limit(argv[++i]);
+        } else return 64;
+    }
+    if (!bounded) {
+        apx_local_resources();
+        if (!explicit_fuel) fuel_limit = UINT64_MAX;
+    }
+    /* Standalone programs inherit the caller's CPU, AS, stack and file
+     * limits. Never raise an inherited limit, even in hosted mode. */
+    struct rlimit no_core = {0, 0};
+    int limits_ok = setrlimit(RLIMIT_CORE, &no_core) == 0;
+    if (bounded) limits_ok = limits_ok && apx_worker_limits();
     const char *channel=getenv("APX_HOST_FD");
     if(channel&&!strcmp(channel,"3")){int kind=0;socklen_t size=sizeof kind;struct sockaddr_storage address;socklen_t address_size=sizeof address;
         if(!getsockopt(3,SOL_SOCKET,SO_TYPE,&kind,&size)&&kind==SOCK_STREAM&&!getsockname(3,(struct sockaddr*)&address,&address_size)&&address.ss_family==AF_UNIX)host_fd=3;
@@ -1097,7 +1186,6 @@ int main(int argc,char **argv){
         fputs("{\"status\":\"error\",\"diagnostic\":{\"code\":\"R206\",\"phase\":\"runtime\",\"kind\":\"sandbox_unavailable\",\"message\":\"native kernel restrictions unavailable\"},\"fuel_used\":0}\n",stdout);
         return 2;
     }
-    int tests=0;for(int i=1;i<argc;i++){if(!strcmp(argv[i],"--test"))tests=1;else if(i+1<argc&&!strcmp(argv[i],"--fuel"))fuel_limit=parse_limit(argv[++i]);else if(i+1<argc&&!strcmp(argv[i],"--max-input-bytes"))input_limit=parse_limit(argv[++i]);else if(i+1<argc&&!strcmp(argv[i],"--max-output-bytes"))output_limit=parse_limit(argv[++i]);else return 64;}
     if(tests){volatile int failed=0;printf("{\"schema\":\"apodexis.test_result.v1\",\"language\":\"apodexis\",\"version\":");print_json_string(apx_language_version);fputs(",\"source_hash\":",stdout);print_json_string(apx_source_hash);fputs(",\"tests\":[",stdout);
         int64_t count=apx_test_count();if(count<0||count>10000)return 70;
         for(volatile int64_t i=0;i<count;i++){volatile uint64_t before=fuel_used;int error=setjmp(escape);if(!error){apx_test_run(i);}if(i)fputc(',',stdout);fputs("{\"name\":",stdout);print_json_string(apx_test_name(i));printf(",\"status\":\"%s\",\"fuel_used\":%"PRIu64,error?"error":"ok",fuel_used-before);if(error){failed=1;fputs(",\"diagnostic\":",stdout);diagnostic();}fputc('}',stdout);reset_memory();}
@@ -1105,13 +1193,23 @@ int main(int argc,char **argv){
     }
     int error=setjmp(escape);struct Output output={0};
     if(!error){
-        char *input=allocate(APX_INPUT+1);size_t n=fread(input,1,APX_INPUT+1,stdin);if(n>APX_INPUT)fail("R202","runtime","input_limit_exceeded","native input hard limit exceeded");if(ferror(stdin))fail("A103","abi_input","invalid_json","input read failed");
-        ApxValue *parsed=n?parse_complete(input,n):value(VNULL);struct Output normalized={0};encode(&normalized,parsed,0);
-        if(normalized.length>input_limit){char msg[256];snprintf(msg,sizeof msg,"input JSON size %zu exceeds limit %"PRIu64,normalized.length,input_limit);fail("R202","runtime","input_limit_exceeded",msg);}
+        ApxValue *parsed=read_entry_input();
+        output.entry_output = !bounded;
         ApxValue *result=apx_entry(parsed);encode(&output,result,0);
-        if(output.length>output_limit){char msg[256];snprintf(msg,sizeof msg,"output JSON size %zu exceeds limit %"PRIu64,output.length,output_limit);fail("R203","runtime","output_limit_exceeded",msg);}
+        /* Preserve the original exact-size hosted diagnostic and ordering. */
+        if (output.length > output_limit) {
+            char msg[256];
+            snprintf(msg,sizeof msg,"output JSON size %zu exceeds limit %" PRIu64,output.length,output_limit);
+            fail("R203","runtime","output_limit_exceeded",msg);
+        }
     }
     printf("{\"status\":\"%s\",\"language\":\"apodexis\",\"version\":",error?"error":"ok");print_json_string(apx_language_version);fputs(",\"source_hash\":",stdout);print_json_string(apx_source_hash);printf(",\"fuel_used\":%"PRIu64,fuel_used);
-    if(error){fputs(",\"diagnostic\":",stdout);diagnostic();}else{fputs(",\"output\":",stdout);fwrite(output.text,1,output.length,stdout);}fputs("}\n",stdout);reset_memory();return error?2:0;
+    if(error){fputs(",\"diagnostic\":",stdout);diagnostic();}
+    else{fputs(",\"output\":",stdout);fwrite(output.text,1,output.length,stdout);}
+    fputs("}\n",stdout);
+    free(wire_input);
+    reset_memory();
+    if (fflush(stdout) || ferror(stdout)) return 74;
+    return error?2:0;
 }
 #endif

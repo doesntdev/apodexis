@@ -1,9 +1,15 @@
 # Security policy
 
-Apodexis is experimental. It has checked language operations, bounded native
+Apodexis is experimental. It has checked language operations, policy-controlled native
 execution, Linux worker restrictions and explicit brokered host capabilities,
 but has not been independently certified as a secure sandbox. Do not use it as
 the sole boundary for hostile production workloads.
+
+Local commands and newly built programs use available system resources by
+default. An untrusted program or document can exhaust memory, CPU or disk.
+Choose `--bounded` for the worker budgets or impose OS limits, including a
+wall timeout for a direct executable. MCP and serving enforce the worker
+policy regardless of source. Resource policy never grants host access.
 
 ## Scope
 
