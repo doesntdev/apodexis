@@ -15,10 +15,9 @@ that identity does not imply API stability or production readiness.
 | Native compilation, compiler C API and deployment limits | [Native backend](qbe-native-backend.md) |
 | Operator-owned grants and a runnable file-report example | [Capability guide](capabilities.md) |
 
-For a short authoring path, start with `apodexis://spec/core` and
-`apodexis://spec/index`. See [topic discovery](mcp-client-setup.md#agent-reference).
-The first three references are also served as `apodexis://spec/language`,
-`apodexis://spec/types` and `apodexis://spec/stdlib`. Humans and agents use the
+The first three references are the default: `apodexis://spec/language`,
+`apodexis://spec/types` and `apodexis://spec/stdlib`. For alternatives see
+[compact and topic guides](mcp-client-setup.md#agent-reference). Humans and agents use the
 same contract. Discover `tools/list`, `resources/list` and
 `apodexis_capabilities` against the actual server before assuming syntax,
 library names or operation availability.

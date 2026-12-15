@@ -41,8 +41,9 @@ static int one_edit(const char *a, size_t n, const char *b, size_t m) {
 static const ApxDoc *suggest_builtin(const char *name, int exact) {
     char query[65], key[65];
     size_t n = fold_name(name, query);
-    const ApxDoc *best = NULL;
+    const ApxDoc *best = NULL, *string_op = NULL;
     int tied = 0;
+    size_t suffixes = 0;
     for (size_t i = 0; i < DOC_COUNT; i++) {
         const ApxDoc *d = &help_table[i];
         if (!strcmp(name, d->name))
@@ -52,12 +53,22 @@ static const ApxDoc *suggest_builtin(const char *name, int exact) {
         size_t m = fold_name(d->name, key);
         if (!strcmp(key, query))
             return d;
+        /* A missing str_ is useful advice only for a unique family suffix.
+         * Never resolve a call or guess between e.g. str_find and bytes_find. */
+        const char *sep = strchr(d->name, '_');
+        if (n >= 4 && sep && !strcmp(sep + 1, name)) {
+            suffixes++;
+            if (!strncmp(d->name, "str_", 4))
+                string_op = d;
+        }
         if (n >= 5 && m >= 5 && one_edit(query, n, key, m)) {
             if (best)
                 tied = 1;
             best = d;
         }
     }
+    if (string_op && suffixes == 1 && !best)
+        return string_op;
     return tied ? NULL : best;
 }
 static const char *call_hint(ApxContext *ctx, const char *name, int arity) {

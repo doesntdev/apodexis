@@ -338,11 +338,12 @@ reserved for JSON-RPC.
 
 ### Agent authoring loop
 
-1. Discover `tools/list`, capabilities and resources. Read [core](resources/agent/spec/core.md)
-   (`apodexis://spec/core`) and [index](resources/agent/spec/index.md)
-   (`apodexis://spec/index`), then only the topics you need. For one-shot
-   clients use [compact](resources/agent/spec/compact.md) instead. See
-   [agent reference](docs/mcp-client-setup.md#agent-reference) for examples.
+1. Discover `tools/list`, capabilities and resources. By default read
+   `apodexis://spec/language`, `apodexis://spec/types` and `apodexis://spec/stdlib`.
+   For less context, choose the [single-page guide](resources/agent/spec/compact.md)
+   or [core](resources/agent/spec/core.md) plus [topic index](resources/agent/spec/index.md).
+   See [lookup examples](docs/mcp-client-setup.md#agent-reference) and the
+   [documentation comparison](docs/benchmarks.md#agent-documentation).
 2. Write complete source with useful `X` tests. For multiple modules, use
    `apodexis_bundle` with inline module sources first.
 3. Call `apodexis_verify` and inspect its combined verdict and nested diagnostics.

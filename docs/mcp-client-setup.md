@@ -11,8 +11,9 @@ make
 Configure clients with the resulting **absolute** path ending in
 `bin/apx-mcp`, for example
 `/absolute/path/to/apodexis/bin/apx-mcp`. The native build is the
-supported client path. The executable takes no arguments, needs no `PATH`
+supported client path. By default the executable takes no arguments, needs no `PATH`
 wrapper, and reserves stdout exclusively for newline-delimited JSON-RPC.
+To enable persistent tools, see the [library setup](tool-library.md).
 
 ## Hermes Agent
 
@@ -39,7 +40,7 @@ the entry with:
 hermes mcp test apodexis
 ```
 
-Then restart Hermes or run `/reload-mcp`. When capability discovery succeeds,
+If the session still has the previous tool list, run `/reload mcp`. When discovery succeeds,
 Hermes utility wrappers expose the server's reference resources. Apodexis advertises
 no prompts.
 
@@ -130,14 +131,19 @@ Correlate responses by JSON-RPC `id`. This native server dispatches calls serial
 
 ## Agent reference
 
-Start with `apodexis://spec/core` for syntax, types, JSON, traps and two runnable
-examples. `apodexis://spec/index` is the topic directory. Read a resource with
-`resources/read` only when relevant. For example, start a tabular task with
+By default read `apodexis://spec/language`, `apodexis://spec/types` and
+`apodexis://spec/stdlib`. To reduce context, choose **one** of these alternatives:
+
+- `apodexis://spec/compact` combines syntax, examples and every builtin signature.
+- `apodexis://spec/core` covers syntax, types, JSON, traps and two runnable
+  examples. Add `apodexis://spec/index` and read relevant topics as needed.
+
+Use `resources/read` for each URI. For example, start a tabular task with
 `apodexis://stdlib/csv` and add `apodexis://stdlib/collections` for sorting.
+If a task spans families, check both: selecting JSON may also need text
+operations from `apodexis://stdlib/text`. See the [comparison](benchmarks.md#agent-documentation).
 Use `apodexis://guide/editing`, `apodexis://guide/modules` or
-`apodexis://guide/effects` for specialized workflows. One-shot clients can
-use `apodexis://spec/compact` instead. The full `spec/language`, `spec/types`,
-`spec/stdlib` resources remain available under `apodexis://`.
+`apodexis://guide/effects` for specialized workflows.
 
 Two read-only `tools/call` examples (params only):
 

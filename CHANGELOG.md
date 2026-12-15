@@ -4,6 +4,16 @@ Public source-release changes are recorded here.
 
 ## Unreleased
 
+### Agent documentation
+
+- Added a single-page reference for all 202 builtins, a short core, topic index,
+  library pages and guides for modules, effects and editing. The full references
+  remain the default. Corrected stale sorting and SQLite guidance.
+- Added read-only `apodexis_lookup` and `apodexis_find` to authoring MCP.
+  Compiler diagnostics now suggest relevant signatures and common fixes.
+- Fixed parse-error responses that could lose diagnostics over MCP when no
+  canonical source hash existed.
+
 ### Native data standard library
 
 - Added deterministic collection operations and local map construction,

@@ -1,9 +1,9 @@
 # Apodexis language: complete implemented authoring reference
 
 This resource, `apodexis://spec/types`, and `apodexis://spec/stdlib` describe the
-implemented compiler exposed by this MCP server. For a short start read
-`apodexis://spec/core` and `apodexis://spec/index`, then the relevant topics.
-These full references remain available when you need more detail. The
+implemented compiler exposed by this MCP server. Read all three by default.
+For a shorter reference, use `apodexis://spec/compact` or select topics via
+`apodexis://spec/core` and `apodexis://spec/index`. The
 compiler's structured diagnostics decide what is accepted.
 
 ## Source grammar and layout
@@ -158,8 +158,8 @@ X cases
 
 ## MCP authoring workflow and exact success conditions
 
-1. Discover `apodexis_capabilities`; start with core and index, or read
-   `apodexis://spec/compact` for all signatures. Resource reads are MCP `resources/read` operations, not
+1. Discover `apodexis_capabilities`; read the language, types and standard library
+   references unless using a shorter option. Resource reads are MCP `resources/read` operations, not
    filesystem reads. Clients exposing only function tools can bridge this
    operation as a resource-reading tool; its URI must be a discovered resource.
 2. Write a complete module, including useful `X` assertions for normal, empty,

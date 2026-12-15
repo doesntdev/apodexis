@@ -3,6 +3,51 @@
 Separate studies have different source revisions and timing boundaries. Do not
 combine their medians or relabel older observations as current-source results.
 
+## Agent documentation
+
+On 2026-12-15 UTC we compared four ways to supply the Apodexis reference to
+GPT-6.3 Astra (medium effort, Codex 0.177.4). The [frozen protocol](../benchmarks/agent_docs/README.md)
+used 12 earlier tasks and six new challenges, three repetitions per condition.
+One controller fetched actual MCP resources using preset public search terms;
+the model did not choose the tools or topics. Adaptive also supplied contextual
+compiler hints and looked up suggested signatures. Each proposal used a fresh
+thread. Only public failures could trigger another proposal, up to three total.
+
+| Reference | First pass | Final exact | Extra proposals | Mean guide tokens | Guide saved | Mean total tokens | Total saved | Median combined | Mean combined |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Full | 54/54 | 54/54 | 0 | 12,742 | — | 17,438 | — | 4.203 s | 4.928 s |
+| Compact | 54/54 | 54/54 | 0 | 4,235 | 66.76% | 8,911 | 48.90% | 4.150 s | 4.415 s |
+| Progressive | 51/54 | 54/54 | 4 | 2,425 | 80.97% | 7,460 | 57.22% | 3.938 s | 5.217 s |
+| Adaptive | 51/54 | 54/54 | 3 | 2,393 | 81.22% | 7,345 | 57.88% | 3.926 s | 5.137 s |
+
+Means are per scheduled trial including retries. Guide tokens use `o200k_base`
+as a proxy; totals are provider-reported input plus output, not cost estimates.
+Combined time sums retrieval, model and validation, excluding thread setup and
+journaling. The shorter topic paths had lower medians but higher means because
+of retries. These single-host observations are not a general speed comparison.
+
+All conditions passed the original 36 trials and all 12 broken-starter trials
+on the first proposal. All six first-pass misses were on the nested JSON task:
+the controller fetched formats but not text. Across seven rejected proposals
+the model used `starts_with` or `split` instead of their `str_` names. No
+public pass failed hidden scoring. All 2,640 held-out calls, including replays,
+matched their expected outputs with no replay drift. This is not evidence of
+better repair performance on unseen tasks.
+
+**Decision:** keep the full reference as the default. Compact preserved first-pass
+quality but missed the 70% guide reduction target. The topic options exceeded
+the target but lost first passes. The shipped server also suggests unambiguous
+missing `str_` prefixes. This change and the final default guidance came after
+the study; no model-performance claim is made for those changes.
+
+The [offline scorer](../benchmarks/agent_docs/review.py) reproduced all 216
+trials from 223 proposals; a second implementation checked the private receipts.
+The study used collector `af0529c2414510555e7cb8ab4ce0db657fac6d82`,
+protocol SHA-256 `e7bb1559263a1df18cc80b9981fab7101af93ae980587d11c3b9cf6c763ae228`
+and completion SHA-256 `811f37bb27a0b845316fff773394d57601817a120e024a69cac84c3bbf948d9f`.
+The receipts are not in the repository. This is an internal audit, not an
+independent replication.
+
 ## GPT-6.3 Astra authoring — 2026-12-15 UTC
 
 For the [frozen authoring protocol](../benchmarks/agent_authoring/README.md),

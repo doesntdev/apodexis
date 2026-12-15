@@ -56,7 +56,7 @@ class MCP(unittest.TestCase):
         self.addCleanup(self.stop)
         init=self.client.rpc('initialize',{})
         print('{"jsonrpc":"2.0","method":"notifications/initialized"}',file=self.client.p.stdin,flush=True)
-        self.assertIn('apodexis://spec/core',init['instructions'])
+        self.instructions=init['instructions']
 
     def stop(self):
         p=self.client.p
@@ -76,6 +76,31 @@ class MCP(unittest.TestCase):
             self.assertEqual(data,dict(uri=uri,mimeType='text/markdown',text=path.read_text()))
         for uri in ['apodexis://spec/core\0x','apodexis://stdlib/../language','apodexis://spec/unknown']:
             self.invalid('resources/read',dict(uri=uri))
+
+    def test_full_reference_remains_default(self):
+        tools=self.client.rpc('tools/list',{})['tools']
+        verify=next(t for t in tools if t['name']=='apodexis_verify')
+        for text in [self.instructions,verify['description']]:
+            with self.subTest(text=text[:24]):
+                uris=re.findall(r'apodexis://spec/([a-z]+)',text)
+                self.assertEqual(uris[:3],['language','types','stdlib'])
+                self.assertTrue({'core','index','compact'}<=set(uris[3:]))
+
+    def test_missing_string_prefix_is_advice_only(self):
+        for name in ('starts_with','split','ends_with','trim','find','slice','format','get','opaque_fn'):
+            with self.subTest(name=name):
+                src=f'M a\nF main s:str->bool\n  R ({name} s "[")\n'
+                reply=self.client.rpc('tools/call',dict(name='apodexis_check',arguments=dict(source=src)))
+                self.assertTrue(reply['isError'])
+                diag=reply['structuredContent']['diagnostics'][0]
+                self.assertEqual(diag['code'],'N101')
+                self.assertEqual(self.client.call('lookup',name=name)['matches'],[])
+                if name in ('starts_with','split','ends_with','trim'):
+                    row,=self.client.call('lookup',name='str_'+name)['matches']
+                    self.assertIn('Suggested: '+row['signature'],diag['message'])
+                else:
+                    self.assertNotIn('Suggested:',diag['message'])
+        self.assertEqual(self.client.call('check',source='M helper\nF split s:str->str\n  R s\nF main s:str->str\n  R (split s)\n')['status'],'ok')
 
     def test_lookup(self):
         tools=self.client.rpc('tools/list',{})['tools']
