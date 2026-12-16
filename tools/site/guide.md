@@ -211,7 +211,7 @@ bin/apodexis fmt examples/compact_pipeline.apx
 
 The [complete example](https://github.com/doesntdev/apodexis/blob/main/examples/compact_pipeline.apx) combines a guarded decode, projection, fold and named fields. Formatting expands shorthand and can introduce fresh local names. Keep the authored file for editing. A shorter source does not mean fewer runtime checks or a faster binary.
 
-The optional [profiler](https://github.com/doesntdev/apodexis/blob/main/tools/token_profile.py) counts source tokens and a JSON submission separately. These are tokenizer estimates, not provider usage. In the [matched authoring study](https://github.com/doesntdev/apodexis/blob/main/docs/benchmarks.md#compact-native-authoring--2026-12-15-utc), the new compiler and guide used 8.50% fewer output tokens than the previous Apodexis workflow, but 27.52% more than Python.
+The optional [profiler](https://github.com/doesntdev/apodexis/blob/main/tools/token_profile.py) counts source tokens and the JSON submission separately. To measure the difference for your own code, pass it both the compact file and its formatted expansion. These counts are estimates. For a complete application, compare the [configuration checker in Apodexis, Python and Java](https://github.com/doesntdev/apodexis/blob/main/benchmarks/config_batch/README.md).
 
 # functions | Language | Functions and bindings
 

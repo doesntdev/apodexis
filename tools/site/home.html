@@ -46,12 +46,11 @@ bin/apodexis verify examples/double_values.apx --json</code></pre></div>
 <p class="caption">Building for an agent? <a href="https://github.com/doesntdev/apodexis/blob/main/docs/mcp-client-setup.md">Connect the MCP server ↗</a></p></div>
 </section>
 <section class="split" id="benchmarks">
-<div><h2>Benchmarks</h2><p>Measured on specific tasks and builds. The authoring study counts model output, while the other measurements cover runtime behavior.</p><a class="more" href="https://github.com/doesntdev/apodexis/blob/main/docs/benchmarks.md">Results and methods ↗</a></div>
+<div><h2>Benchmarks</h2><p>One job, three languages: catch mistakes in service configuration files. We tested each command-line tool on the same 51 cases, from duplicate keys to invalid ports.</p><a class="more" href="https://github.com/doesntdev/apodexis/blob/main/benchmarks/config_batch/README.md">Compare the code ↗</a></div>
 <dl class="metrics">
-<div id="authoring"><dt>8.50%</dt><dd><strong>Fewer model output tokens</strong>Across 12 tasks, Astra averaged 90.61 output tokens per success with compact Apodexis, down from 99.03. Python used 71.06. All 108 submissions passed on the first try. <a href="https://github.com/doesntdev/apodexis/blob/main/docs/benchmarks.md#compact-native-authoring--2026-12-15-utc">Study details ↗</a></dd></div>
-<div id="mcp-reuse"><dt>1.202 ms</dt><dd><strong>Median call to a precompiled tool</strong>Down from 17.466 ms when compiling on every call. One validator input, 31 calls per mode after warmup.</dd></div>
-<div id="stream-memory"><dt>98.68%</dt><dd><strong>Less peak memory for a 32 MiB copy</strong>Streaming cut median peak RSS from 298,884 to 3,944 KiB across five rounds. All copied bytes matched.</dd></div>
-<div id="benchmark-oneshot"><dt>1.63 ms</dt><dd><strong>One-shot scalar program</strong>Median time including startup and JSON I/O. The same task took 20.26 ms in Node.js, 16.87 ms in Python, 1.22 ms in Rust and 1.08 ms in C. This measures a fresh process, not server throughput.</dd></div>
+<div id="authoring"><dt>{{apxTokens}}</dt><dd><strong>Source tokens for the complete CLI</strong>That’s {{pythonSaving}}% fewer than the Python implementation ({{pythonTokens}}) and {{javaSaving}}% fewer than Java ({{javaTokens}}). We counted the entire source file in each language.</dd></div>
+<div id="batch-time"><dt>{{apxTime}} ms</dt><dd><strong>5,100 validation reports</strong>The same batch took {{pythonTime}} ms in Python and {{javaTime}} ms in Java. Each run processed the 51 cases 100 times. Medians include process startup and I/O across nine runs. Every report matched.</dd></div>
+<div id="benchmark-oneshot"><dt>{{wins}}/{{cases}}</dt><dd><strong>CLI wins against Python and Node.js</strong>In a separate Linux study, Apodexis beat both on median time from launch to exit. Tasks included summing arrays and comparing records. <a href="https://github.com/doesntdev/apodexis/blob/main/docs/benchmarks.md#one-shot-invocation--msprocess">See all five languages ↗</a></dd></div>
 </dl></section>
 <script type="application/json" id="examples">{{examples}}</script>
 <script type="module" src="/play.js?v=3"></script>

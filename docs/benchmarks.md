@@ -3,6 +3,25 @@
 Separate studies have different source revisions and timing boundaries. Do not
 combine their medians or relabel older observations as current-source results.
 
+## Batch configuration checker — 2026-12-16 UTC
+
+Three standalone programs read the same JSON batch, validate nested service
+settings and return a report for every document. See [all three sources,
+workloads, ranges and reproduction steps](../benchmarks/config_batch/README.md)
+and [raw timing observations](../benchmarks/config_batch/results.json).
+
+| Implementation | Source tokens | 5,100 documents, median ms |
+| --- | ---: | ---: |
+| Apodexis | 436 | 16.326 |
+| Python | 604 | 38.004 |
+| Java | 790 | 392.465 |
+
+Source tokens are `o200k_base` counts of complete application files, not
+model usage. The largest batch repeats 51 fixtures 100 times. Each of nine
+rotated runs starts a new process, including interpreter or JVM startup and
+all input and output. This measures a CLI on one Linux host, not a warmed
+service or a general language ranking. All reports matched the expected values.
+
 ## Compact native authoring — 2026-12-15 UTC
 
 **The candidate used 8.50% fewer provider output tokens than the preceding

@@ -1,0 +1,47 @@
+M validator
+
+T Server struct
+  host:str
+  port:i64
+
+T Config struct
+  name:str
+  environment:str
+  server:Server
+  timeout_ms:i64
+  retries:i64
+  debug:bool
+
+T Report struct
+  valid:bool
+  errors:[str]
+
+F blank s:str->bool = (| (= (trim s) "") (str_contains s "\0"))
+F outside x:i64 lo:i64 hi:i64->bool = (| (< x lo) (> x hi))
+
+F validate doc:str->Report
+  C (json_decode Config doc)
+    err why: R (Report valid=false errors=[(cat "decode: " why)])
+    ok c
+      L errors (buf str 7)
+      ? (blank c.name) P errors "name_invalid"
+      ? (! (contains ["development" "staging" "production"] c.environment)) P errors "environment_invalid"
+      ? (blank c.server.host) P errors "host_invalid"
+      ? (outside c.server.port 1 65535) P errors "port_out_of_range"
+      ? (outside c.timeout_ms 100 300000) P errors "timeout_out_of_range"
+      ? (outside c.retries 0 10) P errors "retries_out_of_range"
+      ? (& c.debug (= c.environment "production")) P errors "production_debug_enabled"
+      R (Report valid=(= (count errors) 0) errors=(finish errors))
+
+F batch docs:[str]->[Report] = [E doc docs : (validate doc)]
+
+F main args:[str]->i64
+  L input (buf [i64] 4096)
+  W true
+    L? chunk (cli_read 65536) else R 74
+    ? (= (# chunk) 0)
+      L? text (bytes_to_text (bytes_join (finish input))) else R 65
+      L? docs (json_decode [str] text) else R 65
+      R (cli_print (json_encode (batch docs)))
+    P input chunk
+  R 74

@@ -53,11 +53,45 @@ def page(path, title, description, body, extra=''):
     emit(path[1:] + ('index.html' if path.endswith('/') else ''), html)
 
 
+def benchmark_copy():
+    """Use measured values from the two public datasets, not a release estimate."""
+    from statistics import median
+    batch = json.loads((ROOT / 'benchmarks/config_batch/results.json').read_text())
+    source = batch['protocol']['sources']
+    tokens = {name: row['tokens'] for name, row in source.items()}
+    times = {}
+    for name in ('Apodexis', 'Python', 'Java'):
+        rows = [r for r in batch['rows'] if r['name'] == name and r['count'] == 5100]
+        assert sorted(r['round'] for r in rows) == list(range(9))
+        times[name] = median(r['elapsed_ns'] for r in rows) / 1e6
+
+    study = json.loads((ROOT / 'benchmarks/cross_language/results.json').read_text())
+    cases = [row['id'] for row in study['protocol']['cases']]
+    wins = 0
+    for case in cases:
+        elapsed = {}
+        for name in ('Apodexis', 'Python', 'JavaScript'):
+            runs = [r for r in study['samples'] if r['case'] == case
+                    and r['language'] == name and r['kind'] == 'oneshot']
+            assert sorted(r['round'] for r in runs) == list(range(9))
+            elapsed[name] = median(r['elapsed_ns'] for r in runs)
+        wins += elapsed['Apodexis'] < min(elapsed['Python'], elapsed['JavaScript'])
+    assert wins == len(cases) == 9, 'Review the nine-task headline'
+    fields = {'wins': str(wins), 'cases': str(len(cases))}
+    for key, name in [('apx','Apodexis'), ('python','Python'), ('java','Java')]:
+        fields[key + 'Time'] = f'{times[name]:.2f}'
+        fields[key + 'Tokens'] = str(tokens[name])
+        if name != 'Apodexis':
+            assert tokens[name] > tokens['Apodexis'] and times[name] > times['Apodexis']
+            fields[key + 'Saving'] = f"{100 * (1 - tokens['Apodexis']/tokens[name]):.1f}"
+    return fields
+
+
 def home():
     names = [x['name'] for x in EXAMPLES]
     files = '\n'.join(f'<button data-file="{name}" aria-pressed="{str(i==0).lower()}">{MARK}{name}.apx</button>' for i, name in enumerate(names))
     options = ''.join(f'<option value="{name}">{name}.apx</option>' for name in names)
-    body = render((HERE / 'home.html').read_text(), files=files, options=options, mark=MARK,
+    body = render((HERE / 'home.html').read_text(), files=files, options=options, mark=MARK, **benchmark_copy(),
                   source=escape(EXAMPLES[0]['source']), inputValue=escape(json.dumps(EXAMPLES[0]['input'])),
                   examples=json.dumps(EXAMPLES, indent=2).replace('<', r'\u003c'))
     page('/', 'Apodexis — A language for humans & agents',

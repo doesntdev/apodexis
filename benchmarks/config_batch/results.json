@@ -1,0 +1,800 @@
+{
+  "load_end": [
+    0.443359375,
+    0.55712890625,
+    1.03125
+  ],
+  "load_start": [
+    0.25439453125,
+    0.5244140625,
+    1.0263671875
+  ],
+  "protocol": {
+    "artifacts": {
+      "Validator.class": "f6420fdd8efeece2e3f0b6e888a1131620ca86ea8c342d47fe8f97a3809f1289",
+      "apodexis": "bdb2a7ab1e827875bb2fc14b73578fd3934b1fbc2531d2ebc083bdf7d7ed561d",
+      "jackson-annotations-2.11.1.jar": "045e61b0b4a347d12b86cf2d0e776dea6a79204ae12095c2b08906d29e594a5a",
+      "jackson-core-2.11.1.jar": "25461dbfb431cb48e30118a0277671de8e8a56a3b1198492e24b2fb605d7575e",
+      "jackson-databind-2.11.1.jar": "b486be39d9ff4ae8bc7782792f2ea70f3a7bdaee5bd13780d295d7674231afd6",
+      "java": "c561f8faf179d99738edff775993c5363f9d5166778831fef7d362c7936dd70f",
+      "javac": "2822f40b3921f1e6b3ef873e62c1ed6137077e9c934b2bfd1bed165064424441",
+      "python3": "e7e090aeecd1a558f0bcb6a76e51f7224b4203ac47c631e5a85f22abd8f3428b",
+      "validator": "2ca92abca8033eb269c9f4fda998a764623cb8805d4509ab4cc01abb89b47c94"
+    },
+    "cpu": 2,
+    "cpu_model": "AMD Ryzen 9 7900X 12-Core Processor",
+    "files": {
+      "cases.json": "b6fc99637447b5c892ca5150028a3a33fb3f9e547e311f376ceea1cdb409666a",
+      "fixtures.py": "d6d539587e26f74ee01300491f4485f83e5abe37e474896c586e583492339421",
+      "measure.py": "f2dd3d9dd4daa15e8b6c5e8f492082bd2e57f48574c438b28b16fc6c69086652",
+      "test_batch.py": "ce90856c1681875e1d3aee30c87de4afa8f8298f4ee7d5ecc6f436727a66e92d"
+    },
+    "governor": "powersave",
+    "inputs": {
+      "1": {
+        "bytes": 161,
+        "expected_sha256": "7e22432326401f68e0148e19614aefebdf6888330fb291072a8d1dcd14c6f009",
+        "input_sha256": "51c27e746c4fc0eb1f7e6f3b08ca4f492e8e2b06cd04b8b0a8b4a249abe8951d"
+      },
+      "51": {
+        "bytes": 6812,
+        "expected_sha256": "5c65298976b082bb4fd51f2321b453fd1f05a6813020171572d8c63aeb789e9b",
+        "input_sha256": "a0d7737d343711c3b02ea3470126a8a03b71888d8894eda2f9cb7619aa62f252"
+      },
+      "5100": {
+        "bytes": 681101,
+        "expected_sha256": "2527a4e71e7b25f8833e23aec066d0b6ed9bb96dd47a08ffab3489e163e94ca6",
+        "input_sha256": "a8a8c0042c9de3c1699b0ce2abb57f2826736ee5ee31b3ef88354ed93b4891d5"
+      }
+    },
+    "java": "openjdk 17.0.21.1 2026-11-17",
+    "libc": [
+      "glibc",
+      "2.44"
+    ],
+    "linux": "7.3.8-1-cachyos",
+    "python": "Python 3.14.10",
+    "rounds": 9,
+    "schema": 1,
+    "sources": {
+      "Apodexis": {
+        "bytes": 1429,
+        "nonblank": 40,
+        "sha256": "af76c7965e04d7caea67e3896c3907d82667abee2a578ff8dc37f832862f0e9b",
+        "tokens": 436
+      },
+      "Java": {
+        "bytes": 3618,
+        "nonblank": 68,
+        "sha256": "bde108cff6b9a6cd3eb98c68b1e0219cb254246de9561f5626532a92dec3bbc6",
+        "tokens": 790
+      },
+      "Python": {
+        "bytes": 2396,
+        "nonblank": 59,
+        "sha256": "fe01a38219339f6b0ef1795a81866fc53d3cc084b8bc5bce5778906c7c47ad53",
+        "tokens": 604
+      }
+    },
+    "tiktoken": "0.14.0",
+    "tokenizer": "o200k_base",
+    "warmups": 3
+  },
+  "protocol_sha256": "c0cb9da9da6ba862511b1aadfb64fa3ebe792824b155982a20a757afa7d708ea",
+  "rows": [
+    {
+      "count": 1,
+      "elapsed_ns": 1713610,
+      "input_sha256": "51c27e746c4fc0eb1f7e6f3b08ca4f492e8e2b06cd04b8b0a8b4a249abe8951d",
+      "name": "Apodexis",
+      "output_sha256": "7e22432326401f68e0148e19614aefebdf6888330fb291072a8d1dcd14c6f009",
+      "round": 0
+    },
+    {
+      "count": 1,
+      "elapsed_ns": 13350563,
+      "input_sha256": "51c27e746c4fc0eb1f7e6f3b08ca4f492e8e2b06cd04b8b0a8b4a249abe8951d",
+      "name": "Python",
+      "output_sha256": "7e22432326401f68e0148e19614aefebdf6888330fb291072a8d1dcd14c6f009",
+      "round": 0
+    },
+    {
+      "count": 1,
+      "elapsed_ns": 202595424,
+      "input_sha256": "51c27e746c4fc0eb1f7e6f3b08ca4f492e8e2b06cd04b8b0a8b4a249abe8951d",
+      "name": "Java",
+      "output_sha256": "7e22432326401f68e0148e19614aefebdf6888330fb291072a8d1dcd14c6f009",
+      "round": 0
+    },
+    {
+      "count": 51,
+      "elapsed_ns": 13547601,
+      "input_sha256": "a0d7737d343711c3b02ea3470126a8a03b71888d8894eda2f9cb7619aa62f252",
+      "name": "Python",
+      "output_sha256": "5c65298976b082bb4fd51f2321b453fd1f05a6813020171572d8c63aeb789e9b",
+      "round": 0
+    },
+    {
+      "count": 51,
+      "elapsed_ns": 218271154,
+      "input_sha256": "a0d7737d343711c3b02ea3470126a8a03b71888d8894eda2f9cb7619aa62f252",
+      "name": "Java",
+      "output_sha256": "5c65298976b082bb4fd51f2321b453fd1f05a6813020171572d8c63aeb789e9b",
+      "round": 0
+    },
+    {
+      "count": 51,
+      "elapsed_ns": 1864229,
+      "input_sha256": "a0d7737d343711c3b02ea3470126a8a03b71888d8894eda2f9cb7619aa62f252",
+      "name": "Apodexis",
+      "output_sha256": "5c65298976b082bb4fd51f2321b453fd1f05a6813020171572d8c63aeb789e9b",
+      "round": 0
+    },
+    {
+      "count": 5100,
+      "elapsed_ns": 392464633,
+      "input_sha256": "a8a8c0042c9de3c1699b0ce2abb57f2826736ee5ee31b3ef88354ed93b4891d5",
+      "name": "Java",
+      "output_sha256": "2527a4e71e7b25f8833e23aec066d0b6ed9bb96dd47a08ffab3489e163e94ca6",
+      "round": 0
+    },
+    {
+      "count": 5100,
+      "elapsed_ns": 16303095,
+      "input_sha256": "a8a8c0042c9de3c1699b0ce2abb57f2826736ee5ee31b3ef88354ed93b4891d5",
+      "name": "Apodexis",
+      "output_sha256": "2527a4e71e7b25f8833e23aec066d0b6ed9bb96dd47a08ffab3489e163e94ca6",
+      "round": 0
+    },
+    {
+      "count": 5100,
+      "elapsed_ns": 37462062,
+      "input_sha256": "a8a8c0042c9de3c1699b0ce2abb57f2826736ee5ee31b3ef88354ed93b4891d5",
+      "name": "Python",
+      "output_sha256": "2527a4e71e7b25f8833e23aec066d0b6ed9bb96dd47a08ffab3489e163e94ca6",
+      "round": 0
+    },
+    {
+      "count": 51,
+      "elapsed_ns": 217930356,
+      "input_sha256": "a0d7737d343711c3b02ea3470126a8a03b71888d8894eda2f9cb7619aa62f252",
+      "name": "Java",
+      "output_sha256": "5c65298976b082bb4fd51f2321b453fd1f05a6813020171572d8c63aeb789e9b",
+      "round": 1
+    },
+    {
+      "count": 51,
+      "elapsed_ns": 1862849,
+      "input_sha256": "a0d7737d343711c3b02ea3470126a8a03b71888d8894eda2f9cb7619aa62f252",
+      "name": "Apodexis",
+      "output_sha256": "5c65298976b082bb4fd51f2321b453fd1f05a6813020171572d8c63aeb789e9b",
+      "round": 1
+    },
+    {
+      "count": 51,
+      "elapsed_ns": 13338163,
+      "input_sha256": "a0d7737d343711c3b02ea3470126a8a03b71888d8894eda2f9cb7619aa62f252",
+      "name": "Python",
+      "output_sha256": "5c65298976b082bb4fd51f2321b453fd1f05a6813020171572d8c63aeb789e9b",
+      "round": 1
+    },
+    {
+      "count": 5100,
+      "elapsed_ns": 15973448,
+      "input_sha256": "a8a8c0042c9de3c1699b0ce2abb57f2826736ee5ee31b3ef88354ed93b4891d5",
+      "name": "Apodexis",
+      "output_sha256": "2527a4e71e7b25f8833e23aec066d0b6ed9bb96dd47a08ffab3489e163e94ca6",
+      "round": 1
+    },
+    {
+      "count": 5100,
+      "elapsed_ns": 37795781,
+      "input_sha256": "a8a8c0042c9de3c1699b0ce2abb57f2826736ee5ee31b3ef88354ed93b4891d5",
+      "name": "Python",
+      "output_sha256": "2527a4e71e7b25f8833e23aec066d0b6ed9bb96dd47a08ffab3489e163e94ca6",
+      "round": 1
+    },
+    {
+      "count": 5100,
+      "elapsed_ns": 396111732,
+      "input_sha256": "a8a8c0042c9de3c1699b0ce2abb57f2826736ee5ee31b3ef88354ed93b4891d5",
+      "name": "Java",
+      "output_sha256": "2527a4e71e7b25f8833e23aec066d0b6ed9bb96dd47a08ffab3489e163e94ca6",
+      "round": 1
+    },
+    {
+      "count": 1,
+      "elapsed_ns": 12961605,
+      "input_sha256": "51c27e746c4fc0eb1f7e6f3b08ca4f492e8e2b06cd04b8b0a8b4a249abe8951d",
+      "name": "Python",
+      "output_sha256": "7e22432326401f68e0148e19614aefebdf6888330fb291072a8d1dcd14c6f009",
+      "round": 1
+    },
+    {
+      "count": 1,
+      "elapsed_ns": 198341309,
+      "input_sha256": "51c27e746c4fc0eb1f7e6f3b08ca4f492e8e2b06cd04b8b0a8b4a249abe8951d",
+      "name": "Java",
+      "output_sha256": "7e22432326401f68e0148e19614aefebdf6888330fb291072a8d1dcd14c6f009",
+      "round": 1
+    },
+    {
+      "count": 1,
+      "elapsed_ns": 1703170,
+      "input_sha256": "51c27e746c4fc0eb1f7e6f3b08ca4f492e8e2b06cd04b8b0a8b4a249abe8951d",
+      "name": "Apodexis",
+      "output_sha256": "7e22432326401f68e0148e19614aefebdf6888330fb291072a8d1dcd14c6f009",
+      "round": 1
+    },
+    {
+      "count": 5100,
+      "elapsed_ns": 38003899,
+      "input_sha256": "a8a8c0042c9de3c1699b0ce2abb57f2826736ee5ee31b3ef88354ed93b4891d5",
+      "name": "Python",
+      "output_sha256": "2527a4e71e7b25f8833e23aec066d0b6ed9bb96dd47a08ffab3489e163e94ca6",
+      "round": 2
+    },
+    {
+      "count": 5100,
+      "elapsed_ns": 386234019,
+      "input_sha256": "a8a8c0042c9de3c1699b0ce2abb57f2826736ee5ee31b3ef88354ed93b4891d5",
+      "name": "Java",
+      "output_sha256": "2527a4e71e7b25f8833e23aec066d0b6ed9bb96dd47a08ffab3489e163e94ca6",
+      "round": 2
+    },
+    {
+      "count": 5100,
+      "elapsed_ns": 16763882,
+      "input_sha256": "a8a8c0042c9de3c1699b0ce2abb57f2826736ee5ee31b3ef88354ed93b4891d5",
+      "name": "Apodexis",
+      "output_sha256": "2527a4e71e7b25f8833e23aec066d0b6ed9bb96dd47a08ffab3489e163e94ca6",
+      "round": 2
+    },
+    {
+      "count": 1,
+      "elapsed_ns": 201464221,
+      "input_sha256": "51c27e746c4fc0eb1f7e6f3b08ca4f492e8e2b06cd04b8b0a8b4a249abe8951d",
+      "name": "Java",
+      "output_sha256": "7e22432326401f68e0148e19614aefebdf6888330fb291072a8d1dcd14c6f009",
+      "round": 2
+    },
+    {
+      "count": 1,
+      "elapsed_ns": 1671790,
+      "input_sha256": "51c27e746c4fc0eb1f7e6f3b08ca4f492e8e2b06cd04b8b0a8b4a249abe8951d",
+      "name": "Apodexis",
+      "output_sha256": "7e22432326401f68e0148e19614aefebdf6888330fb291072a8d1dcd14c6f009",
+      "round": 2
+    },
+    {
+      "count": 1,
+      "elapsed_ns": 12680586,
+      "input_sha256": "51c27e746c4fc0eb1f7e6f3b08ca4f492e8e2b06cd04b8b0a8b4a249abe8951d",
+      "name": "Python",
+      "output_sha256": "7e22432326401f68e0148e19614aefebdf6888330fb291072a8d1dcd14c6f009",
+      "round": 2
+    },
+    {
+      "count": 51,
+      "elapsed_ns": 1676520,
+      "input_sha256": "a0d7737d343711c3b02ea3470126a8a03b71888d8894eda2f9cb7619aa62f252",
+      "name": "Apodexis",
+      "output_sha256": "5c65298976b082bb4fd51f2321b453fd1f05a6813020171572d8c63aeb789e9b",
+      "round": 2
+    },
+    {
+      "count": 51,
+      "elapsed_ns": 12796726,
+      "input_sha256": "a0d7737d343711c3b02ea3470126a8a03b71888d8894eda2f9cb7619aa62f252",
+      "name": "Python",
+      "output_sha256": "5c65298976b082bb4fd51f2321b453fd1f05a6813020171572d8c63aeb789e9b",
+      "round": 2
+    },
+    {
+      "count": 51,
+      "elapsed_ns": 220934859,
+      "input_sha256": "a0d7737d343711c3b02ea3470126a8a03b71888d8894eda2f9cb7619aa62f252",
+      "name": "Java",
+      "output_sha256": "5c65298976b082bb4fd51f2321b453fd1f05a6813020171572d8c63aeb789e9b",
+      "round": 2
+    },
+    {
+      "count": 1,
+      "elapsed_ns": 1709380,
+      "input_sha256": "51c27e746c4fc0eb1f7e6f3b08ca4f492e8e2b06cd04b8b0a8b4a249abe8951d",
+      "name": "Apodexis",
+      "output_sha256": "7e22432326401f68e0148e19614aefebdf6888330fb291072a8d1dcd14c6f009",
+      "round": 3
+    },
+    {
+      "count": 1,
+      "elapsed_ns": 13180003,
+      "input_sha256": "51c27e746c4fc0eb1f7e6f3b08ca4f492e8e2b06cd04b8b0a8b4a249abe8951d",
+      "name": "Python",
+      "output_sha256": "7e22432326401f68e0148e19614aefebdf6888330fb291072a8d1dcd14c6f009",
+      "round": 3
+    },
+    {
+      "count": 1,
+      "elapsed_ns": 199556282,
+      "input_sha256": "51c27e746c4fc0eb1f7e6f3b08ca4f492e8e2b06cd04b8b0a8b4a249abe8951d",
+      "name": "Java",
+      "output_sha256": "7e22432326401f68e0148e19614aefebdf6888330fb291072a8d1dcd14c6f009",
+      "round": 3
+    },
+    {
+      "count": 51,
+      "elapsed_ns": 13465952,
+      "input_sha256": "a0d7737d343711c3b02ea3470126a8a03b71888d8894eda2f9cb7619aa62f252",
+      "name": "Python",
+      "output_sha256": "5c65298976b082bb4fd51f2321b453fd1f05a6813020171572d8c63aeb789e9b",
+      "round": 3
+    },
+    {
+      "count": 51,
+      "elapsed_ns": 218553512,
+      "input_sha256": "a0d7737d343711c3b02ea3470126a8a03b71888d8894eda2f9cb7619aa62f252",
+      "name": "Java",
+      "output_sha256": "5c65298976b082bb4fd51f2321b453fd1f05a6813020171572d8c63aeb789e9b",
+      "round": 3
+    },
+    {
+      "count": 51,
+      "elapsed_ns": 1829850,
+      "input_sha256": "a0d7737d343711c3b02ea3470126a8a03b71888d8894eda2f9cb7619aa62f252",
+      "name": "Apodexis",
+      "output_sha256": "5c65298976b082bb4fd51f2321b453fd1f05a6813020171572d8c63aeb789e9b",
+      "round": 3
+    },
+    {
+      "count": 5100,
+      "elapsed_ns": 405120970,
+      "input_sha256": "a8a8c0042c9de3c1699b0ce2abb57f2826736ee5ee31b3ef88354ed93b4891d5",
+      "name": "Java",
+      "output_sha256": "2527a4e71e7b25f8833e23aec066d0b6ed9bb96dd47a08ffab3489e163e94ca6",
+      "round": 3
+    },
+    {
+      "count": 5100,
+      "elapsed_ns": 16617243,
+      "input_sha256": "a8a8c0042c9de3c1699b0ce2abb57f2826736ee5ee31b3ef88354ed93b4891d5",
+      "name": "Apodexis",
+      "output_sha256": "2527a4e71e7b25f8833e23aec066d0b6ed9bb96dd47a08ffab3489e163e94ca6",
+      "round": 3
+    },
+    {
+      "count": 5100,
+      "elapsed_ns": 38412048,
+      "input_sha256": "a8a8c0042c9de3c1699b0ce2abb57f2826736ee5ee31b3ef88354ed93b4891d5",
+      "name": "Python",
+      "output_sha256": "2527a4e71e7b25f8833e23aec066d0b6ed9bb96dd47a08ffab3489e163e94ca6",
+      "round": 3
+    },
+    {
+      "count": 51,
+      "elapsed_ns": 222635138,
+      "input_sha256": "a0d7737d343711c3b02ea3470126a8a03b71888d8894eda2f9cb7619aa62f252",
+      "name": "Java",
+      "output_sha256": "5c65298976b082bb4fd51f2321b453fd1f05a6813020171572d8c63aeb789e9b",
+      "round": 4
+    },
+    {
+      "count": 51,
+      "elapsed_ns": 1849169,
+      "input_sha256": "a0d7737d343711c3b02ea3470126a8a03b71888d8894eda2f9cb7619aa62f252",
+      "name": "Apodexis",
+      "output_sha256": "5c65298976b082bb4fd51f2321b453fd1f05a6813020171572d8c63aeb789e9b",
+      "round": 4
+    },
+    {
+      "count": 51,
+      "elapsed_ns": 12956814,
+      "input_sha256": "a0d7737d343711c3b02ea3470126a8a03b71888d8894eda2f9cb7619aa62f252",
+      "name": "Python",
+      "output_sha256": "5c65298976b082bb4fd51f2321b453fd1f05a6813020171572d8c63aeb789e9b",
+      "round": 4
+    },
+    {
+      "count": 5100,
+      "elapsed_ns": 16122166,
+      "input_sha256": "a8a8c0042c9de3c1699b0ce2abb57f2826736ee5ee31b3ef88354ed93b4891d5",
+      "name": "Apodexis",
+      "output_sha256": "2527a4e71e7b25f8833e23aec066d0b6ed9bb96dd47a08ffab3489e163e94ca6",
+      "round": 4
+    },
+    {
+      "count": 5100,
+      "elapsed_ns": 38047649,
+      "input_sha256": "a8a8c0042c9de3c1699b0ce2abb57f2826736ee5ee31b3ef88354ed93b4891d5",
+      "name": "Python",
+      "output_sha256": "2527a4e71e7b25f8833e23aec066d0b6ed9bb96dd47a08ffab3489e163e94ca6",
+      "round": 4
+    },
+    {
+      "count": 5100,
+      "elapsed_ns": 395557815,
+      "input_sha256": "a8a8c0042c9de3c1699b0ce2abb57f2826736ee5ee31b3ef88354ed93b4891d5",
+      "name": "Java",
+      "output_sha256": "2527a4e71e7b25f8833e23aec066d0b6ed9bb96dd47a08ffab3489e163e94ca6",
+      "round": 4
+    },
+    {
+      "count": 1,
+      "elapsed_ns": 13004775,
+      "input_sha256": "51c27e746c4fc0eb1f7e6f3b08ca4f492e8e2b06cd04b8b0a8b4a249abe8951d",
+      "name": "Python",
+      "output_sha256": "7e22432326401f68e0148e19614aefebdf6888330fb291072a8d1dcd14c6f009",
+      "round": 4
+    },
+    {
+      "count": 1,
+      "elapsed_ns": 203732238,
+      "input_sha256": "51c27e746c4fc0eb1f7e6f3b08ca4f492e8e2b06cd04b8b0a8b4a249abe8951d",
+      "name": "Java",
+      "output_sha256": "7e22432326401f68e0148e19614aefebdf6888330fb291072a8d1dcd14c6f009",
+      "round": 4
+    },
+    {
+      "count": 1,
+      "elapsed_ns": 1724920,
+      "input_sha256": "51c27e746c4fc0eb1f7e6f3b08ca4f492e8e2b06cd04b8b0a8b4a249abe8951d",
+      "name": "Apodexis",
+      "output_sha256": "7e22432326401f68e0148e19614aefebdf6888330fb291072a8d1dcd14c6f009",
+      "round": 4
+    },
+    {
+      "count": 5100,
+      "elapsed_ns": 38543306,
+      "input_sha256": "a8a8c0042c9de3c1699b0ce2abb57f2826736ee5ee31b3ef88354ed93b4891d5",
+      "name": "Python",
+      "output_sha256": "2527a4e71e7b25f8833e23aec066d0b6ed9bb96dd47a08ffab3489e163e94ca6",
+      "round": 5
+    },
+    {
+      "count": 5100,
+      "elapsed_ns": 389779058,
+      "input_sha256": "a8a8c0042c9de3c1699b0ce2abb57f2826736ee5ee31b3ef88354ed93b4891d5",
+      "name": "Java",
+      "output_sha256": "2527a4e71e7b25f8833e23aec066d0b6ed9bb96dd47a08ffab3489e163e94ca6",
+      "round": 5
+    },
+    {
+      "count": 5100,
+      "elapsed_ns": 16622174,
+      "input_sha256": "a8a8c0042c9de3c1699b0ce2abb57f2826736ee5ee31b3ef88354ed93b4891d5",
+      "name": "Apodexis",
+      "output_sha256": "2527a4e71e7b25f8833e23aec066d0b6ed9bb96dd47a08ffab3489e163e94ca6",
+      "round": 5
+    },
+    {
+      "count": 1,
+      "elapsed_ns": 205789117,
+      "input_sha256": "51c27e746c4fc0eb1f7e6f3b08ca4f492e8e2b06cd04b8b0a8b4a249abe8951d",
+      "name": "Java",
+      "output_sha256": "7e22432326401f68e0148e19614aefebdf6888330fb291072a8d1dcd14c6f009",
+      "round": 5
+    },
+    {
+      "count": 1,
+      "elapsed_ns": 1695300,
+      "input_sha256": "51c27e746c4fc0eb1f7e6f3b08ca4f492e8e2b06cd04b8b0a8b4a249abe8951d",
+      "name": "Apodexis",
+      "output_sha256": "7e22432326401f68e0148e19614aefebdf6888330fb291072a8d1dcd14c6f009",
+      "round": 5
+    },
+    {
+      "count": 1,
+      "elapsed_ns": 13107864,
+      "input_sha256": "51c27e746c4fc0eb1f7e6f3b08ca4f492e8e2b06cd04b8b0a8b4a249abe8951d",
+      "name": "Python",
+      "output_sha256": "7e22432326401f68e0148e19614aefebdf6888330fb291072a8d1dcd14c6f009",
+      "round": 5
+    },
+    {
+      "count": 51,
+      "elapsed_ns": 1717960,
+      "input_sha256": "a0d7737d343711c3b02ea3470126a8a03b71888d8894eda2f9cb7619aa62f252",
+      "name": "Apodexis",
+      "output_sha256": "5c65298976b082bb4fd51f2321b453fd1f05a6813020171572d8c63aeb789e9b",
+      "round": 5
+    },
+    {
+      "count": 51,
+      "elapsed_ns": 12535187,
+      "input_sha256": "a0d7737d343711c3b02ea3470126a8a03b71888d8894eda2f9cb7619aa62f252",
+      "name": "Python",
+      "output_sha256": "5c65298976b082bb4fd51f2321b453fd1f05a6813020171572d8c63aeb789e9b",
+      "round": 5
+    },
+    {
+      "count": 51,
+      "elapsed_ns": 212547917,
+      "input_sha256": "a0d7737d343711c3b02ea3470126a8a03b71888d8894eda2f9cb7619aa62f252",
+      "name": "Java",
+      "output_sha256": "5c65298976b082bb4fd51f2321b453fd1f05a6813020171572d8c63aeb789e9b",
+      "round": 5
+    },
+    {
+      "count": 1,
+      "elapsed_ns": 1691490,
+      "input_sha256": "51c27e746c4fc0eb1f7e6f3b08ca4f492e8e2b06cd04b8b0a8b4a249abe8951d",
+      "name": "Apodexis",
+      "output_sha256": "7e22432326401f68e0148e19614aefebdf6888330fb291072a8d1dcd14c6f009",
+      "round": 6
+    },
+    {
+      "count": 1,
+      "elapsed_ns": 12671397,
+      "input_sha256": "51c27e746c4fc0eb1f7e6f3b08ca4f492e8e2b06cd04b8b0a8b4a249abe8951d",
+      "name": "Python",
+      "output_sha256": "7e22432326401f68e0148e19614aefebdf6888330fb291072a8d1dcd14c6f009",
+      "round": 6
+    },
+    {
+      "count": 1,
+      "elapsed_ns": 206617872,
+      "input_sha256": "51c27e746c4fc0eb1f7e6f3b08ca4f492e8e2b06cd04b8b0a8b4a249abe8951d",
+      "name": "Java",
+      "output_sha256": "7e22432326401f68e0148e19614aefebdf6888330fb291072a8d1dcd14c6f009",
+      "round": 6
+    },
+    {
+      "count": 51,
+      "elapsed_ns": 13465152,
+      "input_sha256": "a0d7737d343711c3b02ea3470126a8a03b71888d8894eda2f9cb7619aa62f252",
+      "name": "Python",
+      "output_sha256": "5c65298976b082bb4fd51f2321b453fd1f05a6813020171572d8c63aeb789e9b",
+      "round": 6
+    },
+    {
+      "count": 51,
+      "elapsed_ns": 221127927,
+      "input_sha256": "a0d7737d343711c3b02ea3470126a8a03b71888d8894eda2f9cb7619aa62f252",
+      "name": "Java",
+      "output_sha256": "5c65298976b082bb4fd51f2321b453fd1f05a6813020171572d8c63aeb789e9b",
+      "round": 6
+    },
+    {
+      "count": 51,
+      "elapsed_ns": 1890719,
+      "input_sha256": "a0d7737d343711c3b02ea3470126a8a03b71888d8894eda2f9cb7619aa62f252",
+      "name": "Apodexis",
+      "output_sha256": "5c65298976b082bb4fd51f2321b453fd1f05a6813020171572d8c63aeb789e9b",
+      "round": 6
+    },
+    {
+      "count": 5100,
+      "elapsed_ns": 396624200,
+      "input_sha256": "a8a8c0042c9de3c1699b0ce2abb57f2826736ee5ee31b3ef88354ed93b4891d5",
+      "name": "Java",
+      "output_sha256": "2527a4e71e7b25f8833e23aec066d0b6ed9bb96dd47a08ffab3489e163e94ca6",
+      "round": 6
+    },
+    {
+      "count": 5100,
+      "elapsed_ns": 16641903,
+      "input_sha256": "a8a8c0042c9de3c1699b0ce2abb57f2826736ee5ee31b3ef88354ed93b4891d5",
+      "name": "Apodexis",
+      "output_sha256": "2527a4e71e7b25f8833e23aec066d0b6ed9bb96dd47a08ffab3489e163e94ca6",
+      "round": 6
+    },
+    {
+      "count": 5100,
+      "elapsed_ns": 37779521,
+      "input_sha256": "a8a8c0042c9de3c1699b0ce2abb57f2826736ee5ee31b3ef88354ed93b4891d5",
+      "name": "Python",
+      "output_sha256": "2527a4e71e7b25f8833e23aec066d0b6ed9bb96dd47a08ffab3489e163e94ca6",
+      "round": 6
+    },
+    {
+      "count": 51,
+      "elapsed_ns": 229858477,
+      "input_sha256": "a0d7737d343711c3b02ea3470126a8a03b71888d8894eda2f9cb7619aa62f252",
+      "name": "Java",
+      "output_sha256": "5c65298976b082bb4fd51f2321b453fd1f05a6813020171572d8c63aeb789e9b",
+      "round": 7
+    },
+    {
+      "count": 51,
+      "elapsed_ns": 1886409,
+      "input_sha256": "a0d7737d343711c3b02ea3470126a8a03b71888d8894eda2f9cb7619aa62f252",
+      "name": "Apodexis",
+      "output_sha256": "5c65298976b082bb4fd51f2321b453fd1f05a6813020171572d8c63aeb789e9b",
+      "round": 7
+    },
+    {
+      "count": 51,
+      "elapsed_ns": 13543601,
+      "input_sha256": "a0d7737d343711c3b02ea3470126a8a03b71888d8894eda2f9cb7619aa62f252",
+      "name": "Python",
+      "output_sha256": "5c65298976b082bb4fd51f2321b453fd1f05a6813020171572d8c63aeb789e9b",
+      "round": 7
+    },
+    {
+      "count": 5100,
+      "elapsed_ns": 16313385,
+      "input_sha256": "a8a8c0042c9de3c1699b0ce2abb57f2826736ee5ee31b3ef88354ed93b4891d5",
+      "name": "Apodexis",
+      "output_sha256": "2527a4e71e7b25f8833e23aec066d0b6ed9bb96dd47a08ffab3489e163e94ca6",
+      "round": 7
+    },
+    {
+      "count": 5100,
+      "elapsed_ns": 38039879,
+      "input_sha256": "a8a8c0042c9de3c1699b0ce2abb57f2826736ee5ee31b3ef88354ed93b4891d5",
+      "name": "Python",
+      "output_sha256": "2527a4e71e7b25f8833e23aec066d0b6ed9bb96dd47a08ffab3489e163e94ca6",
+      "round": 7
+    },
+    {
+      "count": 5100,
+      "elapsed_ns": 387267843,
+      "input_sha256": "a8a8c0042c9de3c1699b0ce2abb57f2826736ee5ee31b3ef88354ed93b4891d5",
+      "name": "Java",
+      "output_sha256": "2527a4e71e7b25f8833e23aec066d0b6ed9bb96dd47a08ffab3489e163e94ca6",
+      "round": 7
+    },
+    {
+      "count": 1,
+      "elapsed_ns": 13097474,
+      "input_sha256": "51c27e746c4fc0eb1f7e6f3b08ca4f492e8e2b06cd04b8b0a8b4a249abe8951d",
+      "name": "Python",
+      "output_sha256": "7e22432326401f68e0148e19614aefebdf6888330fb291072a8d1dcd14c6f009",
+      "round": 7
+    },
+    {
+      "count": 1,
+      "elapsed_ns": 201999787,
+      "input_sha256": "51c27e746c4fc0eb1f7e6f3b08ca4f492e8e2b06cd04b8b0a8b4a249abe8951d",
+      "name": "Java",
+      "output_sha256": "7e22432326401f68e0148e19614aefebdf6888330fb291072a8d1dcd14c6f009",
+      "round": 7
+    },
+    {
+      "count": 1,
+      "elapsed_ns": 1710280,
+      "input_sha256": "51c27e746c4fc0eb1f7e6f3b08ca4f492e8e2b06cd04b8b0a8b4a249abe8951d",
+      "name": "Apodexis",
+      "output_sha256": "7e22432326401f68e0148e19614aefebdf6888330fb291072a8d1dcd14c6f009",
+      "round": 7
+    },
+    {
+      "count": 5100,
+      "elapsed_ns": 37870961,
+      "input_sha256": "a8a8c0042c9de3c1699b0ce2abb57f2826736ee5ee31b3ef88354ed93b4891d5",
+      "name": "Python",
+      "output_sha256": "2527a4e71e7b25f8833e23aec066d0b6ed9bb96dd47a08ffab3489e163e94ca6",
+      "round": 8
+    },
+    {
+      "count": 5100,
+      "elapsed_ns": 392398034,
+      "input_sha256": "a8a8c0042c9de3c1699b0ce2abb57f2826736ee5ee31b3ef88354ed93b4891d5",
+      "name": "Java",
+      "output_sha256": "2527a4e71e7b25f8833e23aec066d0b6ed9bb96dd47a08ffab3489e163e94ca6",
+      "round": 8
+    },
+    {
+      "count": 5100,
+      "elapsed_ns": 16326085,
+      "input_sha256": "a8a8c0042c9de3c1699b0ce2abb57f2826736ee5ee31b3ef88354ed93b4891d5",
+      "name": "Apodexis",
+      "output_sha256": "2527a4e71e7b25f8833e23aec066d0b6ed9bb96dd47a08ffab3489e163e94ca6",
+      "round": 8
+    },
+    {
+      "count": 1,
+      "elapsed_ns": 199392473,
+      "input_sha256": "51c27e746c4fc0eb1f7e6f3b08ca4f492e8e2b06cd04b8b0a8b4a249abe8951d",
+      "name": "Java",
+      "output_sha256": "7e22432326401f68e0148e19614aefebdf6888330fb291072a8d1dcd14c6f009",
+      "round": 8
+    },
+    {
+      "count": 1,
+      "elapsed_ns": 1691380,
+      "input_sha256": "51c27e746c4fc0eb1f7e6f3b08ca4f492e8e2b06cd04b8b0a8b4a249abe8951d",
+      "name": "Apodexis",
+      "output_sha256": "7e22432326401f68e0148e19614aefebdf6888330fb291072a8d1dcd14c6f009",
+      "round": 8
+    },
+    {
+      "count": 1,
+      "elapsed_ns": 12831865,
+      "input_sha256": "51c27e746c4fc0eb1f7e6f3b08ca4f492e8e2b06cd04b8b0a8b4a249abe8951d",
+      "name": "Python",
+      "output_sha256": "7e22432326401f68e0148e19614aefebdf6888330fb291072a8d1dcd14c6f009",
+      "round": 8
+    },
+    {
+      "count": 51,
+      "elapsed_ns": 1676750,
+      "input_sha256": "a0d7737d343711c3b02ea3470126a8a03b71888d8894eda2f9cb7619aa62f252",
+      "name": "Apodexis",
+      "output_sha256": "5c65298976b082bb4fd51f2321b453fd1f05a6813020171572d8c63aeb789e9b",
+      "round": 8
+    },
+    {
+      "count": 51,
+      "elapsed_ns": 12705406,
+      "input_sha256": "a0d7737d343711c3b02ea3470126a8a03b71888d8894eda2f9cb7619aa62f252",
+      "name": "Python",
+      "output_sha256": "5c65298976b082bb4fd51f2321b453fd1f05a6813020171572d8c63aeb789e9b",
+      "round": 8
+    },
+    {
+      "count": 51,
+      "elapsed_ns": 220903888,
+      "input_sha256": "a0d7737d343711c3b02ea3470126a8a03b71888d8894eda2f9cb7619aa62f252",
+      "name": "Java",
+      "output_sha256": "5c65298976b082bb4fd51f2321b453fd1f05a6813020171572d8c63aeb789e9b",
+      "round": 8
+    }
+  ],
+  "summary": [
+    {
+      "count": 1,
+      "max_ns": 1724920,
+      "median_ns": 1703170,
+      "min_ns": 1671790,
+      "name": "Apodexis"
+    },
+    {
+      "count": 1,
+      "max_ns": 206617872,
+      "median_ns": 201999787,
+      "min_ns": 198341309,
+      "name": "Java"
+    },
+    {
+      "count": 1,
+      "max_ns": 13350563,
+      "median_ns": 13004775,
+      "min_ns": 12671397,
+      "name": "Python"
+    },
+    {
+      "count": 51,
+      "max_ns": 1890719,
+      "median_ns": 1849169,
+      "min_ns": 1676520,
+      "name": "Apodexis"
+    },
+    {
+      "count": 51,
+      "max_ns": 229858477,
+      "median_ns": 220903888,
+      "min_ns": 212547917,
+      "name": "Java"
+    },
+    {
+      "count": 51,
+      "max_ns": 13547601,
+      "median_ns": 13338163,
+      "min_ns": 12535187,
+      "name": "Python"
+    },
+    {
+      "count": 5100,
+      "max_ns": 16763882,
+      "median_ns": 16326085,
+      "min_ns": 15973448,
+      "name": "Apodexis"
+    },
+    {
+      "count": 5100,
+      "max_ns": 405120970,
+      "median_ns": 392464633,
+      "min_ns": 386234019,
+      "name": "Java"
+    },
+    {
+      "count": 5100,
+      "max_ns": 38543306,
+      "median_ns": 38003899,
+      "min_ns": 37462062,
+      "name": "Python"
+    }
+  ],
+  "utc": "2026-12-16T00:37:27.501527+00:00"
+}

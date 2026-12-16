@@ -187,10 +187,11 @@ The formatter shows the expanded form with generated local names. Use the
 for filters, folds and early returns. The optional [token profiler](tools/token_profile.py)
 counts source and JSON separately (Python with `tiktoken==0.14.0`):
 `python3 tools/token_profile.py examples/compact_pipeline.apx`. It does not invoke a model.
-In [108 matched Astra trials](docs/benchmarks.md#compact-native-authoring--2026-12-15-utc),
-the compact workflow used 8.50% fewer provider output tokens per success than
-the previous Apodexis workflow, but 27.52% more than Python. The trials used
-specific builds and guides; the figures are not per-program guarantees.
+
+For a complete example, compare the [same configuration checker in three
+languages](benchmarks/config_batch/README.md). The Apodexis CLI uses 436 source
+tokens, compared with 604 for Python and 790 for Java. All three validate the
+same nested fields and produce the same ordered error reports on the fixtures.
 
 Verify the original example and run the supplied JSON input:
 
