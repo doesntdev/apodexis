@@ -22,6 +22,10 @@ Before publishing, check the printed URL on narrow and desktop screens. Change a
 
 ## Compact syntax coverage
 
+The first entry in `examples.json` opens by default in both the static HTML
+and the playground. Keep the `hello` link in the first-program walkthrough
+independent of that order.
+
 The seven editable examples include expression functions, a filtered array
 projection, a fold, a guarded integer parse and string aliases. The browser
 interpreter does not implement the native toolchain. See the first-program

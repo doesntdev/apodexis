@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Compact syntax · Apodexis</title>
-<meta name="description" content="Use shorter forms to remove repeated steps without changing the checks a native program performs. Start with a loop, then compare its output with the shorter version.">
+<meta name="description" content="Write a function that filters and doubles numbers in one line, then compare it with the equivalent loop. Both forms keep the same arithmetic checks.">
 <link rel="canonical" href="https://apodexis.dev/spec/compact.html">
 <meta property="og:title" content="Compact syntax · Apodexis">
-<meta property="og:description" content="Use shorter forms to remove repeated steps without changing the checks a native program performs. Start with a loop, then compare its output with the shorter version.">
+<meta property="og:description" content="Write a function that filters and doubles numbers in one line, then compare it with the equivalent loop. Both forms keep the same arithmetic checks.">
 <meta property="og:url" content="https://apodexis.dev/spec/compact.html">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://apodexis.dev/assets/social.png">
@@ -77,20 +77,20 @@
 <article>
 <div class="crumb"><a href="/spec/">Language spec</a> / Language</div>
 <h1>Compact syntax</h1>
-<p>Use shorter forms to remove repeated steps without changing the checks a native program performs. Start with a loop, then compare its output with the shorter version.</p>
+<p>Write a function that filters and doubles numbers in one line, then compare it with the equivalent loop. Both forms keep the same arithmetic checks.</p>
 <h2 id="map-and-filter">Map and filter</h2>
-<div class="codebox"><div>Apodexis<button class="icon" data-copy="code-218" aria-label="Copy code"><svg class="copy" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button></div><pre id="code-218"><code>M double
+<div class="codebox"><div>Apodexis<button class="icon" data-copy="code-200" aria-label="Copy code"><svg class="copy" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button></div><pre id="code-200"><code>M double
 
-F main xs:[i64]-&gt;[i64]
-  R [E n xs ? (&gt; n 0) : (* n 2)]
+F main xs:[i64]-&gt;[i64] = [E n xs ? (&gt; n 0) : (* n 2)]
 
 X mixed
   A (= (main [3 -1 2]) [6 4])
 </code></pre></div>
 <p><a href="/?example=double#playground">Open double.apx in the playground →</a></p>
-<p>Read the return line from left to right: visit each <code>n</code> in <code>xs</code>, keep positive numbers, then double each one. Drop <code>? (&gt; n 0)</code> to keep every number. The compiler evaluates the input once and checks the filter before evaluating the output expression.</p>
+<p>The <code>=</code> after the return type lets you write the function body as one expression instead of an indented <code>R</code> statement. Read the brackets from left to right: <code>E n xs</code> visits each number, <code>? (&gt; n 0)</code> keeps only positive numbers, and <code>: (* n 2)</code> doubles each one you keep.</p>
+<p>With the playground input <code>[1,-3,4,0,6]</code>, the result is <code>[2,8,12]</code>. Change <code>-3</code> to <code>3</code> and run it again to get <code>[2,6,8,12]</code>. The compiler evaluates the input once and checks the filter before multiplying. Drop <code>? (&gt; n 0)</code> to double every number.</p>
 <p>Here is the ordinary loop for the same transformation:</p>
-<div class="codebox"><div>Apodexis<button class="icon" data-copy="code-815" aria-label="Copy code"><svg class="copy" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button></div><pre id="code-815"><code>M double_loop
+<div class="codebox"><div>Apodexis<button class="icon" data-copy="code-1159" aria-label="Copy code"><svg class="copy" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button></div><pre id="code-1159"><code>M double_loop
 F main xs:[i64]-&gt;[i64]
   L out (buf i64 (# xs))
   E n xs
@@ -102,18 +102,17 @@ X mixed
 </code></pre></div>
 <p>A projection must be the entire array return, an expression function’s body or a typed local initializer such as <code>L ys:[i64] [E x xs : (* x 2)]</code>. The destination supplies the item type. To sort the result, bind the list first and then <code>R (sort ys)</code>. The browser supports the return forms, not typed locals or builders.</p>
 <h2 id="fold-a-list">Fold a list</h2>
-<div class="codebox"><div>Apodexis<button class="icon" data-copy="code-1413" aria-label="Copy code"><svg class="copy" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button></div><pre id="code-1413"><code>M positives
+<div class="codebox"><div>Apodexis<button class="icon" data-copy="code-1757" aria-label="Copy code"><svg class="copy" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button></div><pre id="code-1757"><code>M positives
 
-F main values:[i64]-&gt;i64
-  R [fold t 0 n values ? (&gt; n 0) : (+ t n)]
+F main values:[i64]-&gt;i64 = [fold t 0 n values ? (&gt; n 0) : (+ t n)]
 
 X mixed
   A (= (main [3 -2 4]) 7)
 </code></pre></div>
 <p><a href="/?example=positives#playground">Open positives.apx in the playground →</a></p>
-<p>The accumulator <code>t</code> starts at zero. Each positive <code>n</code> replaces <code>t</code> with <code>(+ t n)</code>. No matching values means the result is the seed, zero. A fold must be a final return or an entire function body. Use fresh names and a seed with an inferable type. For a plain sum use the native <a href="library-collections.html#fn-sum">sum operation</a>.</p>
+<p>This fold returns a total instead of a list. The accumulator <code>t</code> starts at zero and <code>(+ t n)</code> adds each positive number to it. If none qualify, the result is the starting value, zero. Use a fold as the whole body after <code>=</code> or as the final <code>R</code> in a block. Use fresh names and a seed with an inferable type. For a plain sum use the native <a href="library-collections.html#fn-sum">sum operation</a>.</p>
 <h2 id="guard-a-binding">Guard a binding</h2>
-<div class="codebox"><div>Apodexis<button class="icon" data-copy="code-2109" aria-label="Copy code"><svg class="copy" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button></div><pre id="code-2109"><code>M quantity
+<div class="codebox"><div>Apodexis<button class="icon" data-copy="code-2510" aria-label="Copy code"><svg class="copy" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button></div><pre id="code-2510"><code>M quantity
 
 F main text:str-&gt;i64
   L? n (parse_i64 (trim text)) else R 0
@@ -126,7 +125,7 @@ X invalid
 <p><a href="/?example=parse#playground">Open parse.apx in the playground →</a></p>
 <p><code>L?</code> unpacks a successful result and gives the rest of the block the name <code>n</code>. Here an error returns zero. For options, write <code>L? n (array_get xs 0) none R 0</code>. Both examples are supported in the browser. Neither form catches a runtime trap.</p>
 <p>The native compiler also supports <code>Z</code> as a fallback. Omit the <code>else</code> clause to propagate a result error or write a bare <code>none</code> to propagate absence. The enclosing function must return a compatible variant. Each guard expands to a <a href="variants.html">match</a> and uses two levels of nesting. Use a full match if the error payload matters.</p>
-<div class="codebox"><div>Apodexis<button class="icon" data-copy="code-3048" aria-label="Copy code"><svg class="copy" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button></div><pre id="code-3048"><code>M next_number
+<div class="codebox"><div>Apodexis<button class="icon" data-copy="code-3449" aria-label="Copy code"><svg class="copy" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button></div><pre id="code-3449"><code>M next_number
 F main s:str-&gt;result i64 str
   L? n (parse_i64 s)
   R (ok (+ n 1))
@@ -222,7 +221,7 @@ X increment
 </tbody>
 </table></div>
 <h2 id="verify-the-expansion">Verify the expansion</h2>
-<div class="codebox"><div>Terminal<button class="icon" data-copy="code-5928" aria-label="Copy code"><svg class="copy" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button></div><pre id="code-5928"><code>bin/apodexis verify examples/compact_pipeline.apx --json
+<div class="codebox"><div>Terminal<button class="icon" data-copy="code-6329" aria-label="Copy code"><svg class="copy" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button></div><pre id="code-6329"><code>bin/apodexis verify examples/compact_pipeline.apx --json
 bin/apodexis fmt examples/compact_pipeline.apx
 </code></pre></div>
 <p>The <a href="https://github.com/doesntdev/apodexis/blob/main/examples/compact_pipeline.apx">complete example</a> combines a guarded decode, projection, fold and named fields. Formatting expands shorthand and can introduce fresh local names. Keep the authored file for editing. A shorter source does not mean fewer runtime checks or a faster binary.</p>

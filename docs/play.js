@@ -4,6 +4,7 @@ const get = id => document.getElementById(id);
 const source = get('source'), input = get('input'), colors = get('colors'), gutter = get('gutter');
 const output = get('output'), result = get('result');
 const examples = new Map(JSON.parse(get('examples').textContent).map(x => [x.name, x]));
+const [defaultExample] = examples.keys();
 const drafts = new Map();
 let current;
 
@@ -46,7 +47,7 @@ function run() {
   }
 }
 function show(name) {
-  if (!examples.has(name)) name = 'hello';
+  if (!examples.has(name)) name = defaultExample;
   current = name;
   const example = examples.get(name);
   const draft = drafts.get(name);

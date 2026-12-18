@@ -88,11 +88,13 @@ def benchmark_copy():
 
 
 def home():
+    first = EXAMPLES[0]
     names = [x['name'] for x in EXAMPLES]
     files = '\n'.join(f'<button data-file="{name}" aria-pressed="{str(i==0).lower()}">{MARK}{name}.apx</button>' for i, name in enumerate(names))
     options = ''.join(f'<option value="{name}">{name}.apx</option>' for name in names)
     body = render((HERE / 'home.html').read_text(), files=files, options=options, mark=MARK, **benchmark_copy(),
-                  source=escape(EXAMPLES[0]['source']), inputValue=escape(json.dumps(EXAMPLES[0]['input'])),
+                  source=escape(first['source']), inputValue=escape(json.dumps(first['input'], separators=(',', ':'))),
+                  hint=escape(first['hint']), chapter=escape(first['chapter']),
                   examples=json.dumps(EXAMPLES, indent=2).replace('<', r'\u003c'))
     page('/', 'Apodexis — A language for humans & agents',
          'Try Apodexis in the browser. Write typed functions, test them in the same file and compile native Linux programs or reusable tools for AI agents.', body)

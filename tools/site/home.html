@@ -16,13 +16,13 @@
 </div>
 <div class="panes">
 <div class="editor"><pre id="gutter" aria-hidden="true"></pre><div class="stack"><pre aria-hidden="true" id="colors"></pre>
-<textarea id="source" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Apodexis source code" wrap="off" maxlength="4096">{{source}}</textarea></div></div>
+<textarea id="source" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Apodexis source code" maxlength="4096">{{source}}</textarea></div></div>
 <div class="console">
 <div><label for="input">{{input}} Input <small>JSON</small></label>
 <textarea id="input" rows="2" maxlength="2048" aria-describedby="tip" spellcheck="false" autocorrect="off" autocapitalize="off">{{inputValue}}</textarea></div>
 <div aria-live="polite" aria-atomic="true"><h2>{{terminal}} Output</h2><pre id="output"></pre><span id="result"></span></div>
 </div></div>
-<div class="status"><span id="tip"></span><a id="lesson" href="/spec/first-program.html">Example guide {{arrow}}</a></div>
+<div class="status"><span id="tip">{{hint}}</span><a id="lesson" href="/spec/{{chapter}}.html">Example guide {{arrow}}</a></div>
 </div>
 <noscript>Enable JavaScript to edit and run examples, or <a href="/spec/first-program.html">follow the native walkthrough</a>.</noscript>
 <p class="caption">The playground runs a <a href="/spec/first-program.html#playground">small language subset</a> in your browser. Your code stays on this device.</p>
@@ -30,7 +30,7 @@
 <section class="split" id="why">
 <div><h2>What makes Apodexis different?</h2><p>People and agents work with the same source, tests and compiler diagnostics.</p><a class="more" href="/spec/syntax.html">Learn the syntax {{arrow}}</a></div>
 <div class="points">
-<div><h3><code>E</code> One line instead of a builder loop</h3><p>Filter a list and double the values you keep. The compiler sizes the output and checks the arithmetic. <a href="/?example=double#playground">Try the projection</a> or <a href="/spec/compact.html">see how it expands</a>.</p></div>
+<div><h3><code>E</code> Filter and double in one line</h3><p>The <a href="/?example=double#playground">opening example</a> keeps positive numbers and doubles them. Compare it with the <a href="/spec/compact.html#map-and-filter">equivalent loop</a>, or <a href="/?example=positives#playground">use a fold</a> to add them up instead.</p></div>
 <div><h3><code>F</code> A function doubles as a contract</h3><p>Declare what goes in and what comes out. A typed record at the boundary rejects missing or extra JSON fields before your code runs.</p></div>
 <div><h3><code>X</code> Tests travel with the code</h3><p>Put examples right below the function. The compiler can check a change and run those tests without a separate test harness.</p></div>
 <div><h3><code>_</code> Ask the compiler what fits</h3><p>Leave a typed hole in an unfinished expression. The compiler reports the expected type and location so a person or agent can fill it in. <a href="/spec/testing.html#typed-holes">See how repairs work</a>.</p></div>
@@ -53,5 +53,5 @@ bin/apodexis verify examples/double_values.apx --json</code></pre></div>
 <div id="benchmark-oneshot"><dt>{{wins}}/{{cases}}</dt><dd><strong>CLI wins against Python and Node.js</strong>In a separate Linux study, Apodexis beat both on median time from launch to exit. Tasks included summing arrays and comparing records. <a href="https://github.com/doesntdev/apodexis/blob/main/docs/benchmarks.md#one-shot-invocation--msprocess">See all five languages ↗</a></dd></div>
 </dl></section>
 <script type="application/json" id="examples">{{examples}}</script>
-<script type="module" src="/play.js?v=3"></script>
+<script type="module" src="/play.js?v=4"></script>
 </main>

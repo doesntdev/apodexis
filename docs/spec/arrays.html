@@ -81,8 +81,7 @@
 <h2 id="transform-a-list">Transform a list</h2>
 <div class="codebox"><div>Apodexis<button class="icon" data-copy="code-213" aria-label="Copy code"><svg class="copy" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button></div><pre id="code-213"><code>M deduplicate
 
-F main values:[i64]-&gt;[i64]
-  R (sort (unique values))
+F main values:[i64]-&gt;[i64] = (sort (unique values))
 
 X repeated
   A (= (main [2 1 2]) [1 2])
@@ -94,7 +93,7 @@ X repeated
 <h2 id="indexing">Indexing</h2>
 <p><code>(# values)</code> is the size. Indices start at zero. <code>values[i]</code> and <code>(@ values i)</code> both trap outside the bounds. <code>(array_get values i)</code> instead returns an <a href="variants.html#options">option</a>. To change one item, retain the result of <code>array_set</code>. An array literal uses spaces, but a JSON input uses commas.</p>
 <h2 id="builders">Builders</h2>
-<div class="codebox"><div>Apodexis<button class="icon" data-copy="code-1364" aria-label="Copy code"><svg class="copy" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button></div><pre id="code-1364"><code>M double_values
+<div class="codebox"><div>Apodexis<button class="icon" data-copy="code-1362" aria-label="Copy code"><svg class="copy" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button></div><pre id="code-1362"><code>M double_values
 F main values:[i64]-&gt;[i64]
   L out (buf i64 (# values))
   E value values

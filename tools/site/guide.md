@@ -125,13 +125,15 @@ This is reading notation, not the full parser. Attach suffixes directly: `rows[(
 
 # compact | Language | Compact syntax
 
-Use shorter forms to remove repeated steps without changing the checks a native program performs. Start with a loop, then compare its output with the shorter version.
+Write a function that filters and doubles numbers in one line, then compare it with the equivalent loop. Both forms keep the same arithmetic checks.
 
 ## Map and filter
 
 @double
 
-Read the return line from left to right: visit each `n` in `xs`, keep positive numbers, then double each one. Drop `? (> n 0)` to keep every number. The compiler evaluates the input once and checks the filter before evaluating the output expression.
+The `=` after the return type lets you write the function body as one expression instead of an indented `R` statement. Read the brackets from left to right: `E n xs` visits each number, `? (> n 0)` keeps only positive numbers, and `: (* n 2)` doubles each one you keep.
+
+With the playground input `[1,-3,4,0,6]`, the result is `[2,8,12]`. Change `-3` to `3` and run it again to get `[2,6,8,12]`. The compiler evaluates the input once and checks the filter before multiplying. Drop `? (> n 0)` to double every number.
 
 Here is the ordinary loop for the same transformation:
 
@@ -153,7 +155,7 @@ A projection must be the entire array return, an expression function’s body or
 
 @positives
 
-The accumulator `t` starts at zero. Each positive `n` replaces `t` with `(+ t n)`. No matching values means the result is the seed, zero. A fold must be a final return or an entire function body. Use fresh names and a seed with an inferable type. For a plain sum use the native [sum operation](library-collections.html#fn-sum).
+This fold returns a total instead of a list. The accumulator `t` starts at zero and `(+ t n)` adds each positive number to it. If none qualify, the result is the starting value, zero. Use a fold as the whole body after `=` or as the final `R` in a block. Use fresh names and a seed with an inferable type. For a plain sum use the native [sum operation](library-collections.html#fn-sum).
 
 ## Guard a binding
 

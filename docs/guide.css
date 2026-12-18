@@ -26,7 +26,7 @@ article h2{font-size:30px;margin:46px 0 14px;scroll-margin-top:12px}
 article p,article ul,article ol,article .table,article .codebox{margin:0 0 20px}
 article :is(ul,ol){padding-left:25px}article li+li{margin-top:10px}article li::marker{color:var(--orange);font-weight:bold}
 article :not(pre)>code{font: .89em/1.4 var(--mono);padding:1px 4px;background:var(--tint);border-radius:4px}
-article .codebox pre{padding:18px 21px;line-height:1.65}article .codebox pre code{font-size:14px}
+article .codebox pre{padding:18px 21px;line-height:1.65;white-space:pre-wrap}article .codebox pre code{font-size:14px}
 .table{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left;font-size:16px;line-height:1.5}th,td{vertical-align:top;border-bottom:1px solid var(--line);padding:10px}th{background:var(--tint)}td:first-child{min-width:126px}
 .entry{padding:22px 0;border-top:1px solid var(--line);scroll-margin-top:12px}.entry:target{padding-left:16px;border-left:3px solid var(--orange)}.entry h2{font:650 20px/1.35 var(--mono);letter-spacing:0;margin:0 0 10px}.entry h2 a{color:var(--link);text-decoration:none}.entry h2 a:hover{text-decoration:underline}.entry p{margin:8px 0 0;font-size:16px;color:var(--muted)}
 .categories{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:0 25px;padding:0!important}.categories li{border-bottom:1px solid var(--line);display:flex;justify-content:space-between;padding:10px 0;margin:0}.categories small{color:var(--muted);font:15px var(--mono)}

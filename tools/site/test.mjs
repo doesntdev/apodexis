@@ -9,7 +9,11 @@ for (const {name, source, input, expected} of examples) {
   assert.deepEqual(result.value, expected, name);
   assert.ok(result.tests > 0, name);
 }
-const greeting = examples[0].source;
+// The opening example doubles only positive values, in input order.
+const opening = examples[0].source;
+assert.deepEqual(preview(opening, '[-2,0,3,1]').value, [6,2]);
+assert.deepEqual(preview(opening, '[]').value, []);
+const greeting = examples.find(x => x.name === 'hello').source;
 assert.throws(() => preview('M a\nT main n:i64->i64 = n','2'), /function/);
 assert.equal(preview(greeting, '"Zoe"').value, 'Hello, Zoe!');
 assert.equal(preview(greeting.replaceAll('Hello', 'Goodbye'), '"Zoe"').value, 'Goodbye, Zoe!');
